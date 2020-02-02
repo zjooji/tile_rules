@@ -1,21 +1,24 @@
+//# sourceMappingURL=icons.js.map
+
 let icons = {
+    //TODO: We should probably just store proper image data instead of the current junk
     pencil: [
-        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
-        ["white","white","white","white","white","white","white","white","black","black","black","red"  ,"red"  ,"red"  ,"white"],
-        ["white","white","white","white","white","white","white","black","white","white","white","black","red"  ,"red"  ,"white"],
-        ["white","white","white","white","white","white","black","black","black","white","white","black","black","red"  ,"white"],
-        ["white","white","white","white","white","black","red"  ,"red"  ,"red"  ,"black","black","white","white","black","white"],
-        ["white","white","white","white","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","white","white","black","white"],
-        ["white","white","white","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","white","black","white"],
-        ["white","white","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","black","white","white"],
-        ["white","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","white","white","white"],
-        ["white","black","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","white","white","white","white"],
-        ["white","white","black","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","white","white","white","white","white"],
-        ["white","white","white","black","black","red"  ,"red"  ,"red"  ,"black","white","white","white","white","white","white"],
-        ["white","white","white","white","black","black","red"  ,"black","white","white","white","white","white","white","white"],
-        ["white","white","white","white","white","black","black","white","white","white","white","white","white","white","white"],
-        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
-        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","black","black","black","red"  ,"red"  ,"red"  ,"white"],
+        ["white","white","white","white","white","white","white","white","black","white","white","white","black","red"  ,"red"  ,"white"],
+        ["white","white","white","white","white","white","white","black","black","black","white","white","black","black","red"  ,"white"],
+        ["white","white","white","white","white","white","black","red"  ,"red"  ,"red"  ,"black","black","white","white","black","white"],
+        ["white","white","white","white","white","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","white","white","black","white"],
+        ["white","white","white","white","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","white","black","white"],
+        ["white","white","white","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","black","white","white"],
+        ["white","white","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","white","white","white"],
+        ["white","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","white","white","white","white"],
+        ["white","black","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","white","white","white","white","white"],
+        ["white","white","black","black","red"  ,"red"  ,"red"  ,"red"  ,"red"  ,"black","white","white","white","white","white","white"],
+        ["white","white","white","black","black","red"  ,"red"  ,"red"  ,"black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","black","black","red"  ,"black","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","black","black","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
     ],
     hand: [
         ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
@@ -71,9 +74,55 @@ let icons = {
         ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
         ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
     ],
-    save(width, height) {
-        width = width || 15;
-        height = height || 15;
+    makeIconCanvas(width:number = 16, height:number = 16): HTMLCanvasElement {
+        let canvasElement: HTMLCanvasElement = null;
+        if (document.querySelector('#icon-canvas')) {
+            canvasElement = document.querySelector('canvas#icon-canvas');
+        }
+        else {
+            canvasElement = document.createElement('canvas');
+            canvasElement.setAttribute('width', "" + width);
+            canvasElement.setAttribute('height', "" + height);
+            canvasElement.setAttribute('id', 'icon-canvas')
+            document.querySelector('body').prepend(canvasElement);
+        }
+        return canvasElement;
+    },
+    load(iconArray: string[][]) {
+        for (let y = 0; y < iconArray.length; y++) {
+            for (let x = 0; x < iconArray[y].length; x++) {
+                (mainGrid.cellAt(x, y) as RectCell).fillColour = iconArray[x][y];
+            }
+        }
+    },
+    loadImage(imageElement: HTMLImageElement) {
+        let canvasElement = this.makeIconCanvas();
+        let ctxt: CanvasRenderingContext2D = canvasElement.getContext('2d');
+        ctxt.drawImage(imageElement, 0, 0);
+        let imageData: ImageData = ctxt.getImageData(0, 0, imageElement.width, imageElement.height);
+        let data = imageData.data;
+        for (let x = 0; x < imageElement.width; x++) {
+            for (let y = 0; y < imageElement.height; y++) {
+                let imageIndex = x * 4 + y * imageElement.width * 4;
+                let fillColour: string;
+                if (data[imageIndex] === 255 && data[imageIndex + 1] === 0 && data[imageIndex + 2] === 0) {
+                    fillColour = 'red'
+                }
+                else if (data[imageIndex] === 0 && data[imageIndex + 1] === 0 && data[imageIndex + 2] === 0) {
+                    fillColour = 'black'
+                }
+                else if (data[imageIndex] === 255 && data[imageIndex + 1] === 255 && data[imageIndex + 2] === 255) {
+                    fillColour = 'white'
+                }
+                else {
+                    throw "Colour not implemented (" + data[imageIndex] + ", " + data[imageIndex + 1] + ", " + data[imageIndex + 2] + ")";
+                }
+                (mainGrid.cellAt(x, y) as RectCell).fillColour = fillColour;
+            }
+        }
+        ctxt.putImageData(imageData, 0, 0);
+    },
+    save(width: number = 16, height: number = 16) {
         var grid = [];
         for (var i = 0; i < width; i++) {
             for (var j = 0; j < height; j++) {
@@ -86,6 +135,33 @@ let icons = {
         var json_div = document.createElement('div');
         json_div.innerText = JSON.stringify(grid);
         document.querySelector('body').prepend(json_div);
+    },
+    saveImage(width: number = 16, height: number = 16) {
+        let canvasElement: HTMLCanvasElement = this.makeIconCanvas(width, height);
+        let ctxt = canvasElement.getContext('2d');
+        let imageData = ctxt.getImageData(0, 0 , width, height);
+        let data = imageData.data
+        for (let x = 0; x < width; x++) {
+            for (let y = 0; y < height; y++) {
+                let fillColour = (mainGrid.cellAt(x, y) as RectCell).fillColour;
+                let imageIndex = x * 4 + y * 16 * 4;
+                data[imageIndex] = 255;
+                data[imageIndex + 1] = 255;
+                data[imageIndex + 2] = 255;
+                data[imageIndex + 3] = 255;
+                if (fillColour === 'red') {
+                    data[imageIndex + 1] = 0;
+                    data[imageIndex + 2] = 0;
+                }
+                else if (fillColour === 'black') {
+                    data[imageIndex] = 0;
+                    data[imageIndex + 1] = 0;
+                    data[imageIndex + 2] = 0;
+                }
+            }
+        }
+        ctxt.putImageData(imageData, 0, 0);
+        console.log(canvasElement.toDataURL('image/png'));
     }
 }
 
