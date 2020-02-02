@@ -1,6 +1,7 @@
 "use strict";
 
 //# sourceMappingURL=tiles_rules.js.map
+let mouseButtonsDown: number = 0
 abstract class Cell {
     abstract draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number);
 };
@@ -394,23 +395,21 @@ function runApp() {
 
     canvas.onmousedown = function(e: MouseEvent) {
         e.preventDefault();
-        buttonsdown = e.buttons
+        mouseButtonsDown = e.buttons;
         processMouseEvents(e);
     }
     canvas.onmouseup = function(e: MouseEvent) {
-        buttonsdown = e.buttons
-    }
+        mouseButtonsDown = e.buttons;
+    };
+
     canvas.onmousemove = function(e: MouseEvent) {
-        if (buttonsdown) {
+        if (mouseButtonsDown) {
             processMouseEvents(e);
         }
     }
 
     let frameNumber = 0;
     function doFrame() {
-        // There is some inexplicable jitter/tearing that's happening using this drawing method
-        // I tried stepping a frame at a time pausing before the clearRect was called and still
-        // saw it appear so it might be some kind of graphics card driver issue or something
         var t0 = performance.now();
         ctxt.clearRect(0, 0, 2000, 2000);
         for (let cellX = 0; cellX < cellGrid.length; cellX++) {
