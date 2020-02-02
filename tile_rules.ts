@@ -3,7 +3,19 @@
 //# sourceMappingURL=tiles_rules.js.map
 let mouseButtonsDown: number = 0
 abstract class Cell {
+
     abstract draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number);
+
+    contentEquals(anotherCell: Cell): boolean {
+        if (anotherCell['fillColour'] !== undefined && this['fillColour'] !== undefined) {
+            return anotherCell['fillColour'] === this['fillColour'];
+        }
+        else {
+            // TODO: Insert pixel comparison here?
+            throw "Pixel cell comparison not implemented yet"
+        }
+    }
+
 };
 
 class RectCell extends Cell {
@@ -304,14 +316,14 @@ function applyRule(rule: Rule) {
         let thisKey = gX + "," + gY;
         if (gY <= mainGrid.cellsHigh - 3
             && gX <= mainGrid.cellsWide - 3
-            && rule.before[0][0].fillColour === currentRect.fillColour) {
+            && currentRect.contentEquals(rule.before[0][0])) {
             markFoundCandidate(gX, gY, 0, 0);
         }
         if (candidates[thisKey] !== undefined) {
             let candidateList = candidates[thisKey];
             for (let i = 0; i < candidateList.length; i++) {
                 const candidate = candidateList[i];
-                if (rule.before[candidate.x][candidate.y].fillColour === currentRect.fillColour) {
+                if (currentRect.contentEquals(rule.before[candidate.x][candidate.y])) {
                     markFoundCandidate(gX, gY, candidate.x, candidate.y);
                 }
             }
@@ -326,6 +338,8 @@ function applyRule(rule: Rule) {
             for (let y = patternEnd.y; y > patternEnd.y - 3; y--) {
                 let patX = 2 - (patternEnd.x - x);
                 let patY = 2 - (patternEnd.y - y);
+                // TODO: change this assignment process, it should probably be something
+                //       more like that the new cell steals the drawContent function or something
                 (mainGrid.cellAt(x, y) as RectCell).fillColour = rule.after[patX][patY].fillColour;
             }
         }
