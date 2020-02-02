@@ -23,6 +23,29 @@ class RectCell extends Cell {
 
 }
 
+class IconCell extends Cell {
+    constructor(public borderColour: string, public image: HTMLImageElement) {
+        super();
+    }
+
+    public draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number) {
+        let pX = cellX * cellWidth;
+        let pY = cellY * cellHeight;
+
+        ctxt.lineCap = "butt";
+        ctxt.lineJoin = "miter";
+        ctxt.strokeStyle = this.borderColour;
+        ctxt.strokeRect(pX, pY, cellWidth - 1, cellHeight - 1);
+        // TODO: why are we adding 2 to x here for it to look right?
+        ctxt.drawImage(this.image, pX + 2, pY + 2);
+    };
+
+    public contentEquals(anotherCell): boolean {
+        // TODO: we should implement the pixel comparison instead?
+        return this.image === anotherCell.image;
+    }
+}
+
 const dummyCell = new RectCell("white", "white");
 // Standard small icons are 16 * 16 
 // we need room for border either side and a space
@@ -167,12 +190,19 @@ class SubgridBuilder extends Subgrid {
 }
 
 let mouseMappings = new SubgridBuilder(
-    1, 1, 3, 1);
-mouseMappings.update(new RectCell("#CCCCCC", "black"))
+    1, 1, 4, 1, false);
+mouseMappings.update(new IconCell('#CCCCCC', document.querySelector('img#pencil-tool')))
+    .moveInnerRight().update(new RectCell("#CCCCCC", "black"))
     .moveInnerRight().update(new RectCell("#CCCCCC", "blue"))
     .moveInnerRight().update(new RectCell("#CCCCCC", "white"));
+
+let toolOptions = new SubgridBuilder(
+    mouseMappings.topRight().gX + 2, 1, 2, 1, false
+);
+toolOptions.update(new IconCell('#CCCCCC', document.querySelector('img#pencil-tool')))
+    .moveInnerRight().update(new IconCell('#CCCCCC', document.querySelector('img#border-tool')))
 let pallete = new SubgridBuilder(
-    mouseMappings.topRight().gX + 2, 1, 8, 1);
+    toolOptions.topRight().gX + 2, 1, 9, 1, false);
 pallete.update(new RectCell("#CCCCCC", "black"))
     .moveInnerRight().update(new RectCell("#CCCCCC", "white"))
     .moveInnerRight().update(new RectCell("#CCCCCC", "red"))
@@ -305,12 +335,11 @@ function runApp() {
     let ctxt: CanvasRenderingContext2D = canvas.getContext('2d');
     let zoom = 0;
 
-    let buttonsdown: number = 0;
     function processMouseEvents(e: MouseEvent) {
         let pressedButton = (
-            buttonsdown === 1 ? 0:
-            buttonsdown === 2 ? 2:
-            buttonsdown === 4 ? 1:
+            mouseButtonsDown === 1 ? 1:
+            mouseButtonsDown === 2 ? 3:
+            mouseButtonsDown === 4 ? 2:
             null
         );
         if (e.currentTarget !== canvas || pressedButton === null) {
@@ -318,16 +347,33 @@ function runApp() {
         }
         let canvasX = e.x - canvas.getBoundingClientRect().x;
         let canvasY = e.y - canvas.getBoundingClientRect().y;
+
+        let toolDown = toolOptions.matchingCell(canvasX, canvasY);
+        if (toolDown) {
+            mouseMappings.resetInner()
+            mouseMappings.update(toolDown);
+        }
+
         let palleteDown = pallete.matchingCell(canvasX, canvasY) as RectCell;
         if (palleteDown) {
             let cell: RectCell = mouseMappings.cellAt(pressedButton, 0) as RectCell;
             cell.fillColour = palleteDown.fillColour;
             return;
         }
+        let drawType: "fillColour" | "borderColour";
+        if (mouseMappings.cellAt(0, 0).contentEquals(toolOptions.cellAt(0, 0))) {
+            drawType = 'fillColour';
+        }
+        else if (mouseMappings.cellAt(0, 0).contentEquals(toolOptions.cellAt(1, 0))) {
+            drawType = 'borderColour'
+        }
+        else {
+            throw "I dunno this tool"
+        }
         let mainGridDown = mainGrid.matchingCell(canvasX, canvasY);
         if (mainGridDown) {
             let buttonColour: RectCell = mouseMappings.cellAt(pressedButton, 0) as RectCell;
-            (mainGridDown as RectCell).fillColour = buttonColour.fillColour;
+            (mainGridDown as RectCell)[drawType] = buttonColour.fillColour;
             return;
         }
         let ruleGridDown = ruleGrid.matchingCell(canvasX, canvasY);
@@ -336,7 +382,7 @@ function runApp() {
             let ruleCell: RectCell = (ruleGridDown as RectCell);
             // TODO: make this more reasonable
             if (ruleCell.borderColour === "#CCCCCC") {
-                ruleCell.fillColour = buttonColour.fillColour;
+                ruleCell[drawType] = buttonColour.fillColour;
             }
         }
     }
