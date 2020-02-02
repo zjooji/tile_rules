@@ -1,5 +1,6 @@
 "use strict";
 
+//# sourceMappingURL=tiles_rules.js.map
 abstract class Cell {
     abstract draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number);
 };
