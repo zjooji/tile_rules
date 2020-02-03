@@ -224,7 +224,8 @@ pallete.update(new RectCell("#CCCCCC", "black"))
     .moveInnerRight().update(new RectCell("#CCCCCC", "blue"))
     .moveInnerRight().update(new RectCell("#CCCCCC", "yellow"))
     .moveInnerRight().update(new RectCell("#CCCCCC", "pink"))
-    .moveInnerRight().update(new RectCell("#CCCCCC", "cyan"));
+    .moveInnerRight().update(new RectCell("#CCCCCC", "cyan"))
+    .moveInnerRight().update(new RectCell("#CCCCCC", "#CCCCCC"));
 
 let mainGrid = new SubgridBuilder(
     1, pallete.bottomLeft().offset(0, 1).gY,
