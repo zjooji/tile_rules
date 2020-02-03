@@ -28,7 +28,7 @@ class RectCell extends Cell {
         ctxt.fillStyle = this.fillColour;
         let pX = cellX * cellWidth;
         let pY = cellY * cellHeight;
-        ctxt.fillRect(pX + 1, pY + 1, cellWidth - 3, cellHeight - 3);
+        ctxt.fillRect(pX + 1, pY + 1, cellWidth - 2, cellHeight - 2);
         ctxt.lineCap = "butt";
         ctxt.lineJoin = "miter";
         ctxt.strokeStyle = this.borderColour;
