@@ -204,19 +204,19 @@ class SubgridBuilder extends Subgrid {
 }
 
 let mouseMappings = new SubgridBuilder(
-    1, 1, 4, 1, false);
+    1, 1, 4, 1);
 mouseMappings.update(new IconCell('#CCCCCC', document.querySelector('img#pencil-tool')))
     .moveInnerRight().update(new RectCell("#CCCCCC", "black"))
     .moveInnerRight().update(new RectCell("#CCCCCC", "blue"))
     .moveInnerRight().update(new RectCell("#CCCCCC", "white"));
 
 let toolOptions = new SubgridBuilder(
-    mouseMappings.topRight().gX + 2, 1, 2, 1, false
+    mouseMappings.topRight().gX + 2, 1, 2, 1
 );
 toolOptions.update(new IconCell('#CCCCCC', document.querySelector('img#pencil-tool')))
     .moveInnerRight().update(new IconCell('#CCCCCC', document.querySelector('img#border-tool')))
 let pallete = new SubgridBuilder(
-    toolOptions.topRight().gX + 2, 1, 9, 1, false);
+    toolOptions.topRight().gX + 2, 1, 9, 1);
 pallete.update(new RectCell("#CCCCCC", "black"))
     .moveInnerRight().update(new RectCell("#CCCCCC", "white"))
     .moveInnerRight().update(new RectCell("#CCCCCC", "red"))
