@@ -2,7 +2,12 @@
 
 //# sourceMappingURL=tiles_rules.js.map
 let mouseButtonsDown: number = 0
-abstract class Cell {
+
+interface IDrawable {
+    draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number): {width: number, height: number};
+}
+
+abstract class Cell implements IDrawable {
 
     abstract draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number);
 
@@ -18,7 +23,7 @@ abstract class Cell {
 
 };
 
-class RectCell extends Cell {
+class RectCell extends Cell implements IDrawable {
     constructor(public borderColour: string = "#CCCCCC",
                 public fillColour: string = "white") {
         super();
@@ -33,6 +38,7 @@ class RectCell extends Cell {
         ctxt.lineJoin = "miter";
         ctxt.strokeStyle = this.borderColour;
         ctxt.strokeRect(pX, pY, cellWidth - 1, cellHeight - 1);
+        return {width: 1, height: 1};
     };
 
 }
@@ -52,6 +58,7 @@ class IconCell extends Cell {
         ctxt.strokeRect(pX, pY, cellWidth - 1, cellHeight - 1);
         // TODO: why are we adding 2 to x here for it to look right?
         ctxt.drawImage(this.image, pX + 2, pY + 2);
+        return {width: 1, height: 1}
     };
 
     public contentEquals(anotherCell): boolean {
@@ -77,15 +84,19 @@ function createGrid(cellsWide: number, cellsHigh: number, defaultEntry: (gX, gY)
     return arr;
 }
 
-let cellGrid: Cell[][] = createGrid(60, 41, (gX, gY) => dummyCell);
+let cellGrid1: Cell[][] = createGrid(60, 41, (gX, gY) => new RectCell("white", "white"));
 
+let cellGrid2: Cell[][] = createGrid(60, 41, (gX, gY) => new RectCell("white", "white"));
+
+let activeGrid = cellGrid1;
+let inactiveGrid = cellGrid2;
 
 class CellBuilder {
     constructor(public gX: number,
                 public gY: number) {};
 
     public update(cell: Cell): CellBuilder {
-        cellGrid[this.gX][this.gY] = cell;
+        activeGrid[this.gX][this.gY] = cell;
         return this;
     }
 
@@ -117,15 +128,21 @@ class Subgrid {
             this.y + this.cellsHigh);
     }
 
-    cellAt(xOffset: number, yOffset:number): Cell {
+    cellAt(xOffset: number, yOffset:number, active: boolean = true): Cell {
         // TODO: bounds check this
-        return cellGrid[this.x + xOffset][this.y + yOffset];
+        if (active) { 
+            return activeGrid[this.x + xOffset][this.y + yOffset];
+        }
+        else {
+            return inactiveGrid[this.x + xOffset][this.y + yOffset];
+        }
+        
     }
 
     eachCell(gridIndex: (gX: number, gY: number, cell: Cell) => void) {
         for (let gX = this.x; gX < this.x + this.cellsWide; gX++) {
             for (let gY = this.y; gY < this.y + this.cellsHigh; gY++) {
-                let cell = cellGrid[gX][gY];
+                let cell = activeGrid[gX][gY];
                 gridIndex(gX, gY, cell);
             }
         }
@@ -149,7 +166,7 @@ class Subgrid {
         else {
             return null;
         }
-        return cellGrid[cellX][cellY];
+        return activeGrid[cellX][cellY];
     }
 };
 
@@ -175,8 +192,8 @@ class SubgridBuilder extends Subgrid {
         this.defaultOffsetY = offsetY;
     };
 
-    update(cell: Cell): SubgridBuilder {    
-        cellGrid[this.x + this.offsetX][this.y + this.offsetY] = cell;
+    update(cell: Cell): SubgridBuilder {
+        activeGrid[this.x + this.offsetX][this.y + this.offsetY] = cell;
         return this;
     }
 
@@ -278,6 +295,21 @@ class GridPosition {
 function applyRule(rule: Rule) {
     let candidates = {};
     let matches = [];
+    let whiteCell = new RectCell()
+    if (rule.before[0][0].contentEquals(whiteCell) &&
+        rule.before[0][1].contentEquals(whiteCell) &&
+        rule.before[0][2].contentEquals(whiteCell) &&
+        rule.before[1][0].contentEquals(whiteCell) &&
+        rule.before[1][1].contentEquals(whiteCell) &&
+        rule.before[1][2].contentEquals(whiteCell) &&
+        rule.before[2][0].contentEquals(whiteCell) &&
+        rule.before[2][1].contentEquals(whiteCell) &&
+        rule.before[2][2].contentEquals(whiteCell))
+    {
+        // Processing these gives all kinds of strange anomalies
+        // best to ignore for now
+        return;
+    }
 
     function markFoundCandidate(gX, gY, patX, patY) {
         let nextGx = gX,
@@ -341,11 +373,13 @@ function applyRule(rule: Rule) {
                 let patY = 2 - (patternEnd.y - y);
                 // TODO: change this assignment process, it should probably be something
                 //       more like that the new cell steals the drawContent function or something
-                (mainGrid.cellAt(x, y) as RectCell).fillColour = rule.after[patX][patY].fillColour;
+                (mainGrid.cellAt(x, y, false) as RectCell).fillColour = rule.after[patX][patY].fillColour;
             }
         }
     }
 }
+
+
 
 function runApp() {
     let canvas: HTMLCanvasElement = document.querySelector('#glCanvas');
@@ -427,16 +461,25 @@ function runApp() {
     function doFrame() {
         var t0 = performance.now();
         ctxt.clearRect(0, 0, 2000, 2000);
-        for (let cellX = 0; cellX < cellGrid.length; cellX++) {
-            const vertArray = cellGrid[cellX];
+
+        for (let cellX = 0; cellX < activeGrid.length; cellX++) {
+            const vertArray = activeGrid[cellX];
             for (let cellY = 0; cellY < vertArray.length; cellY++) {
                 const element: Cell = vertArray[cellY];
                 element.draw(ctxt, cellX, cellY);
+                if (activeGrid[cellX][cellY]["image"]) {
+                    inactiveGrid[cellX][cellY] = activeGrid[cellX][cellY]
+                }
+                else {
+                    (inactiveGrid[cellX][cellY] as RectCell).fillColour = (activeGrid[cellX][cellY] as RectCell).fillColour;
+                    (inactiveGrid[cellX][cellY] as RectCell).borderColour = (activeGrid[cellX][cellY] as RectCell).borderColour;
+                }
             }
         }
 
         frameNumber += 1;
-        if (frameNumber % 50 === 19) {
+        if (frameNumber % 30 === 0) {
+            ///*
             applyRule(readRule());
             applyRule(readRule(5));
             applyRule(readRule(9));
@@ -444,8 +487,20 @@ function runApp() {
             applyRule(readRule(17));
             applyRule(readRule(21));
             applyRule(readRule(25));
+            applyRule(readRule(29));
+            applyRule(readRule(33));
             var t1 = performance.now();
             console.log(t1 - t0);
+            //*/
+        }
+        // Swap inactive and active grids
+        if (activeGrid === cellGrid1) {
+            activeGrid = cellGrid2;
+            inactiveGrid = cellGrid1;
+        }
+        else {
+            activeGrid = cellGrid1;
+            inactiveGrid = cellGrid2;
         }
         /*
         let pallete: Grid = new Grid(2, 1, 10, 1, "black").drawNew(ctxt);
