@@ -7,9 +7,24 @@ interface IDrawable {
     draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number): {width: number, height: number};
 }
 
-abstract class Cell implements IDrawable {
+interface IUpdateGrid
+{
+    updateGrid(grid: Cell[][], cellX: number, cellY: number): BoxSize
+}
+
+interface ICloneable
+{
+    clone(): any
+}
+
+abstract class Cell implements IDrawable, IUpdateGrid {
 
     abstract draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number);
+
+    updateGrid(grid: Cell[][], cellX: number, cellY: number): BoxSize {
+        grid[cellX][cellY] = this;
+        return {width: 1, height: 1};
+    }
 
     contentEquals(anotherCell: Cell): boolean {
         if (anotherCell['fillColour'] !== undefined && this['fillColour'] !== undefined) {
@@ -21,13 +36,19 @@ abstract class Cell implements IDrawable {
         }
     }
 
+
+
 };
 
-class RectCell extends Cell implements IDrawable {
+class RectCell extends Cell implements IDrawable, ICloneable {
     constructor(public borderColour: string = "#CCCCCC",
                 public fillColour: string = "white") {
         super();
-    };
+    }
+    
+    clone() {
+        return new RectCell(this.borderColour, this.fillColour);
+    }
 
     public draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number) {
         ctxt.fillStyle = this.fillColour;
@@ -41,11 +62,16 @@ class RectCell extends Cell implements IDrawable {
         return {width: 1, height: 1};
     };
 
+
 }
 
-class IconCell extends Cell {
+class IconCell extends Cell implements ICloneable {
     constructor(public borderColour: string, public image: HTMLImageElement) {
         super();
+    }
+
+    clone() {
+        return new IconCell(this.borderColour, this.image);
     }
 
     public draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number) {
@@ -84,9 +110,9 @@ function createGrid(cellsWide: number, cellsHigh: number, defaultEntry: (gX, gY)
     return arr;
 }
 
-let cellGrid1: Cell[][] = createGrid(60, 41, (gX, gY) => new RectCell("white", "white"));
+let cellGrid1: Cell[][] = createGrid(70, 41, (gX, gY) => new RectCell("white", "white"));
 
-let cellGrid2: Cell[][] = createGrid(60, 41, (gX, gY) => new RectCell("white", "white"));
+let cellGrid2: Cell[][] = createGrid(70, 41, (gX, gY) => new RectCell("white", "white"));
 
 let activeGrid = cellGrid1;
 let inactiveGrid = cellGrid2;
@@ -107,6 +133,114 @@ class CellBuilder {
     public offset(offsetX: number, offsetY: number) {
         return new CellBuilder(this.gX + offsetX, this.gY + offsetY);
     }
+}
+
+class CellBaseContainer
+{
+    x: number = 0;
+    y: number = 0;
+}
+
+enum CellFlexDirection
+{
+    Row = 0,
+//    RowReverse = 1,
+    Column = 2,
+//    ColumnReverse = 3
+}
+
+enum CellFlexWrap
+{
+    NoWrap = 0,
+    Wrap = 1,
+    WrapReverse = 2
+}
+
+// root_container
+// root_container.paint
+// > 
+// container in containers:
+// container.paint(some_X, some_y) returns bounding box
+// Depending on direction the marker moves across or down by 1
+// then paint is called on the 
+
+type BoxSize = {
+    width: number,
+    height: number
+}
+
+type CellFlexElement = ICloneable & IUpdateGrid;
+
+class CellFlexContainer implements ICloneable, IUpdateGrid
+{
+    private elements: Array<CellFlexElement> =  [];
+
+    // properties for height and width
+
+    constructor(
+        public direction: CellFlexDirection = CellFlexDirection.Row,
+        public subgridListener: (SubgridBuilder) => void | undefined = undefined
+        )
+    {
+    }
+
+    clone() {
+        let newContainer = new CellFlexContainer(this.direction, this.subgridListener);
+        for (let element of this.elements)
+        {
+            newContainer.addElement(element.clone());
+        }
+        return newContainer;
+    }
+
+    public addElement(element: CellFlexElement): CellFlexContainer
+    {
+        this.elements.push(element);
+        return this;
+    }
+
+    updateGrid(grid: Cell[][], cellX: number, cellY: number): BoxSize
+    {
+        let updateX = cellX, updateY = cellY;
+        let maxOrthoganalSize = 0
+        for (let element of this.elements)
+        {
+            let updateSize = element.updateGrid(grid, updateX, updateY)
+            if (this.direction == CellFlexDirection.Row)
+            {
+                updateY = updateY + updateSize.height;
+                maxOrthoganalSize = updateSize.width > maxOrthoganalSize ? updateSize.width: maxOrthoganalSize;
+            }
+            else if (this.direction == CellFlexDirection.Column)
+            {
+                updateX = updateX + updateSize.width;
+                maxOrthoganalSize = updateSize.height > maxOrthoganalSize ? updateSize.height: maxOrthoganalSize;
+            }
+            else
+            {
+                throw "direction not implemented " + this.direction;
+            }
+        }
+        let boxSize: BoxSize;
+        if (this.direction == CellFlexDirection.Column)
+        {
+            boxSize =  {width: updateX - cellX, height: maxOrthoganalSize};
+        }
+        else if (this.direction == CellFlexDirection.Row)
+        {
+            boxSize = {width: maxOrthoganalSize, height: updateY - cellY};
+        }
+        else
+        {
+            throw "direction not implemented " + this.direction;
+        }
+        if (this.subgridListener)
+        {
+            this.subgridListener(new SubgridBuilder(cellX, cellY, boxSize.width, boxSize.height))
+        }
+        return boxSize;
+    }
+
 }
 
 class Subgrid {
@@ -220,41 +354,122 @@ class SubgridBuilder extends Subgrid {
     }
 }
 
-let mouseMappings = new SubgridBuilder(
-    1, 1, 4, 1);
-mouseMappings.update(new IconCell('#CCCCCC', document.querySelector('img#pencil-tool')))
-    .moveInnerRight().update(new RectCell("#CCCCCC", "black"))
-    .moveInnerRight().update(new RectCell("#CCCCCC", "blue"))
-    .moveInnerRight().update(new RectCell("#CCCCCC", "white"));
 
-let toolOptions = new SubgridBuilder(
-    mouseMappings.topRight().gX + 2, 1, 2, 1
-);
-toolOptions.update(new IconCell('#CCCCCC', document.querySelector('img#pencil-tool')))
-    .moveInnerRight().update(new IconCell('#CCCCCC', document.querySelector('img#border-tool')))
-let pallete = new SubgridBuilder(
-    toolOptions.topRight().gX + 2, 1, 9, 1);
-pallete.update(new RectCell("#CCCCCC", "black"))
-    .moveInnerRight().update(new RectCell("#CCCCCC", "white"))
-    .moveInnerRight().update(new RectCell("#CCCCCC", "red"))
-    .moveInnerRight().update(new RectCell("#CCCCCC", "green"))
-    .moveInnerRight().update(new RectCell("#CCCCCC", "blue"))
-    .moveInnerRight().update(new RectCell("#CCCCCC", "yellow"))
-    .moveInnerRight().update(new RectCell("#CCCCCC", "pink"))
-    .moveInnerRight().update(new RectCell("#CCCCCC", "cyan"))
-    .moveInnerRight().update(new RectCell("#CCCCCC", "#CCCCCC"));
+const MAIN_GRID_HEIGHT = 39;
+const MAIN_GRID_WIDTH = 35;
+//const MAIN_GRID_HEIGHT = 10;
+//const MAIN_GRID_WIDTH = 10;
+///*
+let screenContainer = new CellFlexContainer(CellFlexDirection.Row);
+let topRowContainer = new CellFlexContainer(CellFlexDirection.Column);
+screenContainer.addElement(topRowContainer);
+let mouseMappings = new SubgridBuilder(0, 0, 0, 0);
+let mouseMapContainer = new CellFlexContainer(CellFlexDirection.Column, (_mouseMappings) => {mouseMappings = _mouseMappings});
+mouseMapContainer.addElement(new IconCell('#CCCCCC', document.querySelector('img#pencil-tool')))
+                 .addElement(new RectCell("#CCCCCC", "black"))
+                 .addElement(new RectCell("#CCCCCC", "blue"))
+                 .addElement(new RectCell("#CCCCCC", "white"))
+topRowContainer.addElement(mouseMapContainer)
+topRowContainer.addElement(new RectCell("white", "white")) // Padding
+let toolOptions = new SubgridBuilder(0, 0, 0, 0);
+let toolOptionContainer = new CellFlexContainer(CellFlexDirection.Column, (_toolOptions) => {toolOptions = _toolOptions})
+toolOptionContainer.addElement(new IconCell('#CCCCCC', document.querySelector('img#pencil-tool')))
+                   .addElement(new IconCell('#CCCCCC', document.querySelector('img#border-tool')))
+topRowContainer.addElement(toolOptionContainer);
+topRowContainer.addElement(new RectCell("white", "white")) // Padding
+let pallete = new SubgridBuilder(0, 0, 0, 0);
+let palleteContainer = new CellFlexContainer(CellFlexDirection.Column, (_pallete) => {pallete = _pallete})
+palleteContainer.addElement(new RectCell("#CCCCCC", "black"))
+                .addElement(new RectCell("#CCCCCC", "white"))
+                .addElement(new RectCell("#CCCCCC", "red"))
+                .addElement(new RectCell("#CCCCCC", "green"))
+                .addElement(new RectCell("#CCCCCC", "blue"))
+                .addElement(new RectCell("#CCCCCC", "yellow"))
+                .addElement(new RectCell("#CCCCCC", "pink"))
+                .addElement(new RectCell("#CCCCCC", "cyan"))
+                .addElement(new RectCell("#CCCCCC", "#CCCCCC"));
+topRowContainer.addElement(palleteContainer);
+topRowContainer.addElement(new RectCell("white", "white"));
 
-let mainGrid = new SubgridBuilder(
-    1, pallete.bottomLeft().offset(0, 1).gY,
-    35, 37);
-const emptyCell = new RectCell("#CCCCCC", "white")
-mainGrid.buildEach(function(gX, gY) {
-    mainGrid.update(new RectCell("#CCCCCC", "white"));
-});
+let clearButtonGrid = new SubgridBuilder(0, 0, 0, 0);
+let clearButtonContainer = new CellFlexContainer(CellFlexDirection.Column, (_clearButtonGrid) => {clearButtonGrid = _clearButtonGrid;})
+clearButtonContainer.addElement(new IconCell("#CCCCCC", document.querySelector('img#bin')));
+topRowContainer.addElement(clearButtonContainer)
 
-let ruleGrid = new SubgridBuilder(
-    mainGrid.topRight().moveRight(2).gX, mainGrid.topRight().gY,
-    7, mainGrid.cellsHigh);
+screenContainer.addElement(new RectCell("white", "white")) // Padding
+let contentContainer = new CellFlexContainer(CellFlexDirection.Column);
+screenContainer.addElement(contentContainer);
+
+let mainGrid = new SubgridBuilder(0, 0, 0, 0)
+let mainContainer = new CellFlexContainer(
+    CellFlexDirection.Row, (_mainGrid) => {mainGrid = _mainGrid;})
+for (let row = 0; row < MAIN_GRID_HEIGHT; row++)
+{
+    let mainContainerRow = new CellFlexContainer(CellFlexDirection.Column);
+    for (let column = 0; column < MAIN_GRID_WIDTH; column++)
+    {
+        mainContainerRow.addElement(new RectCell("#CCCCCC", "white"))
+    }
+    mainContainer.addElement(mainContainerRow);
+}
+contentContainer.addElement(mainContainer);
+contentContainer.addElement(new RectCell("white", "white")) // Padding
+
+let rulePanel = new CellFlexContainer(CellFlexDirection.Row);
+
+let debugGrid = new SubgridBuilder(0, 0, 0, 0);
+let debugContainer = new CellFlexContainer(CellFlexDirection.Column, (_debugGrid => debugGrid = _debugGrid));
+
+enum DebugOptions
+{
+    // Note these are expected to align with the offsets in the debugContainer below
+    Play = 0,
+    Pause = 1,
+    Step = 2
+}
+debugContainer.addElement(new IconCell("green", document.querySelector('img#play')))
+debugContainer.addElement(new IconCell("#CCCCCC", document.querySelector('img#pause')))
+debugContainer.addElement(new IconCell("#CCCCCC", document.querySelector('img#step')))
+rulePanel.addElement(debugContainer);
+rulePanel.addElement(new RectCell("white", "white")) // Padding
+
+let ruleGrid = new SubgridBuilder(0, 0, 0, 0);
+let ruleContainer = new CellFlexContainer(CellFlexDirection.Row, (_ruleGrid) => {ruleGrid = _ruleGrid;});
+
+for (let ruleNumber = 0; ruleNumber < 9; ruleNumber++)
+{
+    let ruleBreakRow = new CellFlexContainer(CellFlexDirection.Column);
+    for (let x = 0; x < 7; x++)
+    {
+        ruleBreakRow.addElement(new RectCell("red"))
+    }
+    ruleContainer.addElement(ruleBreakRow)
+    for (let y = 0; y < 3; y++)
+    {
+        let ruleRow = new CellFlexContainer(CellFlexDirection.Column);
+        for (let x = 0; x < 7; x++)
+        {
+            if (x == 3)
+            {
+                ruleRow.addElement(new RectCell("blue"));
+            }
+            else
+            {
+                ruleRow.addElement(new RectCell("#CCCCCC"));
+            }
+            
+        }
+        ruleContainer.addElement(ruleRow)
+    }
+}
+let ruleBotRow = new CellFlexContainer(CellFlexDirection.Column);
+for (let x = 0; x < 7; x++)
+{
+    ruleBotRow.addElement(new RectCell("red"))
+}
+ruleContainer.addElement(ruleBotRow)
+rulePanel.addElement(ruleContainer)
+/*
 ruleGrid.buildEach(function(gX, gY) {
     let horizontalColour = "#CCCCCC";
     let midColour = 'blue';
@@ -268,6 +483,14 @@ ruleGrid.buildEach(function(gX, gY) {
     }
     ruleGrid.update(new RectCell(cellColour));
 });
+*/
+contentContainer.addElement(rulePanel);
+
+// TODO: Do we need to regularly render these out to grids?
+//       How do cell pattern updates get updated into containers so that
+//       it all works?
+screenContainer.updateGrid(inactiveGrid, 0, 0);
+screenContainer.clone().updateGrid(activeGrid, 0, 0);
 
 class Rule {
     constructor(
@@ -380,7 +603,6 @@ function applyRule(rule: Rule) {
 }
 
 
-
 function runApp() {
     let canvas: HTMLCanvasElement = document.querySelector('#glCanvas');
     let ctxt: CanvasRenderingContext2D = canvas.getContext('2d');
@@ -427,6 +649,23 @@ function runApp() {
             (mainGridDown as RectCell)[drawType] = buttonColour.fillColour;
             return;
         }
+
+        let clearButtonDown = clearButtonGrid.matchingCell(canvasX, canvasY);
+        if (clearButtonDown && pressedButton === 1)
+        {
+            mainGrid.eachCell((gx, gy, cell) => {
+                (<RectCell>cell).borderColour = "#CCCCCC";
+                (<RectCell>cell).fillColour = "white"
+            })
+        }
+
+        let debugGridDown = debugGrid.matchingCell(canvasX, canvasY);
+        if (debugGridDown && pressedButton === 1)
+        {
+            debugGrid.eachCell((gX, gY, cell) => {(<IconCell>cell).borderColour = "#CCCCCC"});
+            (<IconCell>debugGridDown).borderColour = "green"
+        }
+
         let ruleGridDown = ruleGrid.matchingCell(canvasX, canvasY);
         if (ruleGridDown) {
             let buttonColour: RectCell = mouseMappings.cellAt(pressedButton, 0) as RectCell;
@@ -476,9 +715,11 @@ function runApp() {
                 }
             }
         }
-
+        let debugState = (<IconCell>debugGrid.cellAt(DebugOptions.Play, 0)).borderColour === "green" ? DebugOptions.Play: 
+                         (<IconCell>debugGrid.cellAt(DebugOptions.Step, 0)).borderColour === "green" ? DebugOptions.Step:
+                         DebugOptions.Pause
         frameNumber += 1;
-        if (frameNumber % 30 === 0) {
+        if (frameNumber % 30 === 0 && (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
             ///*
             applyRule(readRule());
             applyRule(readRule(5));
@@ -491,8 +732,15 @@ function runApp() {
             applyRule(readRule(33));
             var t1 = performance.now();
             console.log(t1 - t0);
-            //*/
+            if (debugState === DebugOptions.Step)
+            {
+                debugState = DebugOptions.Pause;
+            }
         }
+        (<IconCell>debugGrid.cellAt(DebugOptions.Play, 0)).borderColour = debugState === DebugOptions.Play ? "green": "#CCCCCC";
+        (<IconCell>debugGrid.cellAt(DebugOptions.Step, 0)).borderColour = debugState === DebugOptions.Step ? "green": "#CCCCCC";
+        // Note: pause after the step applied
+        (<IconCell>debugGrid.cellAt(DebugOptions.Pause, 0)).borderColour = debugState === DebugOptions.Pause ? "green": "#CCCCCC";
         // Swap inactive and active grids
         if (activeGrid === cellGrid1) {
             activeGrid = cellGrid2;
