@@ -146,6 +146,133 @@ let icons = {
         ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
         ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
     ],
+    expandArrows: [
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","black","black","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","black","black","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"]
+    ],
+    rightArrow: [
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","black","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","black","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","black","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","black","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","black","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","black","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","black","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","black","black","black","white","white","white","white","white","white","white"],
+        ["white","white","black","black","black","black","black","black","black","black","black","black","black","white","white","white"],
+        ["white","white","white","black","black","black","black","black","black","black","black","black","white","white","white","white"],
+        ["white","white","white","white","black","black","black","black","black","black","black","white","white","white","white","white"],
+        ["white","white","white","white","white","black","black","black","black","black","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","black","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
+    ],
+    horizontalDots: [
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
+    ],
+    verticalDots: [
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","black","black","white","white","white","black","black","white","white","white","black","black","white","white"],
+        ["white","white","black","black","white","white","white","black","black","white","white","white","black","black","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
+    ],
+    fSlashDots: [
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","black","black","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","black","black","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","black","black","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","black","black","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
+    ],
+    bSlashDots: [
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","black","black","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","black","black","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","black","black","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","black","black","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
+    ],
+    target: [
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","black","black","black","black","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","black","white","white","white","white","white","white","black","white","white","white","white"],
+        ["white","white","black","black","black","black","white","white","white","white","black","black","black","black","white","white"],
+        ["white","white","black","black","black","black","white","white","white","white","black","black","black","black","white","white"],
+        ["white","white","white","white","black","white","white","white","white","white","white","black","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","black","black","black","black","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
+    ],
+
     makeIconCanvas(width:number = 16, height:number = 16): HTMLCanvasElement {
         let canvasElement: HTMLCanvasElement = null;
         if (document.querySelector('#icon-canvas')) {
@@ -183,10 +310,14 @@ let icons = {
                 else if (data[imageIndex] === 0 && data[imageIndex + 1] === 0 && data[imageIndex + 2] === 0) {
                     fillColour = 'black'
                 }
-                else if (data[imageIndex] === 255 && data[imageIndex + 1] === 255 && data[imageIndex + 2] === 255) {
+                else if (data[imageIndex] === 255 && data[imageIndex + 1] === 255 && data[imageIndex + 2] === 255 && data[imageIndex + 3] === 255) {
                     fillColour = 'white'
                 }
+                else if (data[imageIndex] === 255 && data[imageIndex + 1] === 255 && data[imageIndex + 2] === 255 && data[imageIndex + 3] === 0) {
+                    fillColour = '#FFFFFF00'
+                }
                 else {
+                    // TODO: could probably just implement this as a convert to # colour?
                     throw "Colour not implemented (" + data[imageIndex] + ", " + data[imageIndex + 1] + ", " + data[imageIndex + 2] + ")";
                 }
                 (mainGrid.cellAt(x, y) as RectCell).fillColour = fillColour;
@@ -229,6 +360,13 @@ let icons = {
                     data[imageIndex] = 0;
                     data[imageIndex + 1] = 0;
                     data[imageIndex + 2] = 0;
+                }
+                else if (fillColour === "#FFFFFF00")
+                {
+                    data[imageIndex] = 255;
+                    data[imageIndex + 1] = 255;
+                    data[imageIndex + 2] = 255;
+                    data[imageIndex + 3] = 0;
                 }
             }
         }

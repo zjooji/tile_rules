@@ -1,5 +1,7 @@
 "use strict";
 
+const COLOR_GREY = "#CCCCCC";
+
 //# sourceMappingURL=tiles_rules.js.map
 let mouseButtonsDown: number = 0
 
@@ -41,7 +43,7 @@ abstract class Cell implements IDrawable, IUpdateGrid {
 };
 
 class RectCell extends Cell implements IDrawable, ICloneable {
-    constructor(public borderColour: string = "#CCCCCC",
+    constructor(public borderColour: string = COLOR_GREY,
                 public fillColour: string = "white") {
         super();
     }
@@ -66,17 +68,19 @@ class RectCell extends Cell implements IDrawable, ICloneable {
 }
 
 class IconCell extends Cell implements ICloneable {
-    constructor(public borderColour: string, public image: HTMLImageElement) {
+    constructor(public borderColour: string, public image: HTMLImageElement, public backgroundColor: string = "pink") {
         super();
     }
 
     clone() {
-        return new IconCell(this.borderColour, this.image);
+        return new IconCell(this.borderColour, this.image, this.backgroundColor);
     }
 
     public draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number) {
         let pX = cellX * cellWidth;
         let pY = cellY * cellHeight;
+        ctxt.fillStyle = this.backgroundColor;
+        ctxt.fillRect(pX + 1, pY + 1, cellWidth - 2, cellHeight - 2);
 
         ctxt.lineCap = "butt";
         ctxt.lineJoin = "miter";
@@ -331,35 +335,35 @@ let topRowContainer = new CellFlexContainer(CellFlexDirection.Column);
 screenContainer.addElement(topRowContainer);
 let mouseMappings = new Subgrid(0, 0, 0, 0);
 let mouseMapContainer = new CellFlexContainer(CellFlexDirection.Column, (_mouseMappings) => {mouseMappings = _mouseMappings});
-mouseMapContainer.addElement(new IconCell('#CCCCCC', document.querySelector('img#pencil-tool')))
-                 .addElement(new RectCell("#CCCCCC", "black"))
-                 .addElement(new RectCell("#CCCCCC", "blue"))
-                 .addElement(new RectCell("#CCCCCC", "white"))
+mouseMapContainer.addElement(new IconCell(COLOR_GREY, document.querySelector('img#pencil-tool')))
+                 .addElement(new RectCell(COLOR_GREY, "black"))
+                 .addElement(new RectCell(COLOR_GREY, "blue"))
+                 .addElement(new RectCell(COLOR_GREY, "white"))
 topRowContainer.addElement(mouseMapContainer)
 topRowContainer.addElement(new RectCell("white", "white")) // Padding
 let toolOptions = new Subgrid(0, 0, 0, 0);
 let toolOptionContainer = new CellFlexContainer(CellFlexDirection.Column, (_toolOptions) => {toolOptions = _toolOptions})
-toolOptionContainer.addElement(new IconCell('#CCCCCC', document.querySelector('img#pencil-tool')))
-                   .addElement(new IconCell('#CCCCCC', document.querySelector('img#border-tool')))
+toolOptionContainer.addElement(new IconCell(COLOR_GREY, document.querySelector('img#pencil-tool')))
+                   .addElement(new IconCell(COLOR_GREY, document.querySelector('img#border-tool')))
 topRowContainer.addElement(toolOptionContainer);
 topRowContainer.addElement(new RectCell("white", "white")) // Padding
 let pallete = new Subgrid(0, 0, 0, 0);
 let palleteContainer = new CellFlexContainer(CellFlexDirection.Column, (_pallete) => {pallete = _pallete})
-palleteContainer.addElement(new RectCell("#CCCCCC", "black"))
-                .addElement(new RectCell("#CCCCCC", "white"))
-                .addElement(new RectCell("#CCCCCC", "red"))
-                .addElement(new RectCell("#CCCCCC", "green"))
-                .addElement(new RectCell("#CCCCCC", "blue"))
-                .addElement(new RectCell("#CCCCCC", "yellow"))
-                .addElement(new RectCell("#CCCCCC", "pink"))
-                .addElement(new RectCell("#CCCCCC", "cyan"))
-                .addElement(new RectCell("#CCCCCC", "#CCCCCC"));
+palleteContainer.addElement(new RectCell(COLOR_GREY, "black"))
+                .addElement(new RectCell(COLOR_GREY, "white"))
+                .addElement(new RectCell(COLOR_GREY, "red"))
+                .addElement(new RectCell(COLOR_GREY, "green"))
+                .addElement(new RectCell(COLOR_GREY, "blue"))
+                .addElement(new RectCell(COLOR_GREY, "yellow"))
+                .addElement(new RectCell(COLOR_GREY, "pink"))
+                .addElement(new RectCell(COLOR_GREY, "cyan"))
+                .addElement(new RectCell(COLOR_GREY, COLOR_GREY));
 topRowContainer.addElement(palleteContainer);
 topRowContainer.addElement(new RectCell("white", "white"));
 
 let clearButtonGrid = new Subgrid(0, 0, 0, 0);
 let clearButtonContainer = new CellFlexContainer(CellFlexDirection.Column, (_clearButtonGrid) => {clearButtonGrid = _clearButtonGrid;})
-clearButtonContainer.addElement(new IconCell("#CCCCCC", document.querySelector('img#bin')));
+clearButtonContainer.addElement(new IconCell(COLOR_GREY, document.querySelector('img#bin')));
 topRowContainer.addElement(clearButtonContainer)
 
 screenContainer.addElement(new RectCell("white", "white")) // Padding
@@ -374,7 +378,7 @@ for (let row = 0; row < MAIN_GRID_HEIGHT; row++)
     let mainContainerRow = new CellFlexContainer(CellFlexDirection.Column);
     for (let column = 0; column < MAIN_GRID_WIDTH; column++)
     {
-        mainContainerRow.addElement(new RectCell("#CCCCCC", "white"))
+        mainContainerRow.addElement(new RectCell(COLOR_GREY, "white"))
     }
     mainContainer.addElement(mainContainerRow);
 }
@@ -394,11 +398,64 @@ enum DebugOptions
     Step = 2
 }
 debugContainer.addElement(new IconCell("green", document.querySelector('img#play')))
-debugContainer.addElement(new IconCell("#CCCCCC", document.querySelector('img#pause')))
-debugContainer.addElement(new IconCell("#CCCCCC", document.querySelector('img#step')))
+debugContainer.addElement(new IconCell(COLOR_GREY, document.querySelector('img#pause')))
+debugContainer.addElement(new IconCell(COLOR_GREY, document.querySelector('img#step')))
 rulePanel.addElement(debugContainer);
 rulePanel.addElement(new RectCell("white", "white")) // Padding
 
+let newRuleGrid = new Subgrid(0, 0, 0, 0);
+let newRuleContainer = new CellFlexContainer(CellFlexDirection.Row, (_newRuleGrid => {newRuleGrid = _newRuleGrid;}))
+let defaultRuleWidth =  7, defaultRuleHeight = 7;
+let nearBorder = 0;
+let farBorder = defaultRuleWidth - 1;
+let nearDots = 1;
+let farDots = defaultRuleWidth - 2;
+let topBorder = 0;
+let bottomBorder = defaultRuleHeight - 1;
+let topDots = 1;
+let bottomDots = defaultRuleHeight - 2;
+// The 4 is to account for the border size + the dots around the outside
+for (let y = 0; y < defaultRuleHeight; y++)
+{
+    let newRuleColumns = new CellFlexContainer(CellFlexDirection.Column)
+    for (let x = 0; x < defaultRuleWidth; x++)
+    {
+        if (y === topBorder && x === nearBorder)
+        {
+            newRuleColumns.addElement(new RectCell(COLOR_GREY, "yellow"));
+        }
+        else if (y === bottomBorder && x === farBorder)
+        {
+            newRuleColumns.addElement(new IconCell(COLOR_GREY, document.querySelector('#expandArrows'), "cyan"));
+        }
+        else if (x === nearBorder || x === farBorder || y === topBorder || y === bottomBorder)
+        {
+            newRuleColumns.addElement(new RectCell(COLOR_GREY, "pink"));
+        }
+        else if ((x === nearDots && y === topDots) || (x == farDots && y == bottomDots))
+        {
+            newRuleColumns.addElement(new IconCell("white", document.querySelector("#bSlashDots")))
+        }
+        else if ((x === nearDots && y === bottomDots) || (x == farDots && y == topDots))
+        {
+            newRuleColumns.addElement(new IconCell("white", document.querySelector("#fSlashDots")))
+        }
+        else if (x === nearDots || x === farDots)
+        {
+            newRuleColumns.addElement(new IconCell("white", document.querySelector("#horizontalDots")))
+        }
+        else if (y === topDots || y === bottomDots)
+        {
+            newRuleColumns.addElement(new IconCell("white", document.querySelector("#verticalDots")))
+        }
+        else
+        {
+            newRuleColumns.addElement(new RectCell("green", "white"))
+        }
+    }
+    newRuleContainer.addElement(newRuleColumns);
+}
+rulePanel.addElement(newRuleContainer);
 let ruleGrid = new Subgrid(0, 0, 0, 0);
 let ruleContainer = new CellFlexContainer(CellFlexDirection.Row, (_ruleGrid) => {ruleGrid = _ruleGrid;});
 
@@ -421,7 +478,7 @@ for (let ruleNumber = 0; ruleNumber < 9; ruleNumber++)
             }
             else
             {
-                ruleRow.addElement(new RectCell("#CCCCCC"));
+                ruleRow.addElement(new RectCell(COLOR_GREY));
             }
             
         }
@@ -437,7 +494,7 @@ ruleContainer.addElement(ruleBotRow)
 rulePanel.addElement(ruleContainer)
 /*
 ruleGrid.buildEach(function(gX, gY) {
-    let horizontalColour = "#CCCCCC";
+    let horizontalColour = COLOR_GREY;
     let midColour = 'blue';
     if (gY % 4 === 0) {
         horizontalColour = "red";
@@ -619,7 +676,7 @@ function runApp() {
         if (clearButtonDown && pressedButton === 1)
         {
             mainGrid.eachSubgridCell((gx, gy, cell) => {
-                (<RectCell>cell).borderColour = "#CCCCCC";
+                (<RectCell>cell).borderColour = COLOR_GREY;
                 (<RectCell>cell).fillColour = "white"
             })
         }
@@ -627,7 +684,7 @@ function runApp() {
         let debugGridDown = debugGrid.matchingCell(canvasX, canvasY);
         if (debugGridDown && pressedButton === 1)
         {
-            debugGrid.eachSubgridCell((gX, gY, cell) => {(<IconCell>cell).borderColour = "#CCCCCC"});
+            debugGrid.eachSubgridCell((gX, gY, cell) => {(<IconCell>cell).borderColour = COLOR_GREY});
             (<IconCell>debugGridDown).borderColour = "green"
         }
 
@@ -636,7 +693,7 @@ function runApp() {
             let buttonColour: RectCell = mouseMappings.cellAt(pressedButton, 0) as RectCell;
             let ruleCell: RectCell = (ruleGridDown as RectCell);
             // TODO: make this more reasonable
-            if (ruleCell.borderColour === "#CCCCCC") {
+            if (ruleCell.borderColour === COLOR_GREY) {
                 ruleCell[drawType] = buttonColour.fillColour;
             }
         }
@@ -702,10 +759,9 @@ function runApp() {
                 debugState = DebugOptions.Pause;
             }
         }
-        (<IconCell>debugGrid.cellAt(DebugOptions.Play, 0)).borderColour = debugState === DebugOptions.Play ? "green": "#CCCCCC";
-        (<IconCell>debugGrid.cellAt(DebugOptions.Step, 0)).borderColour = debugState === DebugOptions.Step ? "green": "#CCCCCC";
-        // Note: pause after the step applied
-        (<IconCell>debugGrid.cellAt(DebugOptions.Pause, 0)).borderColour = debugState === DebugOptions.Pause ? "green": "#CCCCCC";
+        (<IconCell>debugGrid.cellAt(DebugOptions.Play, 0)).borderColour = debugState === DebugOptions.Play ? "green": COLOR_GREY;
+        (<IconCell>debugGrid.cellAt(DebugOptions.Step, 0)).borderColour = debugState === DebugOptions.Step ? "green": COLOR_GREY;
+        (<IconCell>debugGrid.cellAt(DebugOptions.Pause, 0)).borderColour = debugState === DebugOptions.Pause ? "green": COLOR_GREY;
         // Swap inactive and active grids
         if (activeGrid === cellGrid1) {
             activeGrid = cellGrid2;
