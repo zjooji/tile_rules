@@ -7,11 +7,14 @@ import {RectCell} from './cells/RectCell';
 import { CellFlexContainer, CellFlexDirection } from './cells/areas/CellFlexContainer';
 import { Subgrid } from './cells/areas/SubGrid';
 import { CellRule } from './cells/areas/CellRule';
+
+export { icons } from './icons';
 // Cell areas
 
 // GETTING STARTED
 // Ok, so if you haven't looked at this in a while just run
 // npx webpack watch
+// Then load the index.html file, changes made should automatically push to bundle.js
 
 let mouseButtonsDown: number = 0
 
