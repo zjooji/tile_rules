@@ -1,0 +1,77 @@
+"use strict"
+
+import { cellHeight, cellWidth, CellBuilder } from "../../common";
+import { Cell } from "../Cell";
+
+export class Subgrid {
+
+    constructor(public x: number,
+                public y: number,
+                public cellsWide: number,
+                public cellsHigh: number) {};
+
+    topRight() {
+        return new CellBuilder(
+            this.x + this.cellsWide,
+            this.y);
+    }
+
+    bottomLeft() {
+        return new CellBuilder(
+            this.x,
+            this.y + this.cellsHigh);
+    }
+
+    cellAt(grid: Cell[][], xOffset: number, yOffset:number): Cell {
+        this.throwIfOutOfBounds(xOffset, yOffset)
+        return grid[this.x + xOffset][this.y + yOffset];
+    }
+
+    update(grid: Cell[][], xOffset: number, yOffset: number, cell: Cell)
+    {
+        this.throwIfOutOfBounds(xOffset, yOffset);
+        grid[this.x + xOffset][this.y + yOffset] = cell;
+    }
+
+    private throwIfOutOfBounds(xOffset: number, yOffset: number)
+    {
+        if (xOffset > this.cellsWide || xOffset < 0)
+        {
+            throw `X offset ${xOffset}, out of bounds width is ${this.cellsWide}`
+        }
+        if (yOffset > this.cellsHigh || xOffset < 0)
+        {
+            throw `Y offset ${yOffset}, out of bounds width is ${this.cellsHigh}`
+        }
+    }
+
+    eachSubgridCell(grid: Cell[][], gridIndex: (sgX: number, sgY: number, cell: Cell) => void) {
+        for (let gX = this.x; gX < this.x + this.cellsWide; gX++) {
+            for (let gY = this.y; gY < this.y + this.cellsHigh; gY++) {
+                let cell = grid[gX][gY];
+                gridIndex(gX - this.x, gY - this.y, cell);
+            }
+        }
+    }
+
+    public matchingCell(grid: Cell[][], pX: number, pY: number): Cell | null {
+        let leftPx = this.x * cellWidth;
+        let rightPx = leftPx + this.cellsWide * cellWidth - 1;
+        let cellX: number, cellY: number;
+        if (pX >= leftPx && pX < rightPx) {
+            cellX = this.x + Math.floor((pX - leftPx) / cellWidth);
+        }
+        else {
+            return null;
+        }
+        let topPx = this.y * cellHeight;
+        let botPx = topPx + this.cellsHigh * cellHeight;
+        if (pY >= topPx && pY < botPx) {
+            cellY = this.y + Math.floor((pY - topPx) / cellHeight);
+        }
+        else {
+            return null;
+        }
+        return grid[cellX][cellY];
+    }
+};
