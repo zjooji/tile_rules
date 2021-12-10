@@ -1,0 +1,6 @@
+*.js
+tsconfig.json
+*.map
+node_modules/*
+.vscode/*
+*.code-workspace
