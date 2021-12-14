@@ -74,4 +74,16 @@ export class Subgrid {
         }
         return grid[cellX][cellY];
     }
+
+    public gOffsetX(pX: number): number
+    {
+        let leftPx = this.x * cellWidth;
+        return Math.floor((pX - leftPx) / cellWidth);
+    }
+
+    public gOffsetY(pY: number): number
+    {
+        let topPx = this.y * cellHeight;
+        return Math.floor((pY - topPx) / cellHeight);
+    }
 };

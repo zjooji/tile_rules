@@ -1,5 +1,5 @@
 "use strict"
-import {cellWidth, cellHeight, COLOR_GREY, IDrawable, ICloneable} from '../common';
+import {cellWidth, cellHeight, COLOR_GREY, IDrawable, ICloneable, BoxSize} from '../common';
 import {Cell} from './Cell'
 
 export class RectCell extends Cell implements IDrawable, ICloneable {
@@ -23,6 +23,4 @@ export class RectCell extends Cell implements IDrawable, ICloneable {
         ctxt.strokeRect(pX, pY, cellWidth - 1, cellHeight - 1);
         return {width: 1, height: 1};
     };
-
-
 }

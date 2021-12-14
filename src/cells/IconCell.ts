@@ -1,6 +1,7 @@
 "use strict"
-import {cellWidth, cellHeight, ICloneable} from '../common'
-import {Cell} from './Cell'
+import {cellWidth, cellHeight, ICloneable, BoxSize} from '../common'
+import { Subgrid } from './areas/SubGrid';
+import {Cell, AreaLayout} from './Cell'
 
 export class IconCell extends Cell implements ICloneable {
     constructor(public borderColour: string, public image: HTMLImageElement, public backgroundColor: string = "purple") {
@@ -30,4 +31,5 @@ export class IconCell extends Cell implements ICloneable {
         // TODO: we should implement the pixel comparison instead?
         return this.image === anotherCell.image;
     }
+
 }

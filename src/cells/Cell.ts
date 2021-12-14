@@ -1,22 +1,30 @@
 "use strict"
 import { IDrawable, ICloneable, BoxSize } from "../common";
+import { CellArea } from "./areas/CellArea";
+import { CellFlexContainer } from "./areas/CellFlexContainer";
+import { Subgrid } from "./areas/SubGrid";
 
 
 export interface IUpdateGrid
 {
-    updateGrid(grid: Cell[][], cellX: number, cellY: number): BoxSize
+    updateGrid(ro_priorGrid: readonly Cell[][], ro_priorLayoutLookup: {[index: string]: AreaLayout},
+               grid: Cell[][], cellX: number, cellY: number,
+               out_LayoutLookup: {[index: string]: AreaLayout}): Subgrid;
 }
 
-export abstract class Cell implements IDrawable, IUpdateGrid, ICloneable {
+export class AreaLayout {
+    constructor(
+        public cellArea: CellArea,
+        public layoutSubgrid: Subgrid)
+    {
+    }
+}
+
+export abstract class Cell implements IDrawable, ICloneable {
 
     abstract draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number): {width: number, height: number};
 
     abstract clone(): any;
-
-    updateGrid(grid: Cell[][], cellX: number, cellY: number): BoxSize {
-        grid[cellX][cellY] = this;
-        return {width: 1, height: 1};
-    }
 
     contentEquals(anotherCell: Cell): boolean {
         let untypedThis: any = this;

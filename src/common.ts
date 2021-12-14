@@ -1,4 +1,5 @@
 
+import { Subgrid } from './cells/areas/SubGrid';
 import {Cell} from './cells/Cell';
 
 export const COLOR_GREY = "#CCCCCC";
@@ -22,14 +23,17 @@ export interface ICloneable
     clone(): any
 }
 
+export interface INamedLayout {
+    name: string
+}
+
 export class GridMouseEvent
 {
     constructor(
-        public grid: Cell[][], 
-        public cOriginX: number,
-        public cOriginY: number,
-        public cOffsetX: number,
-        public cOffsetY: number,
+        public grid: Cell[][],
+        public subgrid: Subgrid,
+        public subgridOffsetGx: number,
+        public subgridOffsetGy: number,
         public domEvent: MouseEvent)
     {
     }

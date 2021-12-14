@@ -1,10 +1,12 @@
 "use strict"
 
-import { BoxSize, GridMouseEvent, ICloneable, ISubgridMouseEventHandler } from "../../common";
-import { Cell, IUpdateGrid } from "../Cell";
+import { BoxSize, GridMouseEvent, ICloneable, INamedLayout, ISubgridMouseEventHandler } from "../../common";
+import { Cell, AreaLayout, IUpdateGrid } from "../Cell";
+import { RectCell } from "../RectCell";
+import { CellArea } from "./CellArea";
 import { Subgrid } from "./SubGrid";
 
-type CellFlexElement = ICloneable & IUpdateGrid;
+type CellFlexElement = IUpdateGrid;
 
 export enum CellFlexDirection
 {
@@ -14,79 +16,131 @@ export enum CellFlexDirection
 //    ColumnReverse = 3
 }
 
-
-export class CellFlexContainer implements ICloneable, IUpdateGrid, ISubgridMouseEventHandler
+export class CellFlexContainer extends CellArea implements IUpdateGrid, ISubgridMouseEventHandler
 {
-    private elements: Array<CellFlexElement> =  [];
+    // TODO: change this to have a list of box sizes or something instead as it should be
+    //       a collection of elements which know how to read their current values from the grid
+    //       and know how to write them to the new grid. 
+    protected elements: Array<CellFlexElement> =  [];
+    public name: string;
+    public defaultCell: Cell = new RectCell("white", "white")
 
     // properties for height and width
 
     constructor(
         public direction: CellFlexDirection = CellFlexDirection.Row,
-        public subgridListener: (subgrid: Subgrid) => void | undefined = undefined
+        name: string | undefined = undefined
         )
     {
+        super(name);
     }
 
     mouseup(gmEvent: GridMouseEvent) {};
     mousedown(gmEvent: GridMouseEvent) {};
     mousemove(gmEvent: GridMouseEvent) {};
 
+    /*
     clone() {
-        let newContainer = new CellFlexContainer(this.direction, this.subgridListener);
+        let newContainer = new CellFlexContainer(this.direction, this.name);
         for (let element of this.elements)
         {
             newContainer.addElement(element.clone());
         }
         return newContainer;
     }
+    */
 
-    public addElement(element: CellFlexElement): CellFlexContainer
+    public addElement(element: IUpdateGrid): CellFlexContainer
     {
         this.elements.push(element);
         return this;
     }
 
-    updateGrid(grid: Cell[][], cellX: number, cellY: number): BoxSize
+    updateGrid(ro_priorGrid: readonly Cell[][], ro_priorLayoutLookup: {[index: string]: AreaLayout},
+               grid: Cell[][], cellX: number, cellY: number,
+               out_LayoutLookup: {[index: string]: AreaLayout}): Subgrid
     {
         let updateX = cellX, updateY = cellY;
         let maxOrthoganalSize = 0
-        for (let element of this.elements)
+        let elementGrids: Array<Subgrid> = new Array<Subgrid>(this.elements.length);
+        for (let i = 0; i < this.elements.length; i++)
         {
-            let updateSize = element.updateGrid(grid, updateX, updateY)
+            let element = this.elements[i]
+            let updateSize = element.updateGrid(ro_priorGrid, ro_priorLayoutLookup, grid, updateX, updateY, out_LayoutLookup);
+            elementGrids[i] = updateSize;
             if (this.direction == CellFlexDirection.Row)
             {
-                updateY = updateY + updateSize.height;
-                maxOrthoganalSize = updateSize.width > maxOrthoganalSize ? updateSize.width: maxOrthoganalSize;
+                updateY = updateY + updateSize.cellsHigh;
+                maxOrthoganalSize = updateSize.cellsWide > maxOrthoganalSize ? updateSize.cellsWide: maxOrthoganalSize;
             }
             else if (this.direction == CellFlexDirection.Column)
             {
-                updateX = updateX + updateSize.width;
-                maxOrthoganalSize = updateSize.height > maxOrthoganalSize ? updateSize.height: maxOrthoganalSize;
+                updateX = updateX + updateSize.cellsWide;
+                maxOrthoganalSize = updateSize.cellsHigh > maxOrthoganalSize ? updateSize.cellsHigh: maxOrthoganalSize;
             }
             else
             {
                 throw "direction not implemented " + this.direction;
             }
         }
-        let boxSize: BoxSize;
+        let width: number;
+        let height: number;
+        // Determine the maximum size in the orthoganal direction and make
+        // sure that the container has been completely filled
         if (this.direction == CellFlexDirection.Column)
         {
-            boxSize =  {width: updateX - cellX, height: maxOrthoganalSize};
+            width = updateX - cellX
+            height = maxOrthoganalSize;
+            for (let elementGrid of elementGrids)
+            {
+                let maxY = cellY + maxOrthoganalSize;
+                for (let y = cellY + elementGrid.cellsHigh; y < maxY ; y++)
+                {
+                    grid[elementGrid.x][y] = this.defaultCell.clone();
+                }
+            }
         }
         else if (this.direction == CellFlexDirection.Row)
         {
-            boxSize = {width: maxOrthoganalSize, height: updateY - cellY};
+            width = maxOrthoganalSize;
+            height = updateY - cellY;
+            for (let elementGrid of elementGrids)
+            {
+                let maxX = cellX + maxOrthoganalSize;
+                for (let x = cellX + elementGrid.cellsWide; x < maxX ; x++)
+                {
+                    grid[x][elementGrid.y] = this.defaultCell.clone();
+                }
+            }
         }
         else
         {
             throw "direction not implemented " + this.direction;
         }
-        if (this.subgridListener)
+        // TODO: go through the elements and expand the contents of the inner areas
+        //       so they fill the full available container space
+        //       This isn't perfect but it does mostly
+        //       anomalies from remaining after a grid is resized
+        let layoutSubgrid: Subgrid;
+        if (out_LayoutLookup[this.name] !== undefined)
         {
-            this.subgridListener(new Subgrid(cellX, cellY, boxSize.width, boxSize.height))
+            let layoutLookup = out_LayoutLookup[this.name]
+            layoutLookup.cellArea = this;
+            layoutSubgrid = layoutLookup.layoutSubgrid;
+            layoutSubgrid.x = cellX;
+            layoutSubgrid.y = cellY;
+            layoutSubgrid.cellsWide = width;
+            layoutSubgrid.cellsHigh = height;
         }
-        return boxSize;
+        else
+        {
+            layoutSubgrid = new Subgrid(cellX, cellY, width, height);
+            out_LayoutLookup[this.name] = new AreaLayout(
+                this,
+                layoutSubgrid
+            );
+        }
+        return layoutSubgrid;
     }
 
 }

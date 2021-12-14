@@ -1,5 +1,5 @@
 //# sourceMappingURL=icons.js.map
-import {activeGrid, mainGrid} from './tile_rules';
+import {activeGrid, mainSubgrid} from './tile_rules';
 import {RectCell} from './cells/RectCell';
 
 export let icons = {
@@ -329,7 +329,7 @@ export let icons = {
     load(iconArray: string[][]) {
         for (let y = 0; y < iconArray.length; y++) {
             for (let x = 0; x < iconArray[y].length; x++) {
-                (mainGrid.cellAt(activeGrid, x, y) as RectCell).fillColour = iconArray[x][y];
+                (mainSubgrid.cellAt(activeGrid, x, y) as RectCell).fillColour = iconArray[x][y];
             }
         }
     },
@@ -359,7 +359,7 @@ export let icons = {
                     // TODO: could probably just implement this as a convert to # colour?
                     throw "Colour not implemented (" + data[imageIndex] + ", " + data[imageIndex + 1] + ", " + data[imageIndex + 2] + ")";
                 }
-                (mainGrid.cellAt(activeGrid, x, y) as RectCell).fillColour = fillColour;
+                (mainSubgrid.cellAt(activeGrid, x, y) as RectCell).fillColour = fillColour;
             }
         }
         ctxt.putImageData(imageData, 0, 0);
@@ -371,7 +371,7 @@ export let icons = {
                 if (j === 0) {
                     grid[i] = [];
                 }
-                grid[i][j] = (mainGrid.cellAt(activeGrid, i, j) as RectCell).fillColour;
+                grid[i][j] = (mainSubgrid.cellAt(activeGrid, i, j) as RectCell).fillColour;
             }
         }
         var json_div = document.createElement('div');
@@ -385,7 +385,7 @@ export let icons = {
         let data = imageData.data
         for (let x = 0; x < width; x++) {
             for (let y = 0; y < height; y++) {
-                let fillColour = (mainGrid.cellAt(activeGrid, x, y) as RectCell).fillColour;
+                let fillColour = (mainSubgrid.cellAt(activeGrid, x, y) as RectCell).fillColour;
                 let imageIndex = x * 4 + y * 16 * 4;
                 data[imageIndex] = 255;
                 data[imageIndex + 1] = 255;
@@ -416,9 +416,9 @@ export let icons = {
     {
         for (let i = 0; i < 17; i++)
         {
-            let columnCell =  <RectCell>mainGrid.cellAt(activeGrid, 16, i);
+            let columnCell =  <RectCell>mainSubgrid.cellAt(activeGrid, 16, i);
             columnCell.fillColour = "red";
-            let rowCell = <RectCell>mainGrid.cellAt(activeGrid, i, 16);
+            let rowCell = <RectCell>mainSubgrid.cellAt(activeGrid, i, 16);
             rowCell.fillColour = "red"
         }
     }
