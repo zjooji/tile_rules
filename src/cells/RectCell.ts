@@ -1,5 +1,5 @@
 "use strict"
-import {cellWidth, cellHeight, COLOR_GREY, IDrawable, ICloneable, BoxSize} from '../common';
+import {cellWidth, cellHeight, COLOR_GREY, IDrawable, ICloneable} from '../common';
 import {Cell} from './Cell'
 
 export class RectCell extends Cell implements IDrawable, ICloneable {

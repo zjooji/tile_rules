@@ -1,7 +1,6 @@
 "use strict"
-import { IDrawable, ICloneable, BoxSize } from "../common";
+import { IDrawable, ICloneable } from "../common";
 import { CellArea } from "./areas/CellArea";
-import { CellFlexContainer } from "./areas/CellFlexContainer";
 import { Subgrid } from "./areas/SubGrid";
 
 

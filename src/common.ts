@@ -9,11 +9,6 @@ export const COLOR_GREY = "#CCCCCC";
 export const cellWidth = 18;
 export const cellHeight = 18;
 
-export type BoxSize = {
-    width: number,
-    height: number
-}
-
 export interface IDrawable {
     draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number): {width: number, height: number};
 }

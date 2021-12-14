@@ -1,6 +1,6 @@
 "use strict"
 
-import { BoxSize, createGrid, COLOR_GREY, GridMouseEvent, ICloneable, INamedLayout } from "../../common";
+import { createGrid, COLOR_GREY, GridMouseEvent } from "../../common";
 import { Cell, AreaLayout, IUpdateGrid } from "../Cell";
 import { IconCell } from "../IconCell";
 import { RectCell } from "../RectCell";

@@ -1,5 +1,5 @@
 "use strict"
-import {cellWidth, cellHeight, ICloneable, BoxSize} from '../common'
+import {cellWidth, cellHeight, ICloneable} from '../common'
 import { Subgrid } from './areas/SubGrid';
 import {Cell, AreaLayout} from './Cell'
 

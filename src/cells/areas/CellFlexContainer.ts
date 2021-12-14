@@ -1,6 +1,6 @@
 "use strict"
 
-import { BoxSize, GridMouseEvent, ICloneable, INamedLayout, ISubgridMouseEventHandler } from "../../common";
+import { GridMouseEvent, ISubgridMouseEventHandler } from "../../common";
 import { Cell, AreaLayout, IUpdateGrid } from "../Cell";
 import { RectCell } from "../RectCell";
 import { CellArea } from "./CellArea";
