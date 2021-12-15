@@ -429,7 +429,7 @@ function runApp() {
         mouseButtonsDown = e.buttons;
         processMouseEvents(e);
     }
-    canvas.onmouseup = function(e: MouseEvent) {
+    document.onmouseup = function(e: MouseEvent) {
         mouseButtonsDown = e.buttons;
     };
 
