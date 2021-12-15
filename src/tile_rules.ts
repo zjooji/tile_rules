@@ -501,7 +501,7 @@ function runApp() {
             activeGrid = cellGrid1;
             activeLayoutLookup = cellGrid1Layouts;
             inactiveGrid = cellGrid2;
-            inactiveLayoutLookup
+            inactiveLayoutLookup = cellGrid2Layouts;
         }
         (<IconCell>debugSubgrid.cellAt(activeGrid, DebugOptions.Play, 0)).borderColour = debugState === DebugOptions.Play ? "green": COLOR_GREY;
         (<IconCell>debugSubgrid.cellAt(activeGrid, DebugOptions.Step, 0)).borderColour = debugState === DebugOptions.Step ? "green": COLOR_GREY;
