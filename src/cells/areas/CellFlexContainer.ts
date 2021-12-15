@@ -93,10 +93,13 @@ export class CellFlexContainer extends CellArea implements IUpdateGrid, ISubgrid
             height = maxOrthoganalSize;
             for (let elementGrid of elementGrids)
             {
-                let maxY = cellY + maxOrthoganalSize;
-                for (let y = cellY + elementGrid.cellsHigh; y < maxY ; y++)
+                for (let x = elementGrid.x; x < elementGrid.x + elementGrid.cellsWide; x++)
                 {
-                    grid[elementGrid.x][y] = this.defaultCell.clone();
+                    let maxY = cellY + maxOrthoganalSize;
+                    for (let y = cellY + elementGrid.cellsHigh; y < maxY ; y++)
+                    {
+                        grid[x][y] = this.defaultCell.clone();
+                    }
                 }
             }
         }
@@ -106,10 +109,13 @@ export class CellFlexContainer extends CellArea implements IUpdateGrid, ISubgrid
             height = updateY - cellY;
             for (let elementGrid of elementGrids)
             {
-                let maxX = cellX + maxOrthoganalSize;
-                for (let x = cellX + elementGrid.cellsWide; x < maxX ; x++)
+                for (let y = elementGrid.y; y < elementGrid.y + elementGrid.cellsHigh; y++)
                 {
-                    grid[x][elementGrid.y] = this.defaultCell.clone();
+                    let maxX = cellX + maxOrthoganalSize;
+                    for (let x = cellX + elementGrid.cellsWide; x < maxX ; x++)
+                    {
+                        grid[x][y] = this.defaultCell.clone();
+                    }
                 }
             }
         }

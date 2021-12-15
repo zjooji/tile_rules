@@ -141,6 +141,10 @@ for (let x = 0; x < 7; x++)
     ruleBotRow.addElement(new SingleCell(new RectCell("red")));
 }
 ruleContainer.addElement(ruleBotRow);
+let ruleCleaningRow = new CellFlexContainer(CellFlexDirection.Column);
+// FIXME: A special row to make sure any leftover cells get cleared out nicely enough
+ruleCleaningRow.addElement(new SingleCell(new RectCell("white")));
+ruleContainer.addElement(ruleCleaningRow);
 rulePanel.addElement(ruleContainer);
 /*
 ruleGrid.buildEach(function(gX, gY) {
