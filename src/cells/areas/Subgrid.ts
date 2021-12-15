@@ -1,6 +1,6 @@
 "use strict"
 
-import { cellHeight, cellWidth, CellBuilder } from "../../common";
+import { cellHeight, cellWidth, GridCoordinate } from "../../common";
 import { Cell } from "../Cell";
 
 export class Subgrid {
@@ -10,16 +10,18 @@ export class Subgrid {
                 public cellsWide: number,
                 public cellsHigh: number) {};
 
-    topRight() {
-        return new CellBuilder(
-            this.x + this.cellsWide,
-            this.y);
+    topRight(): GridCoordinate {
+        return {
+            gX: this.x + this.cellsWide,
+            gY: this.y
+        };
     }
 
-    bottomLeft() {
-        return new CellBuilder(
-            this.x,
-            this.y + this.cellsHigh);
+    bottomLeft(): GridCoordinate {
+        return {
+            gX: this.x,
+            gY: this.y + this.cellsHigh
+        };
     }
 
     cellAt(grid: Cell[][], xOffset: number, yOffset:number): Cell {

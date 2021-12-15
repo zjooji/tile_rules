@@ -1,12 +1,16 @@
 "use strict"
 
 import { createGrid, COLOR_GREY, GridMouseEvent } from "../../common";
+import { domCanvas } from "../../tile_rules";
 import { Cell, AreaLayout, IUpdateGrid } from "../Cell";
 import { IconCell } from "../IconCell";
 import { RectCell } from "../RectCell";
 import { CellArea } from "./CellArea";
 import { CellFlexContainer, CellFlexDirection } from "./CellFlexContainer";
 import { Subgrid } from "./SubGrid";
+
+let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
+let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
 
 export class CellRuleCanvas extends CellArea implements IUpdateGrid
 {
@@ -45,19 +49,10 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
     private static readonly CELL_VERT_DOTS: IconCell = new IconCell("white", document.querySelector("#verticalDots"));
     private static readonly CELL_BODY_DEFAULT: RectCell = new RectCell("green", "white");
 
-    mouseup(gmEvent: GridMouseEvent)
-    {
-        if (this.resizing)
-        {
-            this.resizing = false;
-            this.preResizeGrid = undefined;
-            this.refreshElements();
-        }
-    }
+
     
     mousedown(gmEvent: GridMouseEvent)
     {
-
         if ( gmEvent.subgridOffsetGy === this.bottomBorder && gmEvent.subgridOffsetGx === this.farBorder)
         {
             this.resizing = true
@@ -66,17 +61,51 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
                 let y = gmEvent.subgridOffsetGy + gY;
                 return gmEvent.grid[x][y].clone();
             });
+            if (mouseupHandler)
+            {
+                throw "registering multiple mouseup handlers currently unsupported";
+            }
+            mouseupHandler = (event: MouseEvent) => {
+                this.mouseup(event);
+            };
+            document.addEventListener("mouseup", mouseupHandler);
+            if (mousemoveHandler)
+            {
+                throw "registering multiple mousemove handlers currently unsupported"
+            }
+            mousemoveHandler = (event: MouseEvent) => {
+                this.mousemove(event, gmEvent.subgrid)
+            }
+            domCanvas.addEventListener("mousemove", mousemoveHandler);
         }
     }
 
-    mousemove(gmEvent: GridMouseEvent)
+    mouseup(e: MouseEvent)
+    {
+        console.log("mouseup called", e)
+        if (this.resizing)
+        {
+            this.resizing = false;
+            this.preResizeGrid = undefined;
+        }
+        document.removeEventListener("mouseup", mouseupHandler);
+        mouseupHandler = undefined;
+        domCanvas.removeEventListener("mousemove", mousemoveHandler)
+        mousemoveHandler = undefined;
+    }
+
+    mousemove(e: MouseEvent, subgrid: Subgrid)
     {
         if (this.resizing)
         {
+            let canvasPx = e.x - domCanvas.getBoundingClientRect().x;
+            let canvasPy = e.y - domCanvas.getBoundingClientRect().y;
+            let offsetGx = subgrid.gOffsetX(canvasPx);
+            let offsetGy = subgrid.gOffsetY(canvasPy);
             // Note: the substition for 5 here is to make sure the rule grid is at least 3 squares wide to leave room
             //       for the border on both sides and the dots on both sides and 1 for the rule itself
-            this.gridWidth = this.gridWidth + ( (gmEvent.subgridOffsetGx < 4 ? 4: gmEvent.subgridOffsetGx) - this.farBorder);
-            this.gridHeight = this.gridHeight + ( (gmEvent.subgridOffsetGy < 4 ? 4: gmEvent.subgridOffsetGy) - this.bottomBorder);
+            this.gridWidth = this.gridWidth + ( (offsetGx < 4 ? 4: offsetGx) - this.farBorder);
+            this.gridHeight = this.gridHeight + ( (offsetGy < 4 ? 4: offsetGy) - this.bottomBorder);
         }
     }
 
@@ -91,8 +120,8 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
         let maxPriorDataY = -1;
         if (priorLayout)
         {
-            maxPriorDataX = priorLayout.layoutSubgrid.cellsWide - 2;
-            maxPriorDataY = priorLayout.layoutSubgrid.cellsHigh - 2;
+            maxPriorDataX = priorLayout.layoutSubgrid.cellsWide - 3;
+            maxPriorDataY = priorLayout.layoutSubgrid.cellsHigh - 3;
         }
         // The 4 is to account for the border size + the dots around the outside
         for (let y = 0; y < this.gridHeight; y++)

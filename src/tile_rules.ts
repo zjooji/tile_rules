@@ -18,12 +18,15 @@ export { icons } from './icons';
 // Then load the index.html file, changes made should automatically push to bundle.js
 
 let mouseButtonsDown: number = 0
+export let domCanvas: HTMLCanvasElement = document.querySelector('#glCanvas');
 
 const dummyCell = new RectCell("white", "white");
 
-let cellGrid1: Cell[][] = createGrid(90, 70, (gX, gY) => new RectCell("white", "white"));
-let cellGrid2: Cell[][] = createGrid(90, 70, (gX, gY) => new RectCell("white", "white"));
-let fullExtentSubgrid = new Subgrid(0, 0, 90, 70)
+const GRID_WIDTH: number = 90;
+const GRID_HEIGHT: number = 70
+let cellGrid1: Cell[][] = createGrid(GRID_WIDTH, GRID_HEIGHT, (gX, gY) => new RectCell("white", "white"));
+let cellGrid2: Cell[][] = createGrid(GRID_WIDTH, GRID_HEIGHT, (gX, gY) => new RectCell("white", "white"));
+let fullExtentSubgrid = new Subgrid(0, 0, GRID_WIDTH, GRID_HEIGHT)
 
 const MAIN_GRID_HEIGHT = 39;
 const MAIN_GRID_WIDTH = 35;
@@ -141,10 +144,6 @@ for (let x = 0; x < 7; x++)
     ruleBotRow.addElement(new SingleCell(new RectCell("red")));
 }
 ruleContainer.addElement(ruleBotRow);
-let ruleCleaningRow = new CellFlexContainer(CellFlexDirection.Column);
-// FIXME: A special row to make sure any leftover cells get cleared out nicely enough
-ruleCleaningRow.addElement(new SingleCell(new RectCell("white")));
-ruleContainer.addElement(ruleCleaningRow);
 rulePanel.addElement(ruleContainer);
 /*
 ruleGrid.buildEach(function(gX, gY) {
@@ -281,8 +280,7 @@ function applyRule(subgrid: Subgrid, rule: Rule) {
 
 
 function runApp() {
-    let canvas: HTMLCanvasElement = document.querySelector('#glCanvas');
-    let ctxt: CanvasRenderingContext2D = canvas.getContext('2d');
+    let ctxt: CanvasRenderingContext2D = domCanvas.getContext('2d');
     let zoom = 0;
     // This is so that icons.ts can still work
     // let ruleSubgrid: Subgrid | undefined = undefined,
@@ -318,11 +316,11 @@ function runApp() {
             mouseButtonsDown === 4 ? 2:
             null
         );
-        if (e.currentTarget !== canvas || pressedButton === null) {
+        if (e.currentTarget !== domCanvas || pressedButton === null) {
             return;
         }
-        let canvasX = e.x - canvas.getBoundingClientRect().x;
-        let canvasY = e.y - canvas.getBoundingClientRect().y;
+        let canvasX = e.x - domCanvas.getBoundingClientRect().x;
+        let canvasY = e.y - domCanvas.getBoundingClientRect().y;
         let toolOptions = activeLayoutLookup["toolOptions"].layoutSubgrid;
         let mouseMappings = activeLayoutLookup["mouseMappings"].layoutSubgrid;
         let toolDown = toolOptions.matchingCell(activeGrid, canvasX, canvasY);
@@ -383,10 +381,9 @@ function runApp() {
             }
             return;
         }
-        /*
         let rulesPanel = activeLayoutLookup["rulePanel"].layoutSubgrid;
         let insideNewRules = rulesPanel.matchingCell(activeGrid, canvasX, canvasY);
-        if (insideNewRules)
+        if (insideNewRules && e.type === 'mousedown')
         {
             for (let name in activeLayoutLookup)
             {
@@ -401,30 +398,21 @@ function runApp() {
                             flexibleLayout.layoutSubgrid.gOffsetX(canvasX),
                             flexibleLayout.layoutSubgrid.gOffsetY(canvasY),
                             e);
-                        if (e.type === 'mousedown')
-                        {
-                            cellRule.mousedown(gridMouseEvent);
-                        }
-                        else if (e.type === 'mousemove')
-                        {
-                            cellRule.mousemove(gridMouseEvent);
-                        }
+                        cellRule.mousedown(gridMouseEvent);
                         return;
                     }
                 }
-                // TODO: removeme
             }
         }
-        //*/
     }
 
 
 
-    canvas.oncontextmenu = function(e) {
+    domCanvas.oncontextmenu = function(e) {
         e.preventDefault();
     }
 
-    canvas.onmousedown = function(e: MouseEvent) {
+    domCanvas.onmousedown = function(e: MouseEvent) {
         e.preventDefault();
         mouseButtonsDown = e.buttons;
         processMouseEvents(e);
@@ -433,7 +421,7 @@ function runApp() {
         mouseButtonsDown = e.buttons;
     };
 
-    canvas.onmousemove = function(e: MouseEvent) {
+    domCanvas.onmousemove = function(e: MouseEvent) {
         if (mouseButtonsDown) {
             processMouseEvents(e);
         }
@@ -467,16 +455,39 @@ function runApp() {
                 */
             }
         }
-        screenContainer.updateGrid(activeGrid, activeLayoutLookup, inactiveGrid, 0, 0, inactiveLayoutLookup)
-
-
-        //cellGrid1Container.updateGrid(inactiveGrid, 0, 0);
+        let screenSubgrid = screenContainer.updateGrid(activeGrid, activeLayoutLookup, inactiveGrid, 0, 0, inactiveLayoutLookup)
+        // Clear the cells outside the bounds of the rendered screen (dirty data can remain after resizing)
+        let bottomLeft = screenSubgrid.bottomLeft();
+        let topRight = screenSubgrid.topRight();
+        for (let cellX = 0; cellX < GRID_WIDTH; cellX++)
+        {
+            let cellY = 0;
+            if (cellX < topRight.gX)
+            {
+                cellY = bottomLeft.gY;
+            }
+            while (cellY < GRID_HEIGHT)
+            {
+                let cell = activeGrid[cellX][cellY];
+                if (cell instanceof RectCell)
+                {
+                    cell.borderColour = "white"
+                    cell.fillColour = "white"
+                }
+                else
+                {
+                    activeGrid[cellX][cellY] = new RectCell("white", "white");
+                }
+                cellY += 1;
+            }
+        }
 
         let debugSubgrid = activeLayoutLookup["debugTools"].layoutSubgrid;
         let debugState = (<IconCell>debugSubgrid.cellAt(activeGrid, DebugOptions.Play, 0)).borderColour === "green" ? DebugOptions.Play: 
                          (<IconCell>debugSubgrid.cellAt(activeGrid, DebugOptions.Step, 0)).borderColour === "green" ? DebugOptions.Step:
                          DebugOptions.Pause
         frameNumber += 1;
+        ///*
         if (frameNumber % 30 === 0 && (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
             ///*
             applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid));
@@ -494,6 +505,7 @@ function runApp() {
                 debugState = DebugOptions.Pause;
             }
         }
+        //*/
         // Swap inactive and active grids
         if (activeGrid === cellGrid1) {
             activeGrid = cellGrid2;
