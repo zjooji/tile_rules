@@ -57,8 +57,8 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
         {
             this.resizing = true
             this.preResizeGrid = createGrid(this.gridWidth, this.gridHeight, (gX: number, gY: number) => {
-                let x = gmEvent.subgridOffsetGx + gX;
-                let y = gmEvent.subgridOffsetGy + gY;
+                let x = gmEvent.subgrid.x + gX;
+                let y = gmEvent.subgrid.y + gY;
                 return gmEvent.grid[x][y].clone();
             });
             if (mouseupHandler)
