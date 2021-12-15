@@ -282,18 +282,9 @@ function applyRule(subgrid: Subgrid, rule: Rule) {
 function runApp() {
     let ctxt: CanvasRenderingContext2D = domCanvas.getContext('2d');
     let zoom = 0;
-    // This is so that icons.ts can still work
-    // let ruleSubgrid: Subgrid | undefined = undefined,
-    //     toolOptions: Subgrid | undefined = undefined,
-    //     mouseMappings: Subgrid | undefined = undefined,
-    //     pallete: Subgrid | undefined = undefined,
-    //     debugSubgrid: Subgrid | undefined = undefined,
-    //     clearButtonSubgrid: Subgrid | undefined = undefined;
 
     let cellGrid1Layouts: {[index: string]: AreaLayout} = {};
     let cellGrid2Layouts: {[index: string]: AreaLayout} = {};
-    //TODO: 
-    //mainSubgrid =
     let cellGrid1Rules: Array<Subgrid> = [];
     let cellGrid2Rules: Array<Subgrid> = [];
     let layoutLookup: {[name: string]: AreaLayout} = {};
