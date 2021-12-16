@@ -24,6 +24,13 @@ export class Subgrid {
         };
     }
 
+    bottomRight(): GridCoordinate {
+        return {
+            gX: this.x + this.cellsWide,
+            gY: this.y + this.cellsHigh
+        }
+    }
+
     cellAt(grid: Cell[][], xOffset: number, yOffset:number): Cell {
         this.throwIfOutOfBounds(xOffset, yOffset)
         return grid[this.x + xOffset][this.y + yOffset];

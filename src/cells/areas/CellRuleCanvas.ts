@@ -1,7 +1,7 @@
 "use strict"
 
 import { createGrid, COLOR_GREY, GridMouseEvent } from "../../common";
-import { domCanvas } from "../../tile_rules";
+import { domCanvas, activeGrid, activeLayoutLookup } from "../../tile_rules";
 import { Cell, AreaLayout, IUpdateGrid } from "../Cell";
 import { IconCell } from "../IconCell";
 import { RectCell } from "../RectCell";
@@ -12,11 +12,43 @@ import { Subgrid } from "./SubGrid";
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
 
+type MouseDownStatus = 'painting' | 'resizing' | 'na';
+
+function paintCell(e: MouseEvent, subgrid: Subgrid)
+{
+    let canvasPx = e.x - domCanvas.getBoundingClientRect().x;
+    let canvasPy = e.y - domCanvas.getBoundingClientRect().y;
+    let mouseMappings = activeLayoutLookup["mouseMappings"].layoutSubgrid;
+    let toolOptions = activeLayoutLookup["toolOptions"].layoutSubgrid;
+    let drawType: 'fillColour' | 'borderColour' = 'fillColour';
+    if (mouseMappings.cellAt(activeGrid, 0, 0).contentEquals(toolOptions.cellAt(activeGrid, 0, 0))) {
+        drawType = 'fillColour';
+    }
+    else if (mouseMappings.cellAt(activeGrid, 0, 0).contentEquals(toolOptions.cellAt(activeGrid, 1, 0))) {
+        drawType = 'borderColour'
+    }
+    else {
+        throw "I dunno this tool"
+    }
+    let subgridDown = subgrid.matchingCell(activeGrid, canvasPx, canvasPy);
+    let pressedButton = (
+        e.buttons === 1 ? 1:
+        e.buttons === 2 ? 3:
+        e.buttons === 4 ? 2:
+        null
+    );
+    if (subgridDown) {
+        let buttonColour: RectCell = mouseMappings.cellAt(activeGrid, pressedButton, 0) as RectCell;
+        (subgridDown as RectCell)[drawType] = buttonColour.fillColour;
+        return;
+    }
+}
+
 export class CellRuleCanvas extends CellArea implements IUpdateGrid
 {
 
     preResizeGrid: Cell[][] | undefined = undefined;
-    resizing: boolean = false;
+    mouseDownStatus: MouseDownStatus = 'na';
 
 
     constructor(
@@ -55,37 +87,45 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
     {
         if ( gmEvent.subgridOffsetGy === this.bottomBorder && gmEvent.subgridOffsetGx === this.farBorder)
         {
-            this.resizing = true
+            this.mouseDownStatus = 'resizing';
             this.preResizeGrid = createGrid(this.gridWidth, this.gridHeight, (gX: number, gY: number) => {
                 let x = gmEvent.subgrid.x + gX;
                 let y = gmEvent.subgrid.y + gY;
                 return gmEvent.grid[x][y].clone();
             });
-            if (mouseupHandler)
-            {
-                throw "registering multiple mouseup handlers currently unsupported";
-            }
-            mouseupHandler = (event: MouseEvent) => {
-                this.mouseup(event);
-            };
-            document.addEventListener("mouseup", mouseupHandler);
-            if (mousemoveHandler)
-            {
-                throw "registering multiple mousemove handlers currently unsupported"
-            }
-            mousemoveHandler = (event: MouseEvent) => {
-                this.mousemove(event, gmEvent.subgrid)
-            }
-            domCanvas.addEventListener("mousemove", mousemoveHandler);
         }
+        else if (gmEvent.subgridOffsetGx >= this.nearData && gmEvent.subgridOffsetGx <= this.farData &&
+                 gmEvent.subgridOffsetGy >= this.topData && gmEvent.subgridOffsetGy <= this.bottomData)
+        {
+            this.mouseDownStatus = 'painting';
+
+            paintCell(gmEvent.domEvent, gmEvent.subgrid)
+        }
+
+        if (mouseupHandler)
+        {
+            throw "registering multiple mouseup handlers currently unsupported";
+        }
+        mouseupHandler = (event: MouseEvent) => {
+            this.mouseup(event);
+        };
+        document.addEventListener("mouseup", mouseupHandler);
+        if (mousemoveHandler)
+        {
+            throw "registering multiple mousemove handlers currently unsupported"
+        }
+        mousemoveHandler = (event: MouseEvent) => {
+            this.mousemove(event, gmEvent.subgrid)
+        }
+        domCanvas.addEventListener("mousemove", mousemoveHandler);
     }
 
     mouseup(e: MouseEvent)
     {
         console.log("mouseup called", e)
-        if (this.resizing)
+        this.mouseDownStatus = null;
+        if (this.mouseDownStatus === 'resizing')
         {
-            this.resizing = false;
             this.preResizeGrid = undefined;
         }
         document.removeEventListener("mouseup", mouseupHandler);
@@ -96,16 +136,27 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
 
     mousemove(e: MouseEvent, subgrid: Subgrid)
     {
-        if (this.resizing)
+        if (this.mouseDownStatus !== 'na')
         {
             let canvasPx = e.x - domCanvas.getBoundingClientRect().x;
             let canvasPy = e.y - domCanvas.getBoundingClientRect().y;
             let offsetGx = subgrid.gOffsetX(canvasPx);
             let offsetGy = subgrid.gOffsetY(canvasPy);
-            // Note: the substition for 5 here is to make sure the rule grid is at least 3 squares wide to leave room
-            //       for the border on both sides and the dots on both sides and 1 for the rule itself
-            this.gridWidth = this.gridWidth + ( (offsetGx < 4 ? 4: offsetGx) - this.farBorder);
-            this.gridHeight = this.gridHeight + ( (offsetGy < 4 ? 4: offsetGy) - this.bottomBorder);
+            if (this.mouseDownStatus === 'resizing')
+            {
+                // Note: the substition for 5 here is to make sure the rule grid is at least 3 squares wide to leave room
+                //       for the border on both sides and the dots on both sides and 1 for the rule itself
+                this.gridWidth = this.gridWidth + ( (offsetGx < 4 ? 4: offsetGx) - this.farBorder);
+                this.gridHeight = this.gridHeight + ( (offsetGy < 4 ? 4: offsetGy) - this.bottomBorder);
+            }
+            else if (this.mouseDownStatus === 'painting')
+            {
+                paintCell(e, subgrid);
+            }
+            else
+            {
+                throw "Unexpected mouseDownStatus encountered " + this.mouseDownStatus;
+            }
         }
     }
 

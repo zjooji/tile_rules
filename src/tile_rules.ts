@@ -167,6 +167,10 @@ contentContainer.addElement(rulePanel);
 // exporting just so that icons can contiue working for now
 export let activeGrid = cellGrid1;
 let inactiveGrid = cellGrid2;
+let cellGrid1Layouts: {[index: string]: AreaLayout} = {};
+let cellGrid2Layouts: {[index: string]: AreaLayout} = {};
+export let activeLayoutLookup = cellGrid1Layouts;
+let inactiveLayoutLookup = cellGrid2Layouts;
 
 class Rule {
     constructor(
@@ -278,20 +282,11 @@ function applyRule(subgrid: Subgrid, rule: Rule) {
     }
 }
 
-
 function runApp() {
     let ctxt: CanvasRenderingContext2D = domCanvas.getContext('2d');
-    let zoom = 0;
-
-    let cellGrid1Layouts: {[index: string]: AreaLayout} = {};
-    let cellGrid2Layouts: {[index: string]: AreaLayout} = {};
-    let cellGrid1Rules: Array<Subgrid> = [];
-    let cellGrid2Rules: Array<Subgrid> = [];
-    let layoutLookup: {[name: string]: AreaLayout} = {};
     screenContainer.updateGrid(cellGrid2, {}, cellGrid1, 0, 0, cellGrid1Layouts);
     screenContainer.updateGrid(cellGrid1, cellGrid1Layouts, cellGrid2, 0, 0, cellGrid2Layouts);
-    let activeLayoutLookup = cellGrid1Layouts;
-    let inactiveLayoutLookup = cellGrid2Layouts;
+
     // cellGrid2Container.updateGrid(cellGrid2, 0, 0, (flexLayout: FlexibleLayout) => {
     //     cellGrid2Layouts[flexLayout.flexContainer.name] = flexLayout;
     // });
