@@ -371,7 +371,7 @@ function runApp() {
         let mouseMappings = activeLayoutLookup["mouseMappings"].layoutSubgrid;
         let toolDown = toolOptions.matchingCell(activeGrid, canvasX, canvasY);
         if (toolDown) {
-            mouseMappings.update(activeGrid, 0, 0, toolDown);
+            mouseMappings.update(activeGrid, 0, 0, toolDown.clone());
             return;
         }
 
