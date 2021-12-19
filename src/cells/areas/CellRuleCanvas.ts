@@ -1,7 +1,7 @@
 "use strict"
 
 import { createGrid, COLOR_GREY, GridMouseEvent } from "../../common";
-import { domCanvas, activeGrid, activeLayoutLookup } from "../../tile_rules";
+import { domCanvas, activeGrid, activeLayoutLookup, paintCell } from "../../tile_rules";
 import { Cell, AreaLayout, IUpdateGrid } from "../Cell";
 import { IconCell } from "../IconCell";
 import { RectCell } from "../RectCell";
@@ -13,36 +13,6 @@ let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
 
 type MouseDownStatus = 'painting' | 'resizing' | 'na';
-
-function paintCell(e: MouseEvent, subgrid: Subgrid)
-{
-    let canvasPx = e.x - domCanvas.getBoundingClientRect().x;
-    let canvasPy = e.y - domCanvas.getBoundingClientRect().y;
-    let mouseMappings = activeLayoutLookup["mouseMappings"].layoutSubgrid;
-    let toolOptions = activeLayoutLookup["toolOptions"].layoutSubgrid;
-    let drawType: 'fillColour' | 'borderColour' = 'fillColour';
-    if (mouseMappings.cellAt(activeGrid, 0, 0).contentEquals(toolOptions.cellAt(activeGrid, 0, 0))) {
-        drawType = 'fillColour';
-    }
-    else if (mouseMappings.cellAt(activeGrid, 0, 0).contentEquals(toolOptions.cellAt(activeGrid, 1, 0))) {
-        drawType = 'borderColour'
-    }
-    else {
-        throw "I dunno this tool"
-    }
-    let subgridDown = subgrid.matchingCell(activeGrid, canvasPx, canvasPy);
-    let pressedButton = (
-        e.buttons === 1 ? 1:
-        e.buttons === 2 ? 3:
-        e.buttons === 4 ? 2:
-        null
-    );
-    if (subgridDown) {
-        let buttonColour: RectCell = mouseMappings.cellAt(activeGrid, pressedButton, 0) as RectCell;
-        (subgridDown as RectCell)[drawType] = buttonColour.fillColour;
-        return;
-    }
-}
 
 export class CellRuleCanvas extends CellArea implements IUpdateGrid
 {
@@ -73,12 +43,12 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
     get bottomData() { return this.gridHeight - 3; };
 
     private static readonly CELL_ID: RectCell = new RectCell(COLOR_GREY, "yellow");
-    private static readonly CELL_EXPAND_ARROWS: IconCell = new IconCell(COLOR_GREY, document.querySelector('#expandArrows'), "cyan");
+    private static readonly CELL_EXPAND_ARROWS: IconCell = new IconCell(COLOR_GREY, "expandArrows", "cyan");
     private static readonly CELL_BORDER: RectCell = new RectCell(COLOR_GREY, "pink");
-    private static readonly CELL_BSLASH_DOTS: IconCell = new IconCell("white", document.querySelector("#bSlashDots"));
-    private static readonly CELL_FLSASH_DOTS: IconCell = new IconCell("white", document.querySelector("#fSlashDots"));
-    private static readonly CELL_HORIZ_DOTS: IconCell = new IconCell("white", document.querySelector("#horizontalDots"));
-    private static readonly CELL_VERT_DOTS: IconCell = new IconCell("white", document.querySelector("#verticalDots"));
+    private static readonly CELL_BSLASH_DOTS: IconCell = new IconCell("white", "bSlashDots");
+    private static readonly CELL_FLSASH_DOTS: IconCell = new IconCell("white", "fSlashDots");
+    private static readonly CELL_HORIZ_DOTS: IconCell = new IconCell("white", "horizontalDots");
+    private static readonly CELL_VERT_DOTS: IconCell = new IconCell("white", "verticalDots");
     private static readonly CELL_BODY_DEFAULT: RectCell = new RectCell("green", "white");
 
 
@@ -189,7 +159,7 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
                 }
                 else if (y === this.bottomBorder && x === this.farBorder)
                 {
-                    grid[gridX][gridY] = new IconCell(COLOR_GREY, document.querySelector('#expandArrows'), "cyan");
+                    grid[gridX][gridY] = new IconCell(COLOR_GREY, "expandArrows", "cyan");
                 }
                 else if (x === this.nearBorder || x === this.farBorder || y === this.topBorder || y === this.bottomBorder)
                 {
@@ -197,19 +167,19 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
                 }
                 else if ((x === this.nearDots && y === this.topDots) || (x == this.farDots && y == this.bottomDots))
                 {
-                    grid[gridX][gridY] = new IconCell("white", document.querySelector("#bSlashDots"));
+                    grid[gridX][gridY] = new IconCell("white", "bSlashDots");
                 }
                 else if ((x === this.nearDots && y === this.bottomDots) || (x == this.farDots && y == this.topDots))
                 {
-                    grid[gridX][gridY] = new IconCell("white", document.querySelector("#fSlashDots"));
+                    grid[gridX][gridY] = new IconCell("white", "fSlashDots");
                 }
                 else if (x === this.nearDots || x === this.farDots)
                 {
-                    grid[gridX][gridY] = new IconCell("white", document.querySelector("#horizontalDots"));
+                    grid[gridX][gridY] = new IconCell("white", "horizontalDots");
                 }
                 else if (y === this.topDots || y === this.bottomDots)
                 {
-                    grid[gridX][gridY] = new IconCell("white", document.querySelector("#verticalDots"))
+                    grid[gridX][gridY] = new IconCell("white", "verticalDots")
                 }
                 else if (x <= maxPriorDataX && y <= maxPriorDataY && priorLayout !== undefined)
                 {

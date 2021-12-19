@@ -84,6 +84,16 @@ export class Subgrid {
         return grid[cellX][cellY];
     }
 
+    public gAbsoluteX(pX: number): number
+    {
+        return Math.floor(pX / cellWidth);
+    }
+
+    public gAbsoluteY(pY: number): number
+    {
+        return Math.floor(pY / cellHeight);
+    }
+
     public gOffsetX(pX: number): number
     {
         let leftPx = this.x * cellWidth;

@@ -36,7 +36,7 @@ let topRowContainer = new CellFlexContainer(CellFlexDirection.Column);
 screenContainer.addElement(topRowContainer);
 //let mouseMappings = new Subgrid(0, 0, 0, 0);
 let mouseMapContainer = new CellFlexContainer(CellFlexDirection.Column, "mouseMappings");
-mouseMapContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, document.querySelector('img#pencil-tool'))))
+mouseMapContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, 'pencilTool')))
                  .addElement(new SingleCell(new RectCell(COLOR_GREY, "black")))
                  .addElement(new SingleCell(new RectCell(COLOR_GREY, "blue")))
                  .addElement(new SingleCell(new RectCell(COLOR_GREY, "white")))
@@ -44,8 +44,9 @@ topRowContainer.addElement(mouseMapContainer)
 topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 //let toolOptions = new Subgrid(0, 0, 0, 0);
 let toolOptionContainer = new CellFlexContainer(CellFlexDirection.Column, "toolOptions")
-toolOptionContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, document.querySelector('img#pencil-tool'))))
-                   .addElement(new SingleCell(new IconCell(COLOR_GREY, document.querySelector('img#border-tool'))))
+toolOptionContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "pencilTool")))
+                   .addElement(new SingleCell(new IconCell(COLOR_GREY, "borderTool")))
+                   .addElement(new SingleCell(new IconCell(COLOR_GREY, "centerDot")))
 topRowContainer.addElement(toolOptionContainer);
 topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 //let pallete = new Subgrid(0, 0, 0, 0);
@@ -64,7 +65,7 @@ topRowContainer.addElement(new SingleCell(new RectCell("white", "white")));
 
 //let clearButtonGrid = new Subgrid(0, 0, 0, 0);
 let clearButtonContainer = new CellFlexContainer(CellFlexDirection.Column, "clearButton")
-clearButtonContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, document.querySelector('img#bin'))));
+clearButtonContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "bin")));
 topRowContainer.addElement(clearButtonContainer)
 
 screenContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
@@ -102,17 +103,25 @@ enum DebugOptions
     Pause = 1,
     Step = 2
 }
-debugContainer.addElement(new SingleCell(new IconCell("green", document.querySelector('img#play'))))
-debugContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, document.querySelector('img#pause'))))
-debugContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, document.querySelector('img#step'))))
+debugContainer.addElement(new SingleCell(new IconCell("green", "play")))
+debugContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "pause")))
+debugContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "step")))
 rulePanel.addElement(debugContainer);
 rulePanel.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
-let newRuleContainer = new CellRuleCanvas(7, 7, "newRuleCanvas1");
-rulePanel.addElement(newRuleContainer);
+for (let i: number = 0; i < 2; i++)
+{
+    let newRuleRow = new CellFlexContainer(CellFlexDirection.Column, 'newRuleRow' + i);
+    newRuleRow.addElement(new CellRuleCanvas(7, 7, "newRuleCanvasLeft" + i));
+    newRuleRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "rightArrow")));
+    newRuleRow.addElement(new CellRuleCanvas(7, 7, 'newRuleCanvasRight' + i));
+    rulePanel.addElement(newRuleRow);
+    rulePanel.addElement(new SingleCell(new RectCell("white", "white")));
+}
+
 //let ruleGrid = new Subgrid(0, 0, 0, 0);
 let ruleContainer = new CellFlexContainer(CellFlexDirection.Row, "rules");
-for (let ruleNumber = 0; ruleNumber < 8; ruleNumber++)
+for (let ruleNumber = 0; ruleNumber < 4; ruleNumber++)
 {
     let ruleBreakRow = new CellFlexContainer(CellFlexDirection.Column);
     for (let x = 0; x < 7; x++)
@@ -177,6 +186,57 @@ class Rule {
         public before: RectCell[][],
         public after: RectCell[][]
     ) {};
+}
+
+const WILDCARD_CELL = new IconCell('white', 'centerDot');
+export function paintCell(e: MouseEvent, subgrid: Subgrid)
+{
+    let canvasPx = e.x - domCanvas.getBoundingClientRect().x;
+    let canvasPy = e.y - domCanvas.getBoundingClientRect().y;
+    let mouseMappings = activeLayoutLookup["mouseMappings"].layoutSubgrid;
+    let toolOptions = activeLayoutLookup["toolOptions"].layoutSubgrid;
+    let drawType: 'fillColour' | 'borderColour' = 'fillColour';
+    let subgridDown = subgrid.matchingCell(activeGrid, canvasPx, canvasPy);
+    let pressedButton = (
+        e.buttons === 1 ? 1:
+        e.buttons === 2 ? 3:
+        e.buttons === 4 ? 2:
+        null
+    );
+    let chosenColour: string = (mouseMappings.cellAt(activeGrid, pressedButton, 0) as RectCell).fillColour;
+    if (mouseMappings.cellAt(activeGrid, 0, 0).contentEquals(toolOptions.cellAt(activeGrid, 0, 0))) {
+        if (subgridDown instanceof RectCell)
+        {
+            (subgridDown as RectCell).fillColour = chosenColour;
+        }
+        else
+        {
+            activeGrid[subgrid.gAbsoluteX(canvasPx)][subgrid.gAbsoluteY(canvasPy)] = new RectCell(COLOR_GREY, chosenColour);
+        }
+    }
+    else if (mouseMappings.cellAt(activeGrid, 0, 0).contentEquals(toolOptions.cellAt(activeGrid, 1, 0))) {
+        if (subgridDown instanceof RectCell)
+        {
+            (subgridDown as RectCell).borderColour = chosenColour;
+        }
+        else
+        {
+            activeGrid[subgrid.gAbsoluteX(canvasPx)][subgrid.gAbsoluteY(canvasPy)] = new RectCell(chosenColour, "white");
+        }
+    }
+    else if (toolOptions.cellAt(activeGrid, 2, 0).contentEquals(mouseMappings.cellAt(activeGrid, 0, 0))) {
+        console.log("Wildcard cell set?", WILDCARD_CELL)
+        activeGrid[subgrid.gAbsoluteX(canvasPx)][subgrid.gAbsoluteY(canvasPy)] = WILDCARD_CELL.clone()
+    }
+    else {
+        throw "I dunno this tool"
+    }
+
+    if (subgridDown) {
+        let buttonColour: RectCell = mouseMappings.cellAt(activeGrid, pressedButton, 0) as RectCell;
+        (subgridDown as RectCell)[drawType] = buttonColour.fillColour;
+        return;
+    }
 }
 
 
@@ -321,20 +381,9 @@ function runApp() {
             cell.fillColour = palleteDown.fillColour;
             return;
         }
-        let drawType: "fillColour" | "borderColour";
-        if (mouseMappings.cellAt(activeGrid, 0, 0).contentEquals(toolOptions.cellAt(activeGrid, 0, 0))) {
-            drawType = 'fillColour';
-        }
-        else if (mouseMappings.cellAt(activeGrid, 0, 0).contentEquals(toolOptions.cellAt(activeGrid, 1, 0))) {
-            drawType = 'borderColour'
-        }
-        else {
-            throw "I dunno this tool"
-        }
         let mainGridDown = mainSubgrid.matchingCell(activeGrid, canvasX, canvasY);
         if (mainGridDown) {
-            let buttonColour: RectCell = mouseMappings.cellAt(activeGrid, pressedButton, 0) as RectCell;
-            (mainGridDown as RectCell)[drawType] = buttonColour.fillColour;
+            paintCell(e, mainSubgrid);
             return;
         }
 
@@ -363,7 +412,7 @@ function runApp() {
             let ruleCell: RectCell = (ruleGridDown as RectCell);
             // TODO: make this more reasonable
             if (ruleCell.borderColour === COLOR_GREY) {
-                ruleCell[drawType] = buttonColour.fillColour;
+                paintCell(e, ruleSubgrid);
             }
             return;
         }
@@ -429,16 +478,6 @@ function runApp() {
             for (let cellY = 0; cellY < vertArray.length; cellY++) {
                 const element: Cell = vertArray[cellY];
                 element.draw(ctxt, cellX, cellY);
-                /*
-                let activeCell: any = activeGrid[cellX][cellY];
-                if (activeCell["image"]) {
-                    inactiveGrid[cellX][cellY] = activeCell
-                }
-                else {
-                    (inactiveGrid[cellX][cellY] as RectCell).fillColour = (activeCell as RectCell).fillColour;
-                    (inactiveGrid[cellX][cellY] as RectCell).borderColour = (activeCell as RectCell).borderColour;
-                }
-                */
             }
         }
         let screenSubgrid = screenContainer.updateGrid(activeGrid, activeLayoutLookup, inactiveGrid, 0, 0, inactiveLayoutLookup)
@@ -480,10 +519,7 @@ function runApp() {
             applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid, 5));
             applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid, 9));
             applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid, 13));
-            applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid, 17));
-            applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid, 21));
-            applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid, 25));
-            applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid, 29));
+
             var t1 = performance.now();
             //console.log(t1 - t0);
             if (debugState === DebugOptions.Step)

@@ -4,12 +4,28 @@ import { Subgrid } from './areas/SubGrid';
 import {Cell, AreaLayout} from './Cell'
 
 export class IconCell extends Cell implements ICloneable {
-    constructor(public borderColour: string, public image: HTMLImageElement, public backgroundColor: string = "purple") {
+
+    image: HTMLImageElement;
+
+    constructor(public borderColour: string, public imageId: string, public backgroundColor: string = "purple") {
         super();
+        let element = document.querySelector('img#' + imageId)
+        if (element === null || element === undefined)
+        {
+            throw "No img tag found for id " + imageId;
+        }
+        else if (element.tagName.toUpperCase() === 'IMG')
+        {
+            this.image = <HTMLImageElement>element;
+        }
+        else
+        {
+            throw "Unexpected IconCell imageId encountered img#" + imageId;
+        }
     }
 
     clone() {
-        return new IconCell(this.borderColour, this.image, this.backgroundColor);
+        return new IconCell(this.borderColour, this.imageId, this.backgroundColor);
     }
 
     public draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number) {
@@ -29,7 +45,7 @@ export class IconCell extends Cell implements ICloneable {
 
     public contentEquals(anotherCell: any): boolean {
         // TODO: we should implement the pixel comparison instead?
-        return this.image === anotherCell.image;
+        return this.imageId === anotherCell.imageId;
     }
 
 }

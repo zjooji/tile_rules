@@ -57,3 +57,4 @@ export function createGrid(cellsWide: number, cellsHigh: number, defaultEntry: (
     }
     return arr;
 }
+

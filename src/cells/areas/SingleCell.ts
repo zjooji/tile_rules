@@ -1,3 +1,4 @@
+import { cellHeight } from "../../common";
 import { Cell, AreaLayout, IUpdateGrid } from "../Cell";
 import { IconCell } from "../IconCell";
 import { RectCell } from "../RectCell";
@@ -33,6 +34,7 @@ export class SingleCell extends CellArea implements IUpdateGrid {
         {
             cell.borderColour = newGridValue.borderColour;
             cell.backgroundColor = newGridValue.backgroundColor;
+            cell.imageId = newGridValue.imageId;
             cell.image = newGridValue.image;
         }
         else if (cell instanceof RectCell && newGridValue instanceof RectCell)
