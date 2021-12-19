@@ -147,7 +147,7 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
         // The 4 is to account for the border size + the dots around the outside
         for (let y = 0; y < this.gridHeight; y++)
         {
-            let newRuleColumns = new CellFlexContainer(CellFlexDirection.Column)
+            let newRuleColumns = new CellFlexContainer(CellFlexDirection.Row)
             for (let x = 0; x < this.gridWidth; x++)
             {
                 let gridX = cellX + x;
@@ -215,7 +215,7 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
         // The 4 is to account for the border size + the dots around the outside
         for (let y = 0; y < this.gridHeight; y++)
         {
-            let newRuleColumns = new CellFlexContainer(CellFlexDirection.Column)
+            let newRuleColumns = new CellFlexContainer(CellFlexDirection.Row)
             for (let x = 0; x < this.gridWidth; x++)
             {
                 if (y === this.topBorder && x === this.nearBorder)

@@ -28,7 +28,7 @@ export class CellFlexContainer extends CellArea implements IUpdateGrid, ISubgrid
     // properties for height and width
 
     constructor(
-        public direction: CellFlexDirection = CellFlexDirection.Row,
+        public direction: CellFlexDirection = CellFlexDirection.Column,
         name: string | undefined = undefined
         )
     {
@@ -68,12 +68,12 @@ export class CellFlexContainer extends CellArea implements IUpdateGrid, ISubgrid
             let element = this.elements[i]
             let updateSize = element.updateGrid(ro_priorGrid, ro_priorLayoutLookup, grid, updateX, updateY, out_LayoutLookup);
             elementGrids[i] = updateSize;
-            if (this.direction == CellFlexDirection.Row)
+            if (this.direction == CellFlexDirection.Column)
             {
                 updateY = updateY + updateSize.cellsHigh;
                 maxOrthoganalSize = updateSize.cellsWide > maxOrthoganalSize ? updateSize.cellsWide: maxOrthoganalSize;
             }
-            else if (this.direction == CellFlexDirection.Column)
+            else if (this.direction == CellFlexDirection.Row)
             {
                 updateX = updateX + updateSize.cellsWide;
                 maxOrthoganalSize = updateSize.cellsHigh > maxOrthoganalSize ? updateSize.cellsHigh: maxOrthoganalSize;
@@ -87,7 +87,7 @@ export class CellFlexContainer extends CellArea implements IUpdateGrid, ISubgrid
         let height: number;
         // Determine the maximum size in the orthoganal direction and make
         // sure that the container has been completely filled
-        if (this.direction == CellFlexDirection.Column)
+        if (this.direction == CellFlexDirection.Row)
         {
             width = updateX - cellX
             height = maxOrthoganalSize;
@@ -103,7 +103,7 @@ export class CellFlexContainer extends CellArea implements IUpdateGrid, ISubgrid
                 }
             }
         }
-        else if (this.direction == CellFlexDirection.Row)
+        else if (this.direction == CellFlexDirection.Column)
         {
             width = maxOrthoganalSize;
             height = updateY - cellY;

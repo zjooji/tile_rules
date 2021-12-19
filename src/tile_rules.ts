@@ -31,11 +31,11 @@ let fullExtentSubgrid = new Subgrid(0, 0, GRID_WIDTH, GRID_HEIGHT)
 const MAIN_GRID_HEIGHT = 39;
 const MAIN_GRID_WIDTH = 35;
 
-let screenContainer = new CellFlexContainer(CellFlexDirection.Row, "screen");
-let topRowContainer = new CellFlexContainer(CellFlexDirection.Column);
+let screenContainer = new CellFlexContainer(CellFlexDirection.Column, "screen");
+let topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
 screenContainer.addElement(topRowContainer);
 //let mouseMappings = new Subgrid(0, 0, 0, 0);
-let mouseMapContainer = new CellFlexContainer(CellFlexDirection.Column, "mouseMappings");
+let mouseMapContainer = new CellFlexContainer(CellFlexDirection.Row, "mouseMappings");
 mouseMapContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, 'pencilTool')))
                  .addElement(new SingleCell(new RectCell(COLOR_GREY, "black")))
                  .addElement(new SingleCell(new RectCell(COLOR_GREY, "blue")))
@@ -43,14 +43,14 @@ mouseMapContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, 'pencilTool
 topRowContainer.addElement(mouseMapContainer)
 topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 //let toolOptions = new Subgrid(0, 0, 0, 0);
-let toolOptionContainer = new CellFlexContainer(CellFlexDirection.Column, "toolOptions")
+let toolOptionContainer = new CellFlexContainer(CellFlexDirection.Row, "toolOptions")
 toolOptionContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "pencilTool")))
                    .addElement(new SingleCell(new IconCell(COLOR_GREY, "borderTool")))
                    .addElement(new SingleCell(new IconCell(COLOR_GREY, "centerDot")))
 topRowContainer.addElement(toolOptionContainer);
 topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 //let pallete = new Subgrid(0, 0, 0, 0);
-let palleteContainer = new CellFlexContainer(CellFlexDirection.Column, "pallete")
+let palleteContainer = new CellFlexContainer(CellFlexDirection.Row, "pallete")
 palleteContainer.addElement(new SingleCell(new RectCell(COLOR_GREY, "black")))
                 .addElement(new SingleCell(new RectCell(COLOR_GREY, "white")))
                 .addElement(new SingleCell(new RectCell(COLOR_GREY, "red")))
@@ -64,12 +64,12 @@ topRowContainer.addElement(palleteContainer);
 topRowContainer.addElement(new SingleCell(new RectCell("white", "white")));
 
 //let clearButtonGrid = new Subgrid(0, 0, 0, 0);
-let clearButtonContainer = new CellFlexContainer(CellFlexDirection.Column, "clearButton")
+let clearButtonContainer = new CellFlexContainer(CellFlexDirection.Row, "clearButton")
 clearButtonContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "bin")));
 topRowContainer.addElement(clearButtonContainer)
 
 screenContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
-let contentContainer = new CellFlexContainer(CellFlexDirection.Column);
+let contentContainer = new CellFlexContainer(CellFlexDirection.Row);
 screenContainer.addElement(contentContainer);
 
 // TODO: fix me
@@ -77,10 +77,10 @@ screenContainer.addElement(contentContainer);
 // initialised later once the update is run
 export let mainSubgrid: Subgrid = new Subgrid(0, 0, 0, 0)
 let mainContainer = new CellFlexContainer(
-    CellFlexDirection.Row, "main")
+    CellFlexDirection.Column, "main")
 for (let row = 0; row < MAIN_GRID_HEIGHT; row++)
 {
-    let mainContainerRow = new CellFlexContainer(CellFlexDirection.Column);
+    let mainContainerRow = new CellFlexContainer(CellFlexDirection.Row);
     for (let column = 0; column < MAIN_GRID_WIDTH; column++)
     {
         mainContainerRow.addElement(new SingleCell(new RectCell(COLOR_GREY, "white")))
@@ -91,10 +91,10 @@ contentContainer.addElement(mainContainer);
 contentContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
 //let rulePanelGrid = new Subgrid(0, 0, 0, 0);
-let rulePanel = new CellFlexContainer(CellFlexDirection.Row, "rulePanel");
+let rulePanel = new CellFlexContainer(CellFlexDirection.Column, "rulePanel");
 
 //let debugGrid = new Subgrid(0, 0, 0, 0);
-let debugContainer = new CellFlexContainer(CellFlexDirection.Column, "debugTools");
+let debugContainer = new CellFlexContainer(CellFlexDirection.Row, "debugTools");
 
 enum DebugOptions
 {
@@ -109,21 +109,23 @@ debugContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "step")))
 rulePanel.addElement(debugContainer);
 rulePanel.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
+let newRuleContainer = new CellFlexContainer(CellFlexDirection.Column, 'newRules');
 for (let i: number = 0; i < 2; i++)
 {
-    let newRuleRow = new CellFlexContainer(CellFlexDirection.Column, 'newRuleRow' + i);
-    newRuleRow.addElement(new CellRuleCanvas(7, 7, "newRuleCanvasLeft" + i));
+    let newRuleRow = new CellFlexContainer(CellFlexDirection.Row, 'newRuleRow' + i);
+    newRuleRow.addElement(new CellRuleCanvas(7, 7, "newRuleCanvasBefore" + i));
     newRuleRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "rightArrow")));
-    newRuleRow.addElement(new CellRuleCanvas(7, 7, 'newRuleCanvasRight' + i));
-    rulePanel.addElement(newRuleRow);
-    rulePanel.addElement(new SingleCell(new RectCell("white", "white")));
+    newRuleRow.addElement(new CellRuleCanvas(7, 7, 'newRuleCanvasAfter' + i));
+    newRuleContainer.addElement(newRuleRow);
+    newRuleContainer.addElement(new SingleCell(new RectCell("white", "white")));
 }
+rulePanel.addElement(newRuleContainer);
 
 //let ruleGrid = new Subgrid(0, 0, 0, 0);
-let ruleContainer = new CellFlexContainer(CellFlexDirection.Row, "rules");
+let ruleContainer = new CellFlexContainer(CellFlexDirection.Column, "rules");
 for (let ruleNumber = 0; ruleNumber < 4; ruleNumber++)
 {
-    let ruleBreakRow = new CellFlexContainer(CellFlexDirection.Column);
+    let ruleBreakRow = new CellFlexContainer(CellFlexDirection.Row);
     for (let x = 0; x < 7; x++)
     {
         ruleBreakRow.addElement(new SingleCell(new RectCell("red")))
@@ -131,7 +133,7 @@ for (let ruleNumber = 0; ruleNumber < 4; ruleNumber++)
     ruleContainer.addElement(ruleBreakRow)
     for (let y = 0; y < 3; y++)
     {
-        let ruleRow = new CellFlexContainer(CellFlexDirection.Column);
+        let ruleRow = new CellFlexContainer(CellFlexDirection.Row);
         for (let x = 0; x < 7; x++)
         {
             if (x == 3)
@@ -147,7 +149,7 @@ for (let ruleNumber = 0; ruleNumber < 4; ruleNumber++)
         ruleContainer.addElement(ruleRow)
     }
 }
-let ruleBotRow = new CellFlexContainer(CellFlexDirection.Column);
+let ruleBotRow = new CellFlexContainer(CellFlexDirection.Row);
 for (let x = 0; x < 7; x++)
 {
     ruleBotRow.addElement(new SingleCell(new RectCell("red")));
