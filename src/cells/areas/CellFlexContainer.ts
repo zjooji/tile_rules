@@ -6,7 +6,7 @@ import { RectCell } from "../RectCell";
 import { CellArea } from "./CellArea";
 import { Subgrid } from "./SubGrid";
 
-type CellFlexElement = IUpdateGrid;
+export type CellFlexElement = IUpdateGrid & CellArea;
 
 export enum CellFlexDirection
 {
@@ -50,10 +50,22 @@ export class CellFlexContainer extends CellArea implements IUpdateGrid, ISubgrid
     }
     */
 
-    public addElement(element: IUpdateGrid): CellFlexContainer
+    public addElement(element: CellFlexElement): CellFlexContainer
     {
         this.elements.push(element);
         return this;
+    }
+
+    public forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void )
+    {
+        for (let element of this.elements)
+        {
+            iteratorCallback(element);
+            if (element instanceof CellFlexContainer)
+            {
+                (element as CellFlexContainer).forElementsDepthFirst(iteratorCallback);
+            }
+        }
     }
 
     updateGrid(ro_priorGrid: readonly Cell[][], ro_priorLayoutLookup: {[index: string]: AreaLayout},

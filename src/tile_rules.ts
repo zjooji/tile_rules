@@ -4,7 +4,7 @@ import {cellWidth, cellHeight, COLOR_GREY, createGrid, GridMouseEvent} from './c
 import {Cell, AreaLayout} from './cells/Cell';
 import {IconCell} from './cells/IconCell';
 import {RectCell} from './cells/RectCell';
-import { CellFlexContainer, CellFlexDirection } from './cells/areas/CellFlexContainer';
+import { CellFlexContainer, CellFlexDirection, CellFlexElement } from './cells/areas/CellFlexContainer';
 import { Subgrid } from './cells/areas/SubGrid';
 import { CellRuleCanvas } from './cells/areas/CellRuleCanvas';
 import { SingleCell } from './cells/areas/SingleCell';
@@ -112,7 +112,7 @@ rulePanel.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 let newRuleContainer = new CellFlexContainer(CellFlexDirection.Column, 'newRules');
 for (let i: number = 0; i < 2; i++)
 {
-    let newRuleRow = new CellFlexContainer(CellFlexDirection.Row, 'newRuleRow' + i);
+    let newRuleRow = new CellFlexContainer(CellFlexDirection.Row, 'newRuleContainer' + i);
     newRuleRow.addElement(new CellRuleCanvas(7, 7, "newRuleCanvasBefore" + i));
     newRuleRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "rightArrow")));
     newRuleRow.addElement(new CellRuleCanvas(7, 7, 'newRuleCanvasAfter' + i));
@@ -418,15 +418,15 @@ function runApp() {
             }
             return;
         }
-        let rulesPanel = activeLayoutLookup["rulePanel"].layoutSubgrid;
-        let insideNewRules = rulesPanel.matchingCell(activeGrid, canvasX, canvasY);
+        let newRules = activeLayoutLookup["newRules"];
+        let insideNewRules = newRules.layoutSubgrid.matchingCell(activeGrid, canvasX, canvasY);
         if (insideNewRules && e.type === 'mousedown')
         {
-            for (let name in activeLayoutLookup)
-            {
-                if (name.startsWith("newRuleCanvas"))
+            let newRulesContainer = newRules.cellArea as CellFlexContainer
+            newRulesContainer.forElementsDepthFirst((element: CellFlexElement) => {
+                if (element.name.startsWith("newRuleCanvas"))
                 {
-                    let flexibleLayout = activeLayoutLookup[name]
+                    let flexibleLayout = activeLayoutLookup[element.name]
                     if (flexibleLayout.layoutSubgrid.matchingCell(activeGrid, canvasX, canvasY))
                     {
                         let cellRule: CellRuleCanvas = <CellRuleCanvas>flexibleLayout.cellArea;
@@ -439,7 +439,7 @@ function runApp() {
                         return;
                     }
                 }
-            }
+            });
         }
     }
 
