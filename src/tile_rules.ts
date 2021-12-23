@@ -8,6 +8,7 @@ import { CellFlexContainer, CellFlexDirection, CellFlexElement } from './cells/a
 import { Subgrid } from './cells/areas/SubGrid';
 import { CellRuleCanvas } from './cells/areas/CellRuleCanvas';
 import { SingleCell } from './cells/areas/SingleCell';
+import { CellArea } from './cells/areas/CellArea';
 
 export { icons } from './icons';
 // Cell areas
@@ -190,6 +191,14 @@ class Rule {
     ) {};
 }
 
+class NewRule {
+    constructor(
+        public before: Subgrid,
+        public after: Subgrid
+    )
+    {}
+}
+
 const WILDCARD_CELL = new IconCell('white', 'centerDot');
 export function paintCell(e: MouseEvent, subgrid: Subgrid)
 {
@@ -252,9 +261,132 @@ function readRule(sourceSubgrid: Subgrid, gridArray: Cell[][], yOffset: number =
     return new Rule(beforePattern, afterPattern);
 }
 
+// TODO: PERF: cache the rules so they don't have to be loaded completely on each frame
+//let newRuleCache: {[ruleName: string]: Rule} = {};
+function readNewRules(beforeLayoutLookup: {[name: string]: AreaLayout},  afterLayoutLookup: {[name: string]: AreaLayout}): Array<NewRule>
+{
+    let rules: Array<NewRule> = [];
+    let beforeGrids: {[ruleId: string]: Subgrid} = {};
+    let afterGrids: {[ruleId: string]: Subgrid} = {};
+    let newRulesBefore = beforeLayoutLookup["newRules"].cellArea as CellFlexContainer;
+    newRulesBefore.forElementsDepthFirst((element: CellFlexElement) => {
+        let beforeCanvas = element.name.match(/^newRuleCanvasBefore(\d+)$/)
+        if (beforeCanvas && beforeCanvas[1])
+        {
+            let layout = beforeLayoutLookup[element.name];
+            beforeGrids[beforeCanvas[1]] = (layout.cellArea as CellRuleCanvas).dataSubgridFor(layout.layoutSubgrid);
+        }
+    })
+    let newRulesAfter = afterLayoutLookup["newRules"].cellArea as CellFlexContainer;
+    newRulesAfter.forElementsDepthFirst((element: CellFlexElement) => {
+        let afterCanvas = element.name.match(/^newRuleCanvasAfter(\d+)$/)
+        if (afterCanvas && afterCanvas[1])
+        {
+            let layout = afterLayoutLookup[element.name];
+            afterGrids[afterCanvas[1]] = (layout.cellArea as CellRuleCanvas).dataSubgridFor(layout.layoutSubgrid);
+        }
+    });
+
+    for (let ruleId in beforeGrids)
+    {
+        rules.push(new NewRule(beforeGrids[ruleId], afterGrids[ruleId]))
+    }
+    return rules;
+}
+
 class GridPosition {
     constructor(public x: number,
                 public y: number) {};
+}
+
+function applyNewRule(beforeGrid: Cell[][], destinationGrid: Cell[][], destinationSubgrid: Subgrid, rule: NewRule) {
+    let candidates: {[index: string]: GridPosition[]} = {};
+    let matches: GridPosition[] = [];
+    let whiteCell = new RectCell()
+    let allWhite = true;
+    rule.before.eachSubgridCell(beforeGrid, (sgX: number, sgY: number, cell: Cell) => {
+        if (! cell.contentEquals(whiteCell))
+        {
+            allWhite = false;
+            return false;
+        }
+    });
+    if (allWhite)
+    {
+        // Processing these gives all kinds of strange anomalies
+        // best to ignore for now
+        return;
+    }
+
+    function markFoundCandidate(gX: number, gY: number, patX: number, patY: number) {
+        let nextGx = gX,
+            nextGy = gY;
+        let destBottomRight = destinationSubgrid.bottomRight()
+        // No room for the pattern
+        if (gY - patY > destBottomRight.gY - (rule.before.cellsHigh - 1) ||
+            gX - patX > destBottomRight.gX - (rule.before.cellsWide - 1)) {
+            return;
+        }
+        if (patY < (rule.before.cellsHigh - 1)) {
+            nextGy += 1;
+        }
+        else {
+            nextGy = gY - (rule.before.cellsHigh - 1);
+            nextGx += 1;
+        }
+        let nextKey = nextGx + "," + nextGy;
+        if (candidates[nextKey] === undefined) {
+            candidates[nextKey] = [];
+        }
+        let nextPatX = patX,
+            nextPatY = patY;
+        if (patY < rule.before.cellsHigh - 1) {
+            nextPatY += 1;
+        }
+        else if (patX < rule.before.cellsWide - 1) {
+            nextPatY = 0;
+            nextPatX += 1;
+        }
+        else {
+            matches.push(new GridPosition(gX, gY));
+            return;
+        }
+        candidates[nextKey].push(new GridPosition(nextPatX, nextPatY));
+    }
+    // TODO: PERF instead of just searching for cell 0, search for the cell value
+    //       that is least common in the destination grid
+    destinationSubgrid.eachSubgridCell(beforeGrid, function(gX, gY, cell) {
+        let currentRect = cell;
+        let thisKey = gX + "," + gY;
+        if (gY <= destinationSubgrid.cellsHigh - rule.before.cellsHigh
+            && gX <= destinationSubgrid.cellsWide - rule.before.cellsWide
+            && currentRect.contentEquals(rule.before.cellAt(beforeGrid, 0, 0)) ) {
+            markFoundCandidate(gX, gY, 0, 0);
+        }
+        if (candidates[thisKey] !== undefined) {
+            let candidateList = candidates[thisKey];
+            for (let i = 0; i < candidateList.length; i++) {
+                const candidate = candidateList[i];
+                if (currentRect.contentEquals(rule.before.cellAt(beforeGrid, candidate.x, candidate.y))) {
+                    markFoundCandidate(gX, gY, candidate.x, candidate.y);
+                }
+            }
+            candidates[thisKey] = undefined;
+        }
+    });
+    //console.log("Found " + matches.length + " matches.");
+    for (let i = 0; i < matches.length; i++) {
+        let gXPatternEnd = matches[i].x + (rule.after.cellsWide - rule.before.cellsWide);
+        let gYPatternEnd = matches[i].y + (rule.after.cellsHigh - rule.before.cellsHigh);
+        // TODO: Check for conflicts with other rules
+        for (let x = gXPatternEnd; x > gXPatternEnd - rule.after.cellsWide; x--) {
+            for (let y = gYPatternEnd; y > gYPatternEnd - rule.after.cellsHigh; y--) {
+                let patX = rule.after.cellsWide - 1 - (gXPatternEnd - x);
+                let patY = rule.after.cellsHigh - 1 - (gYPatternEnd - y);
+                destinationSubgrid.update(destinationGrid, x, y, rule.after.cellAt(beforeGrid, patX, patY).clone());
+            }
+        }
+    }
 }
 
 function applyRule(subgrid: Subgrid, rule: Rule) {
@@ -516,6 +648,11 @@ function runApp() {
         frameNumber += 1;
         ///*
         if (frameNumber % 30 === 0 && (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
+            let newRules = readNewRules(activeLayoutLookup, inactiveLayoutLookup);
+            for (let newRule of newRules)
+            {
+                applyNewRule(activeGrid, inactiveGrid, mainSubgrid, newRule);
+            }
             ///*
             applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid));
             applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid, 5));

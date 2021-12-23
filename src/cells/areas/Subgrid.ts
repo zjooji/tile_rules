@@ -54,11 +54,15 @@ export class Subgrid {
         }
     }
 
-    eachSubgridCell(grid: Cell[][], gridIndex: (sgX: number, sgY: number, cell: Cell) => void) {
+    eachSubgridCell(grid: Cell[][], gridIndex: (sgX: number, sgY: number, cell: Cell) => boolean|void) {
         for (let gX = this.x; gX < this.x + this.cellsWide; gX++) {
             for (let gY = this.y; gY < this.y + this.cellsHigh; gY++) {
                 let cell = grid[gX][gY];
-                gridIndex(gX - this.x, gY - this.y, cell);
+                let result = gridIndex(gX - this.x, gY - this.y, cell);
+                if (result === false)
+                {
+                    return;
+                }
             }
         }
     }

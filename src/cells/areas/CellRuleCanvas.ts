@@ -206,5 +206,13 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
         return layoutSubgrid
     }
 
+    dataSubgridFor(subgrid: Subgrid)
+    {
+        return new Subgrid(
+            subgrid.x + this.nearData,
+            subgrid.y + this.topData,
+            this.farData - this.nearData + 1,
+            this.bottomData - this.topData + 1)
+    }
 
 }
