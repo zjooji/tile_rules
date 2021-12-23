@@ -372,7 +372,8 @@ function applyNewRule(beforeGrid: Cell[][], destinationGrid: Cell[][], destinati
             let candidateList = candidates[thisKey];
             for (let i = 0; i < candidateList.length; i++) {
                 const candidate = candidateList[i];
-                if (currentRect.contentEquals(rule.before.cellAt(beforeGrid, candidate.x, candidate.y))) {
+                if (WILDCARD_CELL.contentEquals(rule.before.cellAt(beforeGrid, candidate.x, candidate.y))
+                    || currentRect.contentEquals(rule.before.cellAt(beforeGrid, candidate.x, candidate.y))) {
                     markFoundCandidate(gX, gY, candidate.x, candidate.y);
                 }
             }
