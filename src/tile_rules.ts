@@ -323,8 +323,10 @@ function applyNewRule(beforeGrid: Cell[][], destinationGrid: Cell[][], destinati
             nextGy = gY;
         let destBottomRight = destinationSubgrid.bottomRight()
         // No room for the pattern
-        if (gY - patY > destBottomRight.gY - (rule.before.cellsHigh - 1) ||
-            gX - patX > destBottomRight.gX - (rule.before.cellsWide - 1)) {
+        if (gY - patY > (destBottomRight.gY - rule.before.cellsHigh) ||
+            gY - patY > (destBottomRight.gY - rule.after.cellsHigh) ||
+            gX - patX > (destBottomRight.gX - rule.before.cellsWide) ||
+            gX - patX > (destBottomRight.gX - rule.after.cellsWide)) {
             return;
         }
         if (patY < (rule.before.cellsHigh - 1)) {
