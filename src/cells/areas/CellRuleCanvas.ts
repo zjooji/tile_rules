@@ -49,7 +49,7 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
     private static readonly CELL_FLSASH_DOTS: IconCell = new IconCell("white", "fSlashDots");
     private static readonly CELL_HORIZ_DOTS: IconCell = new IconCell("white", "horizontalDots");
     private static readonly CELL_VERT_DOTS: IconCell = new IconCell("white", "verticalDots");
-    private static readonly CELL_BODY_DEFAULT: RectCell = new RectCell("green", "white");
+    private static readonly CELL_BODY_DEFAULT: RectCell = new RectCell(COLOR_GREY, "white");
 
 
     
@@ -197,7 +197,7 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
                 }
                 else
                 {
-                    grid[gridX][gridY] = new RectCell("green", "white");
+                    grid[gridX][gridY] = new RectCell(COLOR_GREY, "white");
                 }
             }
         }
