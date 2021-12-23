@@ -389,7 +389,13 @@ function applyNewRule(beforeGrid: Cell[][], destinationGrid: Cell[][], destinati
             for (let y = gYPatternEnd; y > gYPatternEnd - rule.after.cellsHigh; y--) {
                 let patX = rule.after.cellsWide - 1 - (gXPatternEnd - x);
                 let patY = rule.after.cellsHigh - 1 - (gYPatternEnd - y);
-                destinationSubgrid.update(destinationGrid, x, y, rule.after.cellAt(beforeGrid, patX, patY).clone());
+                let newCellValue = rule.after.cellAt(beforeGrid, patX, patY);
+                // Don't write the wildcards out to the grid as they are meant to just
+                // keep the values intact for now
+                if (! WILDCARD_CELL.contentEquals(newCellValue))
+                {
+                    destinationSubgrid.update(destinationGrid, x, y, newCellValue.clone());
+                }
             }
         }
     }
