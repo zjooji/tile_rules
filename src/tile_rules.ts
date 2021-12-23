@@ -360,7 +360,10 @@ function applyNewRule(beforeGrid: Cell[][], destinationGrid: Cell[][], destinati
         let thisKey = gX + "," + gY;
         if (gY <= destinationSubgrid.cellsHigh - rule.before.cellsHigh
             && gX <= destinationSubgrid.cellsWide - rule.before.cellsWide
-            && currentRect.contentEquals(rule.before.cellAt(beforeGrid, 0, 0)) ) {
+            && (
+                WILDCARD_CELL.contentEquals(rule.before.cellAt(beforeGrid, 0, 0))
+                || currentRect.contentEquals(rule.before.cellAt(beforeGrid, 0, 0))
+            ) ) {
             markFoundCandidate(gX, gY, 0, 0);
         }
         if (candidates[thisKey] !== undefined) {
