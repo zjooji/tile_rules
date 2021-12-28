@@ -218,8 +218,10 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
         return new Subgrid(
             subgrid.x + this.nearData,
             subgrid.y + this.topData,
-            this.farData - this.nearData + 1,
-            this.bottomData - this.topData + 1)
+            // Assuming bottom and right has
+            // border and surrounding dots as well
+            subgrid.cellsWide - 4,
+            subgrid.cellsHigh - 4);
     }
 
 }
