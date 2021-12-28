@@ -229,7 +229,7 @@ function readRule(sourceSubgrid: Subgrid, gridArray: Cell[][], yOffset: number =
 
 // TODO: PERF: cache the rules so they don't have to be loaded completely on each frame
 //let newRuleCache: {[ruleName: string]: Rule} = {};
-function readNewRules(beforeLayoutLookup: {[name: string]: AreaLayout},  afterLayoutLookup: {[name: string]: AreaLayout}): Array<NewRule>
+function readNewRules(beforeLayoutLookup: {[name: string]: AreaLayout}): Array<NewRule>
 {
     let rules: Array<NewRule> = [];
     let beforeGrids: {[ruleId: string]: Subgrid} = {};
@@ -243,12 +243,12 @@ function readNewRules(beforeLayoutLookup: {[name: string]: AreaLayout},  afterLa
             beforeGrids[beforeCanvas[1]] = (layout.cellArea as CellRuleCanvas).dataSubgridFor(layout.layoutSubgrid);
         }
     })
-    let newRulesAfter = afterLayoutLookup["newRules"].cellArea as CellFlexContainer;
+    let newRulesAfter = beforeLayoutLookup["newRules"].cellArea as CellFlexContainer;
     newRulesAfter.forElementsDepthFirst((element: CellFlexElement) => {
         let afterCanvas = element.name.match(/^newRuleCanvasAfter(\d+)$/)
         if (afterCanvas && afterCanvas[1])
         {
-            let layout = afterLayoutLookup[element.name];
+            let layout = beforeLayoutLookup[element.name];
             afterGrids[afterCanvas[1]] = (layout.cellArea as CellRuleCanvas).dataSubgridFor(layout.layoutSubgrid);
         }
     });
