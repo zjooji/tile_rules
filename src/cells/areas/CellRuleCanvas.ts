@@ -106,6 +106,7 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
 
     mousemove(e: MouseEvent, subgrid: Subgrid)
     {
+        console.log("mousemove", e)
         if (this.mouseDownStatus !== 'na')
         {
             let canvasPx = e.x - domCanvas.getBoundingClientRect().x;
@@ -114,10 +115,16 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
             let offsetGy = subgrid.gOffsetY(canvasPy);
             if (this.mouseDownStatus === 'resizing')
             {
-                // Note: the substition for 5 here is to make sure the rule grid is at least 3 squares wide to leave room
+                // Note: the substition for 4 here is to make sure the rule grid is at least 3 squares wide to leave room
                 //       for the border on both sides and the dots on both sides and 1 for the rule itself
-                this.gridWidth = this.gridWidth + ( (offsetGx < 4 ? 4: offsetGx) - this.farBorder);
-                this.gridHeight = this.gridHeight + ( (offsetGy < 4 ? 4: offsetGy) - this.bottomBorder);
+                let newGridWidth = this.gridWidth + ( (offsetGx < 4 ? 4: offsetGx) - this.farBorder);
+                let newGridHeight = this.gridHeight + ( (offsetGy < 4 ? 4: offsetGy) - this.bottomBorder);
+                if (this.gridWidth != newGridWidth || this.gridHeight !== newGridHeight)
+                {
+                    console.debug("grid dimensions changed gridWidth: " + this.gridWidth + "->" + newGridWidth + ", gridHeight: " + this.gridHeight + "->" + newGridHeight)
+                }
+                this.gridWidth = newGridWidth;
+                this.gridHeight = newGridHeight;
             }
             else if (this.mouseDownStatus === 'painting')
             {
