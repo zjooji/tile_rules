@@ -111,7 +111,7 @@ rulePanel.addElement(debugContainer);
 rulePanel.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
 let newRuleContainer = new CellFlexContainer(CellFlexDirection.Column, 'newRules');
-for (let i: number = 0; i < 2; i++)
+for (let i: number = 0; i < 5; i++)
 {
     let newRuleRow = new CellFlexContainer(CellFlexDirection.Row, 'newRuleContainer' + i);
     newRuleRow.addElement(new CellRuleCanvas(7, 7, "newRuleCanvasBefore" + i));
@@ -122,41 +122,7 @@ for (let i: number = 0; i < 2; i++)
 }
 rulePanel.addElement(newRuleContainer);
 
-//let ruleGrid = new Subgrid(0, 0, 0, 0);
-let ruleContainer = new CellFlexContainer(CellFlexDirection.Column, "rules");
-for (let ruleNumber = 0; ruleNumber < 4; ruleNumber++)
-{
-    let ruleBreakRow = new CellFlexContainer(CellFlexDirection.Row);
-    for (let x = 0; x < 7; x++)
-    {
-        ruleBreakRow.addElement(new SingleCell(new RectCell("red")))
-    }
-    ruleContainer.addElement(ruleBreakRow)
-    for (let y = 0; y < 3; y++)
-    {
-        let ruleRow = new CellFlexContainer(CellFlexDirection.Row);
-        for (let x = 0; x < 7; x++)
-        {
-            if (x == 3)
-            {
-                ruleRow.addElement(new SingleCell(new RectCell("blue")));
-            }
-            else
-            {
-                ruleRow.addElement(new SingleCell(new RectCell(COLOR_GREY)));
-            }
-            
-        }
-        ruleContainer.addElement(ruleRow)
-    }
-}
-let ruleBotRow = new CellFlexContainer(CellFlexDirection.Row);
-for (let x = 0; x < 7; x++)
-{
-    ruleBotRow.addElement(new SingleCell(new RectCell("red")));
-}
-ruleContainer.addElement(ruleBotRow);
-rulePanel.addElement(ruleContainer);
+
 /*
 ruleGrid.buildEach(function(gX, gY) {
     let horizontalColour = COLOR_GREY;
@@ -499,7 +465,6 @@ function runApp() {
     //let inactiveGridLayouts = cellGrid2Layouts;
     // TODO: remove this global, it's needed for icons.ts to work for now
     mainSubgrid = activeLayoutLookup["main"].layoutSubgrid; 
-    let ruleSubgrid = activeLayoutLookup["rules"].layoutSubgrid;
 
     function processMouseEvents(e: MouseEvent) {
         let pressedButton = (
@@ -552,16 +517,6 @@ function runApp() {
             return;
         }
 
-        let ruleGridDown = ruleSubgrid.matchingCell(activeGrid, canvasX, canvasY);
-        if (ruleGridDown) {
-            let buttonColour: RectCell = mouseMappings.cellAt(activeGrid, pressedButton, 0) as RectCell;
-            let ruleCell: RectCell = (ruleGridDown as RectCell);
-            // TODO: make this more reasonable
-            if (ruleCell.borderColour === COLOR_GREY) {
-                paintCell(e, ruleSubgrid);
-            }
-            return;
-        }
         let newRules = activeLayoutLookup["newRules"];
         let insideNewRules = newRules.layoutSubgrid.matchingCell(activeGrid, canvasX, canvasY);
         if (insideNewRules && e.type === 'mousedown')
@@ -652,7 +607,6 @@ function runApp() {
                 cellY += 1;
             }
         }
-
         let debugSubgrid = activeLayoutLookup["debugTools"].layoutSubgrid;
         let debugState = (<IconCell>debugSubgrid.cellAt(activeGrid, DebugOptions.Play, 0)).borderColour === "green" ? DebugOptions.Play: 
                          (<IconCell>debugSubgrid.cellAt(activeGrid, DebugOptions.Step, 0)).borderColour === "green" ? DebugOptions.Step:
@@ -660,16 +614,11 @@ function runApp() {
         frameNumber += 1;
         ///*
         if (frameNumber % 30 === 0 && (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
-            let newRules = readNewRules(activeLayoutLookup, inactiveLayoutLookup);
+            let newRules = readNewRules(activeLayoutLookup);
             for (let newRule of newRules)
             {
                 applyNewRule(activeGrid, inactiveGrid, mainSubgrid, newRule);
             }
-            ///*
-            applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid));
-            applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid, 5));
-            applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid, 9));
-            applyRule(mainSubgrid, readRule(ruleSubgrid, activeGrid, 13));
 
             var t1 = performance.now();
             //console.log(t1 - t0);
