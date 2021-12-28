@@ -93,11 +93,11 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
     mouseup(e: MouseEvent)
     {
         console.log("mouseup called", e)
-        this.mouseDownStatus = null;
         if (this.mouseDownStatus === 'resizing')
         {
             this.preResizeGrid = undefined;
         }
+        this.mouseDownStatus = null;
         document.removeEventListener("mouseup", mouseupHandler);
         mouseupHandler = undefined;
         domCanvas.removeEventListener("mousemove", mousemoveHandler)
