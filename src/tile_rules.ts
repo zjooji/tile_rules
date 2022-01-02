@@ -110,17 +110,17 @@ debugContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "step")))
 rulePanel.addElement(debugContainer);
 rulePanel.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
-let newRuleContainer = new CellFlexContainer(CellFlexDirection.Column, 'newRules');
+let ruleContainer = new CellFlexContainer(CellFlexDirection.Column, 'rules');
 for (let i: number = 0; i < 5; i++)
 {
-    let newRuleRow = new CellFlexContainer(CellFlexDirection.Row, 'newRuleContainer' + i);
-    newRuleRow.addElement(new CellRuleCanvas(7, 7, "newRuleCanvasBefore" + i));
-    newRuleRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "rightArrow")));
-    newRuleRow.addElement(new CellRuleCanvas(7, 7, 'newRuleCanvasAfter' + i));
-    newRuleContainer.addElement(newRuleRow);
-    newRuleContainer.addElement(new SingleCell(new RectCell("white", "white")));
+    let ruleRow = new CellFlexContainer(CellFlexDirection.Row, 'ruleContainer' + i);
+    ruleRow.addElement(new CellRuleCanvas(7, 7, "ruleCanvasBefore" + i));
+    ruleRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "rightArrow")));
+    ruleRow.addElement(new CellRuleCanvas(7, 7, 'ruleCanvasAfter' + i));
+    ruleContainer.addElement(ruleRow);
+    ruleContainer.addElement(new SingleCell(new RectCell("white", "white")));
 }
-rulePanel.addElement(newRuleContainer);
+rulePanel.addElement(ruleContainer);
 
 
 /*
@@ -151,13 +151,6 @@ export let activeLayoutLookup = cellGrid1Layouts;
 let inactiveLayoutLookup = cellGrid2Layouts;
 
 class Rule {
-    constructor(
-        public before: RectCell[][],
-        public after: RectCell[][]
-    ) {};
-}
-
-class NewRule {
     constructor(
         public before: Subgrid,
         public after: Subgrid
@@ -216,36 +209,25 @@ export function paintCell(e: MouseEvent, subgrid: Subgrid)
     }
 }
 
-
-function readRule(sourceSubgrid: Subgrid, gridArray: Cell[][], yOffset: number = 1) {
-    let beforePattern = createGrid(3, 3, function(gX, gY) {
-        return sourceSubgrid.cellAt(gridArray, gX ,gY + yOffset);
-    }) as RectCell[][];
-    let afterPattern = createGrid(3, 3, function(gX, gY) {
-        return sourceSubgrid.cellAt(gridArray, gX + 4, gY + yOffset);
-    }) as RectCell[][];
-    return new Rule(beforePattern, afterPattern);
-}
-
 // TODO: PERF: cache the rules so they don't have to be loaded completely on each frame
-//let newRuleCache: {[ruleName: string]: Rule} = {};
-function readNewRules(beforeLayoutLookup: {[name: string]: AreaLayout}): Array<NewRule>
+//let ruleCache: {[ruleName: string]: Rule} = {};
+function readRules(beforeLayoutLookup: {[name: string]: AreaLayout}): Array<Rule>
 {
-    let rules: Array<NewRule> = [];
+    let rules: Array<Rule> = [];
     let beforeGrids: {[ruleId: string]: Subgrid} = {};
     let afterGrids: {[ruleId: string]: Subgrid} = {};
-    let newRulesBefore = beforeLayoutLookup["newRules"].cellArea as CellFlexContainer;
-    newRulesBefore.forElementsDepthFirst((element: CellFlexElement) => {
-        let beforeCanvas = element.name.match(/^newRuleCanvasBefore(\d+)$/)
+    let rulesBefore = beforeLayoutLookup["rules"].cellArea as CellFlexContainer;
+    rulesBefore.forElementsDepthFirst((element: CellFlexElement) => {
+        let beforeCanvas = element.name.match(/^ruleCanvasBefore(\d+)$/)
         if (beforeCanvas && beforeCanvas[1])
         {
             let layout = beforeLayoutLookup[element.name];
             beforeGrids[beforeCanvas[1]] = (layout.cellArea as CellRuleCanvas).dataSubgridFor(layout.layoutSubgrid);
         }
     })
-    let newRulesAfter = beforeLayoutLookup["newRules"].cellArea as CellFlexContainer;
-    newRulesAfter.forElementsDepthFirst((element: CellFlexElement) => {
-        let afterCanvas = element.name.match(/^newRuleCanvasAfter(\d+)$/)
+    let rulesAfter = beforeLayoutLookup["rules"].cellArea as CellFlexContainer;
+    rulesAfter.forElementsDepthFirst((element: CellFlexElement) => {
+        let afterCanvas = element.name.match(/^ruleCanvasAfter(\d+)$/)
         if (afterCanvas && afterCanvas[1])
         {
             let layout = beforeLayoutLookup[element.name];
@@ -255,7 +237,7 @@ function readNewRules(beforeLayoutLookup: {[name: string]: AreaLayout}): Array<N
 
     for (let ruleId in beforeGrids)
     {
-        rules.push(new NewRule(beforeGrids[ruleId], afterGrids[ruleId]))
+        rules.push(new Rule(beforeGrids[ruleId], afterGrids[ruleId]))
     }
     return rules;
 }
@@ -265,7 +247,7 @@ class GridPosition {
                 public y: number) {};
 }
 
-function applyNewRule(beforeGrid: Cell[][], destinationGrid: Cell[][], destinationSubgrid: Subgrid, rule: NewRule) {
+function applyRule(beforeGrid: Cell[][], destinationGrid: Cell[][], destinationSubgrid: Subgrid, rule: Rule) {
     let candidates: {[index: string]: GridPosition[]} = {};
     let matches: GridPosition[] = [];
     let whiteCell = new RectCell()
@@ -367,93 +349,6 @@ function applyNewRule(beforeGrid: Cell[][], destinationGrid: Cell[][], destinati
     }
 }
 
-function applyRule(subgrid: Subgrid, rule: Rule) {
-    let candidates: {[index: string]: GridPosition[]} = {};
-    let matches: GridPosition[] = [];
-    let whiteCell = new RectCell()
-    if (rule.before[0][0].contentEquals(whiteCell) &&
-        rule.before[0][1].contentEquals(whiteCell) &&
-        rule.before[0][2].contentEquals(whiteCell) &&
-        rule.before[1][0].contentEquals(whiteCell) &&
-        rule.before[1][1].contentEquals(whiteCell) &&
-        rule.before[1][2].contentEquals(whiteCell) &&
-        rule.before[2][0].contentEquals(whiteCell) &&
-        rule.before[2][1].contentEquals(whiteCell) &&
-        rule.before[2][2].contentEquals(whiteCell))
-    {
-        // Processing these gives all kinds of strange anomalies
-        // best to ignore for now
-        return;
-    }
-
-    function markFoundCandidate(gX: number, gY: number, patX: number, patY: number) {
-        let nextGx = gX,
-            nextGy = gY;
-        // No room for the pattern
-        if (gY - patY > subgrid.cellsHigh - 2) {
-            return;
-        }
-        if (patY < 2) {
-            nextGy += 1;
-        }
-        else {
-            nextGy = gY - 2;
-            nextGx += 1;
-        }
-        let nextKey = nextGx + "," + nextGy;
-        if (candidates[nextKey] === undefined) {
-            candidates[nextKey] = [];
-        }
-        let nextPatX = patX,
-            nextPatY = patY;
-        if (patY < 2) {
-            nextPatY += 1;
-        }
-        else if (patX < 2) {
-            nextPatY = 0;
-            nextPatX += 1;
-        }
-        else {
-            matches.push(new GridPosition(gX, gY));
-            return;
-        }
-        candidates[nextKey].push(new GridPosition(nextPatX, nextPatY));
-    }
-    subgrid.eachSubgridCell(activeGrid, function(gX, gY, cell) {
-        let currentRect = <RectCell>cell;
-        let thisKey = gX + "," + gY;
-        if (gY <= subgrid.cellsHigh - 3
-            && gX <= subgrid.cellsWide - 3
-            && currentRect.contentEquals(rule.before[0][0])) {
-            markFoundCandidate(gX, gY, 0, 0);
-        }
-        if (candidates[thisKey] !== undefined) {
-            let candidateList = candidates[thisKey];
-            for (let i = 0; i < candidateList.length; i++) {
-                const candidate = candidateList[i];
-                if (currentRect.contentEquals(rule.before[candidate.x][candidate.y])) {
-                    markFoundCandidate(gX, gY, candidate.x, candidate.y);
-                }
-            }
-            candidates[thisKey] = undefined;
-        }
-    });
-    //console.log("Found " + matches.length + " matches.");
-    for (let i = 0; i < matches.length; i++) {
-        const patternEnd = matches[i];
-        // TODO: Check for conflicts with other rules
-        for (let x = patternEnd.x; x > patternEnd.x - 3; x--) {
-            for (let y = patternEnd.y; y > patternEnd.y - 3; y--) {
-                let patX = 2 - (patternEnd.x - x);
-                let patY = 2 - (patternEnd.y - y);
-                // TODO: change this assignment process, it should probably be something
-                //       more like that the new cell steals the drawContent function or something
-                (subgrid.cellAt(inactiveGrid, x, y) as RectCell).fillColour = rule.after[patX][patY].fillColour;
-            }
-        }
-    }
-}
-
 function runApp() {
     let ctxt: CanvasRenderingContext2D = domCanvas.getContext('2d');
     screenContainer.updateGrid(cellGrid2, {}, cellGrid1, 0, 0, cellGrid1Layouts);
@@ -517,13 +412,13 @@ function runApp() {
             return;
         }
 
-        let newRules = activeLayoutLookup["newRules"];
-        let insideNewRules = newRules.layoutSubgrid.matchingCell(activeGrid, canvasX, canvasY);
-        if (insideNewRules && e.type === 'mousedown')
+        let rules = activeLayoutLookup["rules"];
+        let insideRules = rules.layoutSubgrid.matchingCell(activeGrid, canvasX, canvasY);
+        if (insideRules && e.type === 'mousedown')
         {
-            let newRulesContainer = newRules.cellArea as CellFlexContainer
-            newRulesContainer.forElementsDepthFirst((element: CellFlexElement) => {
-                if (element.name.startsWith("newRuleCanvas"))
+            let rulesContainer = rules.cellArea as CellFlexContainer
+            rulesContainer.forElementsDepthFirst((element: CellFlexElement) => {
+                if (element.name.startsWith("ruleCanvas"))
                 {
                     let flexibleLayout = activeLayoutLookup[element.name]
                     if (flexibleLayout.layoutSubgrid.matchingCell(activeGrid, canvasX, canvasY))
@@ -566,6 +461,7 @@ function runApp() {
     let frameNumber = 0;
     function doFrame() {
         var t0 = performance.now();
+        //console.debug("doFrame")
         ctxt.clearRect(0, 0, 2000, 2000);
 
         // TODO: Clear out all the cells and reset them to just be white cell, white border
@@ -614,10 +510,10 @@ function runApp() {
         frameNumber += 1;
         ///*
         if (frameNumber % 30 === 0 && (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
-            let newRules = readNewRules(activeLayoutLookup);
-            for (let newRule of newRules)
+            let rules = readRules(activeLayoutLookup);
+            for (let rule of rules)
             {
-                applyNewRule(activeGrid, inactiveGrid, mainSubgrid, newRule);
+                applyRule(activeGrid, inactiveGrid, mainSubgrid, rule);
             }
 
             var t1 = performance.now();
