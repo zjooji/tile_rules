@@ -1,12 +1,13 @@
 "use strict"
 
-import { GridMouseEvent, ISubgridMouseEventHandler } from "../../common";
-import { Cell, AreaLayout, IUpdateGrid } from "../Cell";
-import { RectCell } from "../RectCell";
-import { CellArea } from "./CellArea";
-import { Subgrid } from "./SubGrid";
+import { GridMouseEvent } from "../common";
+import { Cell, LayoutBinding, IUpdateGrid } from "../cell/Cell";
+import { RectCell } from "../cell/RectCell";
+import { CellLayout } from "./CellLayout";
+import { CellRectBoundary } from "../CellRectBoundary";
+import { Grid } from "../grid/Grid";
 
-export type CellFlexElement = IUpdateGrid & CellArea;
+export type CellFlexElement = IUpdateGrid & CellLayout;
 
 export enum CellFlexDirection
 {
@@ -16,7 +17,7 @@ export enum CellFlexDirection
 //    ColumnReverse = 3
 }
 
-export class CellFlexContainer extends CellArea implements IUpdateGrid, ISubgridMouseEventHandler
+export class CellFlexContainer extends CellLayout implements IUpdateGrid
 {
     // TODO: change this to have a list of box sizes or something instead as it should be
     //       a collection of elements which know how to read their current values from the grid
@@ -68,13 +69,13 @@ export class CellFlexContainer extends CellArea implements IUpdateGrid, ISubgrid
         }
     }
 
-    updateGrid(ro_priorGrid: readonly Cell[][], ro_priorLayoutLookup: {[index: string]: AreaLayout},
+    updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},
                grid: Cell[][], cellX: number, cellY: number,
-               out_LayoutLookup: {[index: string]: AreaLayout}): Subgrid
+               out_LayoutLookup: {[index: string]: LayoutBinding}): CellRectBoundary
     {
         let updateX = cellX, updateY = cellY;
         let maxOrthoganalSize = 0
-        let elementGrids: Array<Subgrid> = new Array<Subgrid>(this.elements.length);
+        let elementGrids: Array<CellRectBoundary> = new Array<CellRectBoundary>(this.elements.length);
         for (let i = 0; i < this.elements.length; i++)
         {
             let element = this.elements[i]
@@ -139,12 +140,12 @@ export class CellFlexContainer extends CellArea implements IUpdateGrid, ISubgrid
         //       so they fill the full available container space
         //       This isn't perfect but it does mostly
         //       anomalies from remaining after a grid is resized
-        let layoutSubgrid: Subgrid;
+        let layoutSubgrid: CellRectBoundary;
         if (out_LayoutLookup[this.name] !== undefined)
         {
             let layoutLookup = out_LayoutLookup[this.name]
-            layoutLookup.cellArea = this;
-            layoutSubgrid = layoutLookup.layoutSubgrid;
+            layoutLookup.layout = this;
+            layoutSubgrid = layoutLookup.bindingBoundary;
             layoutSubgrid.x = cellX;
             layoutSubgrid.y = cellY;
             layoutSubgrid.cellsWide = width;
@@ -152,10 +153,11 @@ export class CellFlexContainer extends CellArea implements IUpdateGrid, ISubgrid
         }
         else
         {
-            layoutSubgrid = new Subgrid(cellX, cellY, width, height);
-            out_LayoutLookup[this.name] = new AreaLayout(
+            layoutSubgrid = new CellRectBoundary(cellX, cellY, width, height);
+            out_LayoutLookup[this.name] = new LayoutBinding(
                 this,
-                layoutSubgrid
+                layoutSubgrid,
+                grid
             );
         }
         return layoutSubgrid;

@@ -1,20 +1,24 @@
 "use strict"
 import { IDrawable, ICloneable } from "../common";
-import { CellArea } from "./areas/CellArea";
-import { Subgrid } from "./areas/SubGrid";
+import { CellLayout } from "../layout/CellLayout";
+import { CellRectBoundary } from "../CellRectBoundary";
+import { Grid } from "../grid/Grid";
 
 
 export interface IUpdateGrid
 {
-    updateGrid(ro_priorGrid: readonly Cell[][], ro_priorLayoutLookup: {[index: string]: AreaLayout},
+    updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},
                grid: Cell[][], cellX: number, cellY: number,
-               out_LayoutLookup: {[index: string]: AreaLayout}): Subgrid;
+               out_LayoutLookup: {[index: string]: LayoutBinding}): CellRectBoundary;
 }
 
-export class AreaLayout {
+export class LayoutBinding {
     constructor(
-        public cellArea: CellArea,
-        public layoutSubgrid: Subgrid)
+        // TODO: what do I do about the existing CellArea...name is confusing compared to CellRectArea
+        //       Change CellRectArea to CellRectBounds
+        public layout: CellLayout,
+        public bindingBoundary: CellRectBoundary,
+        public cellArray: Cell[][])
     {
     }
 }

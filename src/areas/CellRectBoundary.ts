@@ -1,9 +1,9 @@
 "use strict"
 
-import { cellHeight, cellWidth, GridCoordinate } from "../../common";
-import { Cell } from "../Cell";
+import { cellHeight, cellWidth, GridCoordinate } from "../common";
+import { Cell } from "../cell/Cell";
 
-export class Subgrid {
+export class CellRectBoundary {
 
     constructor(public x: number,
                 public y: number,
@@ -19,6 +19,7 @@ export class Subgrid {
 
     bottomLeft(): GridCoordinate {
         return {
+            
             gX: this.x,
             gY: this.y + this.cellsHigh
         };
@@ -51,19 +52,6 @@ export class Subgrid {
         if (yOffset > this.cellsHigh || xOffset < 0)
         {
             throw `Y offset ${yOffset}, out of bounds width is ${this.cellsHigh}`
-        }
-    }
-
-    eachSubgridCell(grid: Cell[][], gridIndex: (sgX: number, sgY: number, cell: Cell) => boolean|void) {
-        for (let gX = this.x; gX < this.x + this.cellsWide; gX++) {
-            for (let gY = this.y; gY < this.y + this.cellsHigh; gY++) {
-                let cell = grid[gX][gY];
-                let result = gridIndex(gX - this.x, gY - this.y, cell);
-                if (result === false)
-                {
-                    return;
-                }
-            }
         }
     }
 

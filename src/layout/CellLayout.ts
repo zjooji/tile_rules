@@ -1,6 +1,6 @@
-import { INamedLayout } from "../../common";
+import { INamedLayout } from "../common";
 
-export abstract class CellArea implements INamedLayout
+export abstract class CellLayout implements INamedLayout
 {
     private static auto_id: number = 0;
     public name: string;
@@ -9,8 +9,8 @@ export abstract class CellArea implements INamedLayout
     {
         if (name === undefined)
         {
-            this.name = `auto${CellArea.auto_id}`;
-            CellArea.auto_id += 1;
+            this.name = `auto${CellLayout.auto_id}`;
+            CellLayout.auto_id += 1;
         }
         else
         {

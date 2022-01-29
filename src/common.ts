@@ -1,8 +1,14 @@
 
-import { Subgrid } from './cells/areas/SubGrid';
-import {Cell} from './cells/Cell';
+import { CellRectBoundary } from './CellRectBoundary';
+import {Cell} from './cell/Cell';
+import { Grid } from './grid/Grid';
+import { IconCell } from './cell/IconCell';
+
+export const GRID_WIDTH: number = 90;
+export const GRID_HEIGHT: number = 70;
 
 export const COLOR_GREY = "#CCCCCC";
+export const WILDCARD_CELL = new IconCell('white', 'centerDot');
 // Standard small icons are 16 * 16 
 // we need room for border either side and a space
 // Note: If you make these larger, the background will start to show behind IconCells.
@@ -25,10 +31,10 @@ export interface INamedLayout {
 export class GridMouseEvent
 {
     constructor(
-        public grid: Cell[][],
-        public subgrid: Subgrid,
-        public subgridOffsetGx: number,
-        public subgridOffsetGy: number,
+        public grid: Grid,
+        public cellArea: CellRectBoundary,
+        public cellAreaOffsetGx: number,
+        public cellAreaOffsetGy: number,
         public domEvent: MouseEvent)
     {
     }
@@ -40,7 +46,7 @@ export interface GridCoordinate {
 }
 
 
-export interface ISubgridMouseEventHandler
+export interface ICellAreaMouseEventHandler
 {
     mouseup(gmEvent: GridMouseEvent): void;
     mousedown(gmEvent: GridMouseEvent): void;
@@ -58,3 +64,8 @@ export function createGrid(cellsWide: number, cellsHigh: number, defaultEntry: (
     return arr;
 }
 
+
+export class GridPosition {
+    constructor(public x: number,
+                public y: number) {};
+}

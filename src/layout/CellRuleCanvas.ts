@@ -1,20 +1,21 @@
 "use strict"
 
-import { createGrid, COLOR_GREY, GridMouseEvent } from "../../common";
-import { domCanvas, activeGrid, activeLayoutLookup, paintCell } from "../../tile_rules";
-import { Cell, AreaLayout, IUpdateGrid } from "../Cell";
-import { IconCell } from "../IconCell";
-import { RectCell } from "../RectCell";
-import { CellArea } from "./CellArea";
+import { createGrid, COLOR_GREY, GridMouseEvent } from "../common";
+import { domCanvas, paintCell } from "../tile_rules";
+import { Cell, LayoutBinding, IUpdateGrid } from "../cell/Cell";
+import { IconCell } from "../cell/IconCell";
+import { RectCell } from "../cell/RectCell";
+import { CellLayout } from "./CellLayout";
 import { CellFlexContainer, CellFlexDirection } from "./CellFlexContainer";
-import { Subgrid } from "./SubGrid";
+import { CellRectBoundary } from "../CellRectBoundary";
+import { Grid } from "../grid/Grid";
 
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
 
 type MouseDownStatus = 'painting' | 'resizing' | 'na';
 
-export class CellRuleCanvas extends CellArea implements IUpdateGrid
+export class CellRuleCanvas extends CellLayout implements IUpdateGrid
 {
 
     preResizeGrid: Cell[][] | undefined = undefined;
@@ -55,21 +56,21 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
     
     mousedown(gmEvent: GridMouseEvent)
     {
-        if ( gmEvent.subgridOffsetGy === this.bottomBorder && gmEvent.subgridOffsetGx === this.farBorder)
+        if ( gmEvent.cellAreaOffsetGy === this.bottomBorder && gmEvent.cellAreaOffsetGx === this.farBorder)
         {
             this.mouseDownStatus = 'resizing';
             this.preResizeGrid = createGrid(this.gridWidth, this.gridHeight, (gX: number, gY: number) => {
-                let x = gmEvent.subgrid.x + gX;
-                let y = gmEvent.subgrid.y + gY;
-                return gmEvent.grid[x][y].clone();
+                let x = gmEvent.cellArea.x + gX;
+                let y = gmEvent.cellArea.y + gY;
+                return gmEvent.grid.cellAt(x, y).clone()
             });
         }
-        else if (gmEvent.subgridOffsetGx >= this.nearData && gmEvent.subgridOffsetGx <= this.farData &&
-                 gmEvent.subgridOffsetGy >= this.topData && gmEvent.subgridOffsetGy <= this.bottomData)
+        else if (gmEvent.cellAreaOffsetGx >= this.nearData && gmEvent.cellAreaOffsetGx <= this.farData &&
+                 gmEvent.cellAreaOffsetGy >= this.topData && gmEvent.cellAreaOffsetGy <= this.bottomData)
         {
             this.mouseDownStatus = 'painting';
 
-            paintCell(gmEvent.domEvent, gmEvent.subgrid)
+            paintCell(gmEvent.domEvent, gmEvent.cellArea)
         }
 
         if (mouseupHandler)
@@ -85,7 +86,7 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
             throw "registering multiple mousemove handlers currently unsupported"
         }
         mousemoveHandler = (event: MouseEvent) => {
-            this.mousemove(event, gmEvent.subgrid)
+            this.mousemove(event, gmEvent.cellArea)
         }
         domCanvas.addEventListener("mousemove", mousemoveHandler);
     }
@@ -104,15 +105,15 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
         mousemoveHandler = undefined;
     }
 
-    mousemove(e: MouseEvent, subgrid: Subgrid)
+    mousemove(e: MouseEvent, cellArea: CellRectBoundary)
     {
         console.log("mousemove", e)
         if (this.mouseDownStatus !== 'na')
         {
             let canvasPx = e.x - domCanvas.getBoundingClientRect().x;
             let canvasPy = e.y - domCanvas.getBoundingClientRect().y;
-            let offsetGx = subgrid.gOffsetX(canvasPx);
-            let offsetGy = subgrid.gOffsetY(canvasPy);
+            let offsetGx = cellArea.gOffsetX(canvasPx);
+            let offsetGy = cellArea.gOffsetY(canvasPy);
             if (this.mouseDownStatus === 'resizing')
             {
                 // Note: the substition for 4 here is to make sure the rule grid is at least 3 squares wide to leave room
@@ -128,7 +129,7 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
             }
             else if (this.mouseDownStatus === 'painting')
             {
-                paintCell(e, subgrid);
+                paintCell(e, cellArea);
             }
             else
             {
@@ -139,17 +140,17 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
 
     // TODO: PERF, I'm using object creation here to assign values rather than reusing objects as an experiment
     //       measure the performance impact here and possibly revert to reusing objects instead?
-    updateGrid(ro_priorGrid: readonly Cell[][], ro_priorLayoutLookup: {[index: string]: AreaLayout},
+    updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},
                grid: Cell[][], cellX: number, cellY: number,
-               out_LayoutLookup: {[index: string]: AreaLayout}): Subgrid
+               out_LayoutLookup: {[index: string]: LayoutBinding}): CellRectBoundary
     {
         let priorLayout = ro_priorLayoutLookup[this.name]
         let maxPriorDataX = -1;
         let maxPriorDataY = -1;
         if (priorLayout)
         {
-            maxPriorDataX = priorLayout.layoutSubgrid.cellsWide - 3;
-            maxPriorDataY = priorLayout.layoutSubgrid.cellsHigh - 3;
+            maxPriorDataX = priorLayout.bindingBoundary.cellsWide - 3;
+            maxPriorDataY = priorLayout.bindingBoundary.cellsHigh - 3;
         }
         // The 4 is to account for the border size + the dots around the outside
         for (let y = 0; y < this.gridHeight; y++)
@@ -170,7 +171,7 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
                 }
                 else if (x === this.nearBorder || x === this.farBorder || y === this.topBorder || y === this.bottomBorder)
                 {
-                    grid[gridX][gridY] = new RectCell(COLOR_GREY, "pink");
+                    grid[gridX][gridY] = new RectCell(COLOR_GREY, "pink")
                 }
                 else if ((x === this.nearDots && y === this.topDots) || (x == this.farDots && y == this.bottomDots))
                 {
@@ -178,11 +179,11 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
                 }
                 else if ((x === this.nearDots && y === this.bottomDots) || (x == this.farDots && y == this.topDots))
                 {
-                    grid[gridX][gridY] = new IconCell("white", "fSlashDots");
+                    grid[gridX][gridY] = new IconCell("white", "fSlashDots")
                 }
                 else if (x === this.nearDots || x === this.farDots)
                 {
-                    grid[gridX][gridY] = new IconCell("white", "horizontalDots");
+                    grid[gridX][gridY] = new IconCell("white", "horizontalDots")
                 }
                 else if (y === this.topDots || y === this.bottomDots)
                 {
@@ -190,8 +191,8 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
                 }
                 else if (x <= maxPriorDataX && y <= maxPriorDataY && priorLayout !== undefined)
                 {
-                    let priorX = priorLayout.layoutSubgrid.x + x;
-                    let priorY = priorLayout.layoutSubgrid.y + y;
+                    let priorX = priorLayout.bindingBoundary.x + x;
+                    let priorY = priorLayout.bindingBoundary.y + y;
                     grid[gridX][gridY] = ro_priorGrid[priorX][priorY].clone();
                 }
                 else if (this.preResizeGrid !== undefined &&
@@ -204,24 +205,24 @@ export class CellRuleCanvas extends CellArea implements IUpdateGrid
                 }
                 else
                 {
-                    grid[gridX][gridY] = new RectCell(COLOR_GREY, "white");
+                    grid[gridX][gridY] = new RectCell(COLOR_GREY, "white")
                 }
             }
         }
-        let layoutSubgrid = new Subgrid(cellX, cellY, this.gridWidth, this.gridHeight);
-        out_LayoutLookup[this.name] = new AreaLayout(this, layoutSubgrid)
+        let layoutSubgrid = new CellRectBoundary(cellX, cellY, this.gridWidth, this.gridHeight);
+        out_LayoutLookup[this.name] = new LayoutBinding(this, layoutSubgrid, grid)
         return layoutSubgrid
     }
 
-    dataSubgridFor(subgrid: Subgrid)
+    dataSubgridFor(cellArea: CellRectBoundary)
     {
-        return new Subgrid(
-            subgrid.x + this.nearData,
-            subgrid.y + this.topData,
+        return new CellRectBoundary(
+            cellArea.x + this.nearData,
+            cellArea.y + this.topData,
             // Assuming bottom and right has
             // border and surrounding dots as well
-            subgrid.cellsWide - 4,
-            subgrid.cellsHigh - 4);
+            cellArea.cellsWide - 4,
+            cellArea.cellsHigh - 4);
     }
 
 }

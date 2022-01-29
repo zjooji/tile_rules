@@ -1,7 +1,7 @@
 "use strict"
 import {cellWidth, cellHeight, ICloneable} from '../common'
-import { Subgrid } from './areas/SubGrid';
-import {Cell, AreaLayout} from './Cell'
+import { CellRectBoundary } from '../CellRectBoundary';
+import {Cell, LayoutBinding} from './Cell'
 
 export class IconCell extends Cell implements ICloneable {
 
