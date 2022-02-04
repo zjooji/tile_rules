@@ -257,6 +257,7 @@ function runApp() {
                          (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Step, 0)).borderColour === "green" ? DebugOptions.Step:
                          DebugOptions.Pause
         frameNumber += 1;
+        let gridModifers: GridModifer[] = []
         ///*
         if (frameNumber % 30 === 0 && (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
             let rules = readRules(screenGrid, screenGrid.activeGridLayouts);
@@ -267,7 +268,7 @@ function runApp() {
                 ruleSubgrids[i] = rules[i].before;
             }
             let matches = screenGrid.matches(ruleSubgrids)
-            let gridModifers: GridModifer[] = Array(matches.length);
+            gridModifers = Array(matches.length);
             for (let i = 0; i < matches.length; i++)
             {
                 let match = matches[i];
@@ -276,16 +277,16 @@ function runApp() {
                     toApply: rules[match.index].after
                 }
             }
-            screenGrid.applyRules(gridModifers)
-            screenGrid.step();
-
-            var t1 = performance.now();
+            
             //console.log(t1 - t0);
             if (debugState === DebugOptions.Step)
             {
                 debugState = DebugOptions.Pause;
             }
         }
+        screenGrid.applyRules(gridModifers)
+        screenGrid.step();
+
         (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Play, 0)).borderColour = debugState === DebugOptions.Play ? "green": COLOR_GREY;
         (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Step, 0)).borderColour = debugState === DebugOptions.Step ? "green": COLOR_GREY;
         (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Pause, 0)).borderColour = debugState === DebugOptions.Pause ? "green": COLOR_GREY;
