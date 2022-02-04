@@ -131,24 +131,6 @@ function readRules(beforeGrid: Grid, beforeLayoutLookup: {[name: string]: Layout
     return rules;
 }
 
-function applyRule(beforeGrid: Grid, destinationGrid: Grid, destinationSubgrid: CellRectBoundary, rule: Rule) {
-    let whiteCell = new RectCell()
-    let allWhite = true;
-    rule.before.grid.forEachInBox(rule.before.boundary, (sgX: number, sgY: number, cell: Cell) => {
-        if (! cell.contentEquals(whiteCell))
-        {
-            allWhite = false;
-            return false;
-        }
-    });
-    if (allWhite)
-    {
-        // Processing these gives all kinds of strange anomalies
-        // best to ignore for now
-        return;
-    }
-}
-
 function runApp() {
     let ctxt: CanvasRenderingContext2D = domCanvas.getContext('2d');
 
