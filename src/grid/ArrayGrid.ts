@@ -125,8 +125,8 @@ export class ArrayGrid implements Grid
                 }
                 if (candidates[thisKey] !== undefined) {
                     let candidateList = candidates[thisKey];
-                    for (let i = 0; i < candidateList.length; i++) {
-                        const candidate = candidateList[i];
+                    for (let j = 0; j < candidateList.length; j++) {
+                        const candidate = candidateList[j];
                         if (WILDCARD_CELL.contentEquals(subgrid.cellAtOffset(candidate.gX, candidate.gY))
                             || currentRect.contentEquals(subgrid.cellAtOffset(candidate.gX, candidate.gY))) {
                             markFoundCandidate(subgrid, i, gX, gY, candidate.gX, candidate.gY);
