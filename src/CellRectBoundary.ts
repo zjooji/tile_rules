@@ -3,6 +3,7 @@
 import { cellHeight, cellWidth, GridCoordinate } from "./common";
 import { Cell } from "./cell/Cell";
 import { Grid } from "./grid/Grid";
+import { GridPosition } from "../dist/src/common";
 
 export class CellRectBoundary {
 
@@ -47,6 +48,11 @@ export class CellRectBoundary {
         grid.update(gX, gY, cell);
     }
 
+    size()
+    {
+        return this.cellsWide * this.cellsHigh;
+    }
+
     private throwIfOutOfBounds(xOffset: number, yOffset: number)
     {
         if (xOffset > this.cellsWide || xOffset < 0)
@@ -59,12 +65,13 @@ export class CellRectBoundary {
         }
     }
 
-    public matchingCell(grid: Grid, pX: number, pY: number): Cell | null {
+    public relativeGridCoordinate(grid: Grid, pX: number, pY: number)
+    {
         let leftPx = this.x * cellWidth;
         let rightPx = leftPx + this.cellsWide * cellWidth - 1;
         let cellX: number, cellY: number;
         if (pX >= leftPx && pX < rightPx) {
-            cellX = this.x + Math.floor((pX - leftPx) / cellWidth);
+            cellX = Math.floor((pX - leftPx) / cellWidth);
         }
         else {
             return null;
@@ -72,12 +79,36 @@ export class CellRectBoundary {
         let topPx = this.y * cellHeight;
         let botPx = topPx + this.cellsHigh * cellHeight;
         if (pY >= topPx && pY < botPx) {
-            cellY = this.y + Math.floor((pY - topPx) / cellHeight);
+            cellY = Math.floor((pY - topPx) / cellHeight);
         }
         else {
             return null;
         }
-        return grid.cellAt(cellX, cellY);
+        return {gX: cellX, gY: cellY}
+    }
+
+    public absoluteGridCoordinate(grid: Grid, pX: number, pY: number): GridCoordinate
+    {
+        let gridCoordinate = this.relativeGridCoordinate(grid, pX, pY);
+        if (gridCoordinate == null)
+        {
+            return null;
+        }
+        gridCoordinate.gX += this.x;
+        gridCoordinate.gY += this.y;
+        return gridCoordinate
+    }
+
+    public matchingCell(grid: Grid, pX: number, pY: number): Cell | null {
+        let gridCoordinate = this.absoluteGridCoordinate(grid, pX, pY)
+        if (gridCoordinate === null)
+        {
+            return null;
+        }
+        else
+        {
+            return grid.cellAt(gridCoordinate.gX, gridCoordinate.gY);
+        }
     }
 
     public gAbsoluteX(pX: number): number

@@ -1,14 +1,13 @@
 "use strict"
 
 import { createGrid, COLOR_GREY, GridMouseEvent } from "../common";
-import { domCanvas, paintCell } from "../tile_rules";
+import { domCanvas, paintCell, screenGrid, screenGridCoordinate } from "../tile_rules";
 import { Cell, LayoutBinding, IUpdateGrid } from "../cell/Cell";
 import { IconCell } from "../cell/IconCell";
 import { RectCell } from "../cell/RectCell";
 import { CellLayout } from "./CellLayout";
 import { CellFlexContainer, CellFlexDirection } from "./CellFlexContainer";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { Grid } from "../grid/Grid";
 
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
@@ -70,7 +69,7 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
         {
             this.mouseDownStatus = 'painting';
 
-            paintCell(gmEvent.domEvent, gmEvent.cellArea)
+            paintCell(gmEvent.domEvent, screenGridCoordinate(gmEvent.domEvent), screenGrid)
         }
 
         if (mouseupHandler)
@@ -129,7 +128,7 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
             }
             else if (this.mouseDownStatus === 'painting')
             {
-                paintCell(e, cellArea);
+                paintCell(e, screenGridCoordinate(e), screenGrid);
             }
             else
             {

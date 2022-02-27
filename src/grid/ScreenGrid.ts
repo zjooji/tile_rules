@@ -9,6 +9,8 @@ import { MatchResult } from "../engine/MatchResult";
 import { Subgrid } from "./Subgrid";
 import { GridModifer } from "../engine/GridModifier";
 import { Cell, LayoutBinding } from "../cell/Cell";
+import { MouseMoveGrid } from "./MouseMoveGrid";
+import { SubgridContainer } from "../layout/SubgridContainer";
 
 export let screenContainer = new CellFlexContainer(CellFlexDirection.Column, "screen");
 let topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -58,24 +60,22 @@ screenContainer.addElement(gridTabsRow);
 let contentContainer = new CellFlexContainer(CellFlexDirection.Row);
 screenContainer.addElement(contentContainer);
 
+
+const MAIN_GRID_HEIGHT = 39;
+const MAIN_GRID_WIDTH = 35;
+export let paintGrid = new ArrayGrid(MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT, (gX: number, gY: number) =>
+    new RectCell(COLOR_GREY, "white")
+);
+let mouseMoveGrid = MouseMoveGrid.getInstance();
 // TODO: fix me
 // exporting just so that icons can contiue working for now
 // initialised later once the update is run
 //export let mainAreaBoundary: CellRectBoundary = new CellRectBoundary(0, 0, 0, 0)
-let mainContainer = new CellFlexContainer(
-    CellFlexDirection.Column, "main")
+let mainContainer = new SubgridContainer(
+    "main",
+    new Subgrid(paintGrid, new CellRectBoundary(0, 0, paintGrid.width, paintGrid.height))
+);
 
-const MAIN_GRID_HEIGHT = 39;
-const MAIN_GRID_WIDTH = 35;
-for (let row = 0; row < MAIN_GRID_HEIGHT; row++)
-{
-    let mainContainerRow = new CellFlexContainer(CellFlexDirection.Row);
-    for (let column = 0; column < MAIN_GRID_WIDTH; column++)
-    {
-        mainContainerRow.addElement(new SingleCell(new RectCell(COLOR_GREY, "white")))
-    }
-    mainContainer.addElement(mainContainerRow);
-}
 contentContainer.addElement(mainContainer);
 contentContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
@@ -152,20 +152,11 @@ export class ScreenGrid extends ArrayGrid
         return this.findMatches(ruleSubgrids, mainAreaBoundary);
     }
 
-    applyRules(ruleSubgrids: GridModifer[]): void {
-        for (let x = 0; x < this.width; x++)
-        {
-            for (let y = 0; y < this.height; y++)
-            {
-                this.backupGrid[x][y] = this.inactiveGrid[x][y].clone();
-            }
-        }
+    copyActiveToInactive(): void {
         // TODO: update the screenGrid using the containers
         let screenSubgrid = screenContainer.updateGrid(
             this.activeGrid, this.activeGridLayouts, 
             this.inactiveGrid, 0, 0, this.inactiveGridLayouts)
-        // Clear the cells outside the bounds of the layed out components
-        // on the screen (dirty data can remain after resizing)
         let bottomLeft = screenSubgrid.bottomLeft();
         let topRight = screenSubgrid.topRight();
         for (let cellX = 0; cellX < GRID_WIDTH; cellX++)
@@ -190,6 +181,18 @@ export class ScreenGrid extends ArrayGrid
                 cellY += 1;
             }
         }
+    }
+
+    applyRules(ruleSubgrids: GridModifer[]): void {
+        for (let x = 0; x < this.width; x++)
+        {
+            for (let y = 0; y < this.height; y++)
+            {
+                this.backupGrid[x][y] = this.inactiveGrid[x][y].clone();
+            }
+        }
+        // Clear the cells outside the bounds of the layed out components
+        // on the screen (dirty data can remain after resizing)
         super.applyRules(ruleSubgrids)
     }
 
@@ -203,7 +206,7 @@ export class ScreenGrid extends ArrayGrid
     step(): void {
         let temp = this.inactiveGridLayouts;
         this.inactiveGridLayouts = this.activeGridLayouts;
-        this.activeGridLayouts = temp; 
+        this.activeGridLayouts = temp;
         super.step();       
     }
 }

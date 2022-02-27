@@ -145,13 +145,31 @@ export class ArrayGrid implements Grid
         return this.findMatches(ruleSubgrids, undefined);
     }
 
+    copyActiveToInactive()
+    {
+        for (let gX = 0; gX < this.width; gX++)
+        {
+            for (let gY = 0; gY < this.height; gY++)
+            {
+                this.inactiveGrid[gX][gY] = this.activeGrid[gX][gY]
+            }
+        }
+    }
+
     applyRules(ruleSubgrids: GridModifer[]): void
     {
+        this.copyActiveToInactive()
         // TODO: prevent application of rules which go outside the 
         for (let i = 0; i < ruleSubgrids.length; i++)
         {
             let ruleSubgrid = ruleSubgrids[i];
             // TODO: Check for conflicts with other rules
+            if (ruleSubgrid.applyPosition.gX + ruleSubgrid.toApply.boundary.cellsWide > this.width ||
+                ruleSubgrid.applyPosition.gY + ruleSubgrid.toApply.boundary.cellsHigh > this.height)
+            {
+                console.warn("Attempt to apply rule which would require changing data outside the ArrayGrid");
+                continue;
+            }
             for (let x = 0; x < ruleSubgrid.toApply.boundary.cellsWide ; x++) {
                 for (let y = 0; y < ruleSubgrid.toApply.boundary.cellsHigh; y++) {
                     let newCellValue = ruleSubgrid.toApply.cellAtOffset(x, y);

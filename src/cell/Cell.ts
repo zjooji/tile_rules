@@ -14,8 +14,6 @@ export interface IUpdateGrid
 
 export class LayoutBinding {
     constructor(
-        // TODO: what do I do about the existing CellArea...name is confusing compared to CellRectArea
-        //       Change CellRectArea to CellRectBounds
         public layout: CellLayout,
         public bindingBoundary: CellRectBoundary,
         public cellArray: Cell[][])
