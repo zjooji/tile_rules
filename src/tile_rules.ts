@@ -51,8 +51,6 @@ export function screenGridCoordinate(e: MouseEvent)
 
 export function paintCell(e: MouseEvent, paintCoordinate: GridCoordinate, gridToChange: Grid)
 {
-    let canvasPx = e.x - domCanvas.getBoundingClientRect().x;
-    let canvasPy = e.y - domCanvas.getBoundingClientRect().y;
     let mouseMappings = screenGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
     let toolOptions = screenGrid.activeGridLayouts["toolOptions"].bindingBoundary;
     let drawType: 'fillColour' | 'borderColour' = 'fillColour';
@@ -252,6 +250,8 @@ function runApp() {
     let frameNumber = 0;
     function doFrame() {
         var t0 = performance.now();
+        domCanvas.width  = domCanvas.offsetWidth;
+        domCanvas.height = domCanvas.offsetHeight;
         //console.debug("doFrame")
         ctxt.clearRect(0, 0, 2000, 2000);
 
