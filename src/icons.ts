@@ -402,6 +402,24 @@ export let icons = {
         ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
         ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
     ],
+    paintCanvas: [
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","black","black","black","black","black","black","black","white","white","white","white"],
+        ["white","white","white","white","black","white","white","white","white","white","white","black","black","white","white","white"],
+        ["white","white","white","white","black","white","white","white","white","white","white","white","black","white","white","white"],
+        ["white","white","white","white","black","white","white","white","black","black","white","white","white","black","white","white"],
+        ["white","white","white","white","white","black","white","white","black","black","white","white","white","black","white","white"],
+        ["white","white","white","white","white","black","white","white","white","white","white","white","white","black","black","white"],
+        ["white","white","black","black","black","black","white","white","white","white","red","red","white","white","black","white"],
+        ["white","black","white","white","white","white","white","white","white","white","red","red","white","white","black","white"],
+        ["white","black","white","white","white","white","white","white","white","white","white","white","white","white","black","white"],
+        ["white","black","white","blue","blue","white","white","white","white","pink","pink","white","white","white","black","white"],
+        ["white","black","white","blue","blue","white","cyan","cyan","white","pink","pink","white","white","black","black","white"],
+        ["white","black","black","white","white","white","cyan","cyan","white","white","white","white","black","black","white","white"],
+        ["white","white","black","black","white","white","white","white","white","white","white","black","black","white","white","white"],
+        ["white","white","white","black","black","black","black","black","black","black","black","black","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
+    ],
     makeIconCanvas(width:number = 16, height:number = 16): HTMLCanvasElement {
         let canvasElement: HTMLCanvasElement = null;
         if (document.querySelector('#icon-canvas')) {

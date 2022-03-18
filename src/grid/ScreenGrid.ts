@@ -52,7 +52,7 @@ topRowContainer.addElement(clearButtonContainer)
 screenContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
 let gridTabsRow = new CellFlexContainer(CellFlexDirection.Row, "gridTabsRow");
-gridTabsRow.addElement(new SingleCell(new RectCell(COLOR_GREY, "green"), "mainGridTab"));
+gridTabsRow.addElement(new SingleCell(new IconCell("green", "paintCanvas"), "mainGridTab"));
 gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
 gridTabsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "mouseMove"), "mouseMoveTab"));
 screenContainer.addElement(gridTabsRow);
