@@ -27,7 +27,6 @@ topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Pa
 let toolOptionContainer = new CellFlexContainer(CellFlexDirection.Row, "toolOptions")
 toolOptionContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "pencilTool")))
                    .addElement(new SingleCell(new IconCell(COLOR_GREY, "borderTool")))
-                   .addElement(new SingleCell(new IconCell(COLOR_GREY, "centerDot")))
 topRowContainer.addElement(toolOptionContainer);
 topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 //let pallete = new CellArea(0, 0, 0, 0);
@@ -40,7 +39,8 @@ palleteContainer.addElement(new SingleCell(new RectCell(COLOR_GREY, "black")))
                 .addElement(new SingleCell(new RectCell(COLOR_GREY, "yellow")))
                 .addElement(new SingleCell(new RectCell(COLOR_GREY, "pink")))
                 .addElement(new SingleCell(new RectCell(COLOR_GREY, "cyan")))
-                .addElement(new SingleCell(new RectCell(COLOR_GREY, COLOR_GREY)));
+                .addElement(new SingleCell(new RectCell(COLOR_GREY, COLOR_GREY)))
+                .addElement(new SingleCell(new IconCell(COLOR_GREY, "centerDot")));
 topRowContainer.addElement(palleteContainer);
 topRowContainer.addElement(new SingleCell(new RectCell("white", "white")));
 
