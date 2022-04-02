@@ -67,7 +67,7 @@ export function paintCell(e: MouseEvent, paintCoordinate: GridCoordinate, gridTo
         {
             gridToChange.update(
                 paintCoordinate.gX, paintCoordinate.gY,
-                new RectCell(cellUnderMouse.borderColour, cellUnderMouse.fillColour))
+                new RectCell(cellUnderMouse.borderColour, chosenColour))
         }
         else
         {
@@ -81,11 +81,13 @@ export function paintCell(e: MouseEvent, paintCoordinate: GridCoordinate, gridTo
         {
             gridToChange.update(
                 paintCoordinate.gX, paintCoordinate.gY,
-                new RectCell(cellUnderMouse.borderColour, chosenColour));
+                new RectCell(chosenColour, cellUnderMouse.fillColour));
         }
         else
         {
-            gridToChange.update(paintCoordinate.gX, paintCoordinate.gY, new RectCell(chosenColour, "white"));
+            gridToChange.update(
+                paintCoordinate.gX, paintCoordinate.gY,
+                new RectCell(chosenColour, "white"));
         }
     }
     else if (toolOptions.cellFrom(screenGrid, 2, 0).contentEquals(mouseMappings.cellFrom(screenGrid, 0, 0))) {
@@ -94,12 +96,6 @@ export function paintCell(e: MouseEvent, paintCoordinate: GridCoordinate, gridTo
     }
     else {
         throw "I dunno this tool"
-    }
-
-    if (cellUnderMouse) {
-        let buttonColour: RectCell = mouseMappings.cellFrom(screenGrid, pressedButton, 0) as RectCell;
-        gridToChange.update(paintCoordinate.gX, paintCoordinate.gY, new RectCell((cellUnderMouse as RectCell).borderColour, buttonColour.fillColour))
-        return;
     }
 }
 
