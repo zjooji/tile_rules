@@ -88,9 +88,16 @@ export function paintCell(e: MouseEvent, paintCoordinate: GridCoordinate, gridTo
     else if (mouseMappings.cellFrom(screenGrid, 0, 0).contentEquals(toolOptions.cellFrom(screenGrid, 1, 0))) {
         // We are drawing the border so just take the border from the cellToDraw
         // and apply it to the cell under the mouse
-        let cellWithChangedBackground = cellUnderMouse.clone();
-        cellWithChangedBackground.backgroundColor = cellToDraw.backgroundColor
-        gridToChange.update(paintCoordinate.gX, paintCoordinate.gY, cellWithChangedBackground);
+        let cellWithChangedBorder = cellUnderMouse.clone();
+        if (cellToDraw instanceof RectCell)
+        {
+            cellWithChangedBorder.borderColour = cellToDraw.fillColour
+        }
+        else
+        {
+            console.log("Not updating because the pallete isn't set to a RectCell")
+        }
+        gridToChange.update(paintCoordinate.gX, paintCoordinate.gY, cellWithChangedBorder);
     }
     else {
         throw "I dunno this tool"
