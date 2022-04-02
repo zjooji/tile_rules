@@ -3,7 +3,6 @@
 import { cellHeight, cellWidth, GridCoordinate } from "./common";
 import { Cell } from "./cell/Cell";
 import { Grid } from "./grid/Grid";
-import { GridPosition } from "../dist/src/common";
 
 export class CellRectBoundary {
 
