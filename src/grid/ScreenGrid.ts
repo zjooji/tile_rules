@@ -1,7 +1,7 @@
 import { ArrayGrid } from "./ArrayGrid";import { IconCell } from "../cell/IconCell";
 import { RectCell } from "../cell/RectCell";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { COLOR_GREY, GRID_WIDTH, GRID_HEIGHT, createGrid } from "../common";
+import { COLOR_GREY, GRID_WIDTH, GRID_HEIGHT, createGrid, GU } from "../common";
 import { CellFlexContainer, CellFlexDirection } from "../layout/CellFlexContainer";
 import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 import { SingleCell } from "../layout/SingleCell";
@@ -15,7 +15,7 @@ import { SubgridContainer } from "../layout/SubgridContainer";
 export let screenContainer = new CellFlexContainer(CellFlexDirection.Column, "screen");
 let topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
 screenContainer.addElement(topRowContainer);
-//let mouseMappings = new CellArea(0, 0, 0, 0);
+
 let mouseMapContainer = new CellFlexContainer(CellFlexDirection.Row, "mouseMappings");
 mouseMapContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, 'pencilTool')))
                  .addElement(new SingleCell(new RectCell(COLOR_GREY, "black")))
@@ -23,13 +23,13 @@ mouseMapContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, 'pencilTool
                  .addElement(new SingleCell(new RectCell(COLOR_GREY, "white")))
 topRowContainer.addElement(mouseMapContainer)
 topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
-//let toolOptions = new CellArea(0, 0, 0, 0);
+
 let toolOptionContainer = new CellFlexContainer(CellFlexDirection.Row, "toolOptions")
 toolOptionContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "pencilTool")))
                    .addElement(new SingleCell(new IconCell(COLOR_GREY, "borderTool")))
 topRowContainer.addElement(toolOptionContainer);
 topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
-//let pallete = new CellArea(0, 0, 0, 0);
+
 let palleteContainer = new CellFlexContainer(CellFlexDirection.Row, "pallete")
 palleteContainer.addElement(new SingleCell(new RectCell(COLOR_GREY, "black")))
                 .addElement(new SingleCell(new RectCell(COLOR_GREY, "white")))
@@ -44,7 +44,6 @@ palleteContainer.addElement(new SingleCell(new RectCell(COLOR_GREY, "black")))
 topRowContainer.addElement(palleteContainer);
 topRowContainer.addElement(new SingleCell(new RectCell("white", "white")));
 
-//let clearButtonGrid = new CellArea(0, 0, 0, 0);
 let clearButtonContainer = new CellFlexContainer(CellFlexDirection.Row, "clearButton")
 clearButtonContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "bin")));
 topRowContainer.addElement(clearButtonContainer)
@@ -61,28 +60,24 @@ let contentContainer = new CellFlexContainer(CellFlexDirection.Row);
 screenContainer.addElement(contentContainer);
 
 
-const MAIN_GRID_HEIGHT = 39;
-const MAIN_GRID_WIDTH = 35;
-export let paintGrid = new ArrayGrid(MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT, (gX: number, gY: number) =>
-    new RectCell(COLOR_GREY, "white")
+const MAIN_GRID_HEIGHT: GU = 39 as GU;
+const MAIN_GRID_WIDTH: GU = 35 as GU;
+export let paintGrid = new ArrayGrid(
+    'paintCanvas',
+    MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT,
+    (gX: number, gY: number) => new RectCell(COLOR_GREY, "white")
 );
-let mouseMoveGrid = MouseMoveGrid.getInstance();
-// TODO: fix me
-// exporting just so that icons can contiue working for now
-// initialised later once the update is run
-//export let mainAreaBoundary: CellRectBoundary = new CellRectBoundary(0, 0, 0, 0)
+
 let mainContainer = new SubgridContainer(
     "main",
-    new Subgrid(paintGrid, new CellRectBoundary(0, 0, paintGrid.width, paintGrid.height))
+    new Subgrid(paintGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height))
 );
 
 contentContainer.addElement(mainContainer);
 contentContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
-//let rulePanelGrid = new CellArea(0, 0, 0, 0);
 let rulePanel = new CellFlexContainer(CellFlexDirection.Column, "rulePanel");
 
-//let debugGrid = new CellArea(0, 0, 0, 0);
 let debugContainer = new CellFlexContainer(CellFlexDirection.Row, "debugTools");
 
 export enum DebugOptions
@@ -102,30 +97,14 @@ let ruleContainer = new CellFlexContainer(CellFlexDirection.Column, 'rules');
 for (let i: number = 0; i < 5; i++)
 {
     let ruleRow = new CellFlexContainer(CellFlexDirection.Row, 'ruleContainer' + i);
-    ruleRow.addElement(new CellRuleCanvas(7, 7, "ruleCanvasBefore" + i));
+    ruleRow.addElement(new CellRuleCanvas(7 as GU, 7 as GU, "ruleCanvasBefore" + i));
     ruleRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "rightArrow")));
-    ruleRow.addElement(new CellRuleCanvas(7, 7, 'ruleCanvasAfter' + i));
+    ruleRow.addElement(new CellRuleCanvas(7 as GU, 7 as GU, 'ruleCanvasAfter' + i));
     ruleContainer.addElement(ruleRow);
     ruleContainer.addElement(new SingleCell(new RectCell("white", "white")));
 }
 rulePanel.addElement(ruleContainer);
 
-
-/*
-ruleGrid.buildEach(function(gX, gY) {
-    let horizontalColour = COLOR_GREY;
-    let midColour = 'blue';
-    if (gY % 4 === 0) {
-        horizontalColour = "red";
-        midColour = "red";
-    }
-    let cellColour = horizontalColour;
-    if (gX === 3) {
-        cellColour = midColour;
-    }
-    ruleGrid.update(new RectCell(cellColour));
-});
-*/
 contentContainer.addElement(rulePanel);
 
 export class ScreenGrid extends ArrayGrid
@@ -135,13 +114,13 @@ export class ScreenGrid extends ArrayGrid
     inactiveGridLayouts: {[index: string]: LayoutBinding} = {};
     activeGridLayouts: {[index: string]: LayoutBinding} = {}; 
 
-    constructor(public width: number,
-                public height: number)
+    constructor(public gu_width: GU,
+                public gu_height: GU)
     {
-        super(width, height, (gX, gY) => new RectCell("white", "white"))
-        screenContainer.updateGrid(this.inactiveGrid, {}, this.activeGrid, 0, 0, this.activeGridLayouts)
-        screenContainer.updateGrid(this.activeGrid, this.activeGridLayouts, this.inactiveGrid, 0, 0, this.inactiveGridLayouts)
-        this.backupGrid = createGrid(width, height, (gX, gY) => new RectCell("white", "white"))
+        super("screen", gu_width, gu_height, (gX, gY) => new RectCell("white", "white"))
+        screenContainer.updateGrid(this.inactiveGrid, {}, this.activeGrid, 0 as GU, 0 as GU, this.activeGridLayouts)
+        screenContainer.updateGrid(this.activeGrid, this.activeGridLayouts, this.inactiveGrid, 0 as GU, 0 as GU, this.inactiveGridLayouts)
+        this.backupGrid = createGrid(gu_width, gu_height, (gX, gY) => new RectCell("white", "white"))
     }
 
     matches(ruleSubgrids: Subgrid[]): MatchResult[] {
@@ -156,19 +135,19 @@ export class ScreenGrid extends ArrayGrid
         // TODO: update the screenGrid using the containers
         let screenSubgrid = screenContainer.updateGrid(
             this.activeGrid, this.activeGridLayouts, 
-            this.inactiveGrid, 0, 0, this.inactiveGridLayouts)
+            this.inactiveGrid, 0 as GU, 0 as GU, this.inactiveGridLayouts)
         let bottomLeft = screenSubgrid.bottomLeft();
         let topRight = screenSubgrid.topRight();
-        for (let cellX = 0; cellX < GRID_WIDTH; cellX++)
+        for (let gu_x: GU = 0 as GU; gu_x < GRID_WIDTH; gu_x++)
         {
-            let cellY = 0;
-            if (cellX < topRight.gX)
+            let gu_y = 0 as GU;
+            if (gu_x < topRight.gX)
             {
-                cellY = bottomLeft.gY;
+                gu_y = bottomLeft.gY;
             }
-            while (cellY < GRID_HEIGHT)
+            while (gu_y < GRID_HEIGHT)
             {
-                let cell = this.cellAt(cellX, cellY);
+                let cell = this.cellAt(gu_x, gu_y);
                 if (cell instanceof RectCell)
                 {
                     cell.borderColour = "white"
@@ -176,17 +155,17 @@ export class ScreenGrid extends ArrayGrid
                 }
                 else
                 {
-                    this.update(cellX, cellY, new RectCell("white", "white"));
+                    this.update(gu_x, gu_y, new RectCell("white", "white"));
                 }
-                cellY += 1;
+                gu_y++;
             }
         }
     }
 
     applyRules(ruleSubgrids: GridModifer[]): void {
-        for (let x = 0; x < this.width; x++)
+        for (let x = 0; x < this.gu_width; x++)
         {
-            for (let y = 0; y < this.height; y++)
+            for (let y = 0; y < this.gu_height; y++)
             {
                 this.backupGrid[x][y] = this.inactiveGrid[x][y].clone();
             }

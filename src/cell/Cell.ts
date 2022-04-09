@@ -1,5 +1,5 @@
 "use strict"
-import { IDrawable, ICloneable } from "../common";
+import { IDrawable, ICloneable, GU } from "../common";
 import { CellLayout } from "../layout/CellLayout";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { Grid } from "../grid/Grid";
@@ -8,7 +8,7 @@ import { Grid } from "../grid/Grid";
 export interface IUpdateGrid
 {
     updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},
-               grid: Cell[][], cellX: number, cellY: number,
+               grid: Cell[][], gu_cellX: GU, gu_cellY: GU,
                out_LayoutLookup: {[index: string]: LayoutBinding}): CellRectBoundary;
 }
 

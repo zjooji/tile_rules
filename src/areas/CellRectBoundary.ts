@@ -1,18 +1,18 @@
 "use strict"
 
-import { cellHeight, cellWidth, GridCoordinate } from "../common";
+import { px_cellHeight, px_cellWidth, GridCoordinate, GU} from "../common";
 import { Cell } from "../cell/Cell";
 
 export class CellRectBoundary {
 
-    constructor(public x: number,
-                public y: number,
-                public cellsWide: number,
-                public cellsHigh: number) {};
+    constructor(public x: GU,
+                public y: GU,
+                public cellsWide: GU,
+                public cellsHigh: GU) {};
 
     topRight(): GridCoordinate {
         return {
-            gX: this.x + this.cellsWide,
+            gX: (this.x + this.cellsWide) as GU,
             gY: this.y
         };
     }
@@ -21,14 +21,14 @@ export class CellRectBoundary {
         return {
             
             gX: this.x,
-            gY: this.y + this.cellsHigh
+            gY: (this.y + this.cellsHigh) as GU
         };
     }
 
     bottomRight(): GridCoordinate {
         return {
-            gX: this.x + this.cellsWide,
-            gY: this.y + this.cellsHigh
+            gX: (this.x + this.cellsWide) as GU,
+            gY: (this.y + this.cellsHigh) as GU
         }
     }
 
@@ -56,19 +56,19 @@ export class CellRectBoundary {
     }
 
     public matchingCell(grid: Cell[][], pX: number, pY: number): Cell | null {
-        let leftPx = this.x * cellWidth;
-        let rightPx = leftPx + this.cellsWide * cellWidth - 1;
+        let leftPx = this.x * px_cellWidth;
+        let rightPx = leftPx + this.cellsWide * px_cellWidth - 1;
         let cellX: number, cellY: number;
         if (pX >= leftPx && pX < rightPx) {
-            cellX = this.x + Math.floor((pX - leftPx) / cellWidth);
+            cellX = this.x + Math.floor((pX - leftPx) / px_cellWidth);
         }
         else {
             return null;
         }
-        let topPx = this.y * cellHeight;
-        let botPx = topPx + this.cellsHigh * cellHeight;
+        let topPx = this.y * px_cellHeight;
+        let botPx = topPx + this.cellsHigh * px_cellHeight;
         if (pY >= topPx && pY < botPx) {
-            cellY = this.y + Math.floor((pY - topPx) / cellHeight);
+            cellY = this.y + Math.floor((pY - topPx) / px_cellHeight);
         }
         else {
             return null;
@@ -78,23 +78,23 @@ export class CellRectBoundary {
 
     public gAbsoluteX(pX: number): number
     {
-        return Math.floor(pX / cellWidth);
+        return Math.floor(pX / px_cellWidth);
     }
 
     public gAbsoluteY(pY: number): number
     {
-        return Math.floor(pY / cellHeight);
+        return Math.floor(pY / px_cellHeight);
     }
 
     public gOffsetX(pX: number): number
     {
-        let leftPx = this.x * cellWidth;
-        return Math.floor((pX - leftPx) / cellWidth);
+        let leftPx = this.x * px_cellWidth;
+        return Math.floor((pX - leftPx) / px_cellWidth);
     }
 
     public gOffsetY(pY: number): number
     {
-        let topPx = this.y * cellHeight;
-        return Math.floor((pY - topPx) / cellHeight);
+        let topPx = this.y * px_cellHeight;
+        return Math.floor((pY - topPx) / px_cellHeight);
     }
 };

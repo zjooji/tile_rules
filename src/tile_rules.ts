@@ -1,5 +1,5 @@
 "use strict";
-import {COLOR_GREY, GridMouseEvent, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, WILDCARD_CELL} from './common';
+import {COLOR_GREY, GridMouseEvent, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, WILDCARD_CELL, PX, GU} from './common';
 // Cells
 import {Cell, LayoutBinding} from './cell/Cell';
 import {IconCell} from './cell/IconCell';
@@ -25,39 +25,40 @@ let mouseButtonsDown: number = 0
 export let domCanvas: HTMLCanvasElement = document.querySelector('#glCanvas');
 
 const dummyCell = new RectCell("white", "white");
-
-//let cellGrid1: ArrayGrid = new ArrayGrid(GRID_WIDTH, GRID_HEIGHT, (gX, gY) => new RectCell("white", "white"));
-//let cellGrid2: ArrayGrid = new ArrayGrid(GRID_WIDTH, GRID_HEIGHT, (gX, gY) => new RectCell("white", "white"));
-//let fullExtentCellArea = new CellRectBoundary(0, 0, GRID_WIDTH, GRID_HEIGHT)
-
-// TODO: fix me
-// exporting just so that icons can contiue working for now
-//export let activeGrid = cellGrid1;
-//let inactiveGrid = cellGrid2;
-//let cellGrid1Layouts: {[index: string]: LayoutBinding} = {};
-//let cellGrid2Layouts: {[index: string]: LayoutBinding} = {};
-//export let activeLayoutLookup = cellGrid1Layouts;
-//let inactiveLayoutLookup = cellGrid2Layouts;
-
 export let screenGrid = new ScreenGrid(GRID_WIDTH, GRID_HEIGHT);
+
+// Pixel coordinates relative to the canvas which everything
+// is drawn on
+export interface CanvasCoordinate
+{
+    cX: PX;
+    cY: PX;
+}
+
+export function getEventCanvasCoordinate(event: MouseEvent): CanvasCoordinate
+{
+    return {
+        cX: (event.x - domCanvas.getBoundingClientRect().x) as PX,
+        cY: (event.y - domCanvas.getBoundingClientRect().y) as PX,
+    }
+}
 
 export function screenGridCoordinate(e: MouseEvent)
 {
-    let canvasPx = e.x - domCanvas.getBoundingClientRect().x;
-    let canvasPy = e.y - domCanvas.getBoundingClientRect().y;
+    let canvasCoordinate = getEventCanvasCoordinate(e)
     let screenBoundary = screenGrid.activeGridLayouts["screen"].bindingBoundary;
-    return screenBoundary.absoluteGridCoordinate(screenGrid, canvasPx, canvasPy);
+    return screenBoundary.absoluteGridCoordinate(screenGrid, canvasCoordinate);
 }
 
-let lastPaintedCell = {gX: 0, gY: 0}
+let lastPaintedCoordinate: {gX: number, gY: number} | undefined = undefined;
 export function paintCell(e: MouseEvent, paintCoordinate: GridCoordinate, gridToChange: Grid)
 {
-    if (lastPaintedCell.gX !== paintCoordinate.gX || lastPaintedCell.gY !== paintCoordinate.gY)
+    if (lastPaintedCoordinate !== undefined &&
+        (lastPaintedCoordinate.gX !== paintCoordinate.gX || lastPaintedCoordinate.gY !== paintCoordinate.gY))
     {
-        console.log(`paintCell diff ${paintCoordinate.gX - lastPaintedCell.gX},${paintCoordinate.gY - lastPaintedCell.gY} - coord - ${paintCoordinate.gX},${paintCoordinate.gY}`)
+        console.log(`paintCell diff ${paintCoordinate.gX - lastPaintedCoordinate.gX},${paintCoordinate.gY - lastPaintedCoordinate.gY} - coord - ${paintCoordinate.gX},${paintCoordinate.gY}`)
     }
-    lastPaintedCell.gX = paintCoordinate.gX;
-    lastPaintedCell.gY = paintCoordinate.gY;
+    lastPaintedCoordinate = paintCoordinate;
     let mouseMappings = screenGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
     let toolOptions = screenGrid.activeGridLayouts["toolOptions"].bindingBoundary;
     let drawType: 'fillColour' | 'borderColour' = 'fillColour';
@@ -68,24 +69,24 @@ export function paintCell(e: MouseEvent, paintCoordinate: GridCoordinate, gridTo
         return;
     }
     let pressedButton = (
-        e.buttons === 1 ? 1:
-        e.buttons === 2 ? 3:
-        e.buttons === 4 ? 2:
+        e.buttons === 1 ? 1 as GU:
+        e.buttons === 2 ? 3 as GU:
+        e.buttons === 4 ? 2 as GU:
         null
     );
-    //let chosenColour: string = (mouseMappings.cellFrom(screenGrid, pressedButton, 0) as RectCell).fillColour;
-    let cellToDraw = mouseMappings.cellFrom(screenGrid, pressedButton, 0) as any
+
+    let cellToDraw = mouseMappings.cellFrom(screenGrid, pressedButton, 0 as GU) as any
     if (!cellToDraw.borderColour)
     {
         console.error("What kind of call am I using to paint with?")
         return;
     }
-    if (mouseMappings.cellFrom(screenGrid, 0, 0).contentEquals(toolOptions.cellFrom(screenGrid, 0, 0))) {
+    if (mouseMappings.cellFrom(screenGrid, 0 as GU, 0 as GU).contentEquals(toolOptions.cellFrom(screenGrid, 0 as GU, 0 as GU))) {
         cellToDraw = cellToDraw.clone()
         cellToDraw.borderColour = cellUnderMouse.borderColour;
         gridToChange.update(paintCoordinate.gX, paintCoordinate.gY, cellToDraw)
     }
-    else if (mouseMappings.cellFrom(screenGrid, 0, 0).contentEquals(toolOptions.cellFrom(screenGrid, 1, 0))) {
+    else if (mouseMappings.cellFrom(screenGrid, 0 as GU, 0 as GU).contentEquals(toolOptions.cellFrom(screenGrid, 1 as GU, 0 as GU))) {
         // We are drawing the border so just take the border from the cellToDraw
         // and apply it to the cell under the mouse
         let cellWithChangedBorder = cellUnderMouse.clone();
@@ -144,45 +145,38 @@ function readRules(beforeGrid: Grid, beforeLayoutLookup: {[name: string]: Layout
 function runApp() {
     let ctxt: CanvasRenderingContext2D = domCanvas.getContext('2d');
 
-    // cellGrid2Container.updateGrid(cellGrid2, 0, 0, (flexLayout: FlexibleLayout) => {
-    //     cellGrid2Layouts[flexLayout.flexContainer.name] = flexLayout;
-    // });
-    //let inactiveGridLayouts = cellGrid2Layouts;
-    // TODO: remove this global, it's needed for icons.ts to work for now
     let mainAreaBoundary = screenGrid.activeGridLayouts["main"].bindingBoundary;
-
     function processMouseEvents(e: MouseEvent) {
         let pressedButton = (
-            mouseButtonsDown === 1 ? 1:
-            mouseButtonsDown === 2 ? 3:
-            mouseButtonsDown === 4 ? 2:
+            mouseButtonsDown === 1 ? 1 as GU:
+            mouseButtonsDown === 2 ? 3 as GU:
+            mouseButtonsDown === 4 ? 2 as GU:
             null
         );
         if (e.currentTarget !== domCanvas || pressedButton === null) {
             return;
         }
-        let canvasX = e.x - domCanvas.getBoundingClientRect().x;
-        let canvasY = e.y - domCanvas.getBoundingClientRect().y;
+        let canvasCoordinate = getEventCanvasCoordinate(e)
         let toolOptions = screenGrid.activeGridLayouts["toolOptions"].bindingBoundary;
         let mouseMappings = screenGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
-        let toolDown = toolOptions.matchingCell(screenGrid, canvasX, canvasY);
+        let toolDown = toolOptions.matchingCell(screenGrid, canvasCoordinate);
         if (toolDown) {
-            mouseMappings.update(screenGrid, 0, 0, toolDown.clone());
+            mouseMappings.update(screenGrid, 0 as GU, 0 as GU, toolDown.clone());
             return;
         }
 
-        let palleteDown = screenGrid.activeGridLayouts["pallete"].bindingBoundary.matchingCell(screenGrid, canvasX, canvasY);
+        let palleteDown = screenGrid.activeGridLayouts["pallete"].bindingBoundary.matchingCell(screenGrid, canvasCoordinate);
         if (palleteDown) {
-            mouseMappings.update(screenGrid, pressedButton, 0, palleteDown.clone())
+            mouseMappings.update(screenGrid, pressedButton, 0 as GU, palleteDown.clone())
             return;
         }
-        let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(screenGrid, canvasX, canvasY)
+        let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(screenGrid, canvasCoordinate)
         if (mainCoordinate !== null) {
             paintCell(e, mainCoordinate, paintGrid);
             return;
         }
 
-        let clearButtonDown = screenGrid.activeGridLayouts["clearButton"].bindingBoundary.matchingCell(screenGrid, canvasX, canvasY);
+        let clearButtonDown = screenGrid.activeGridLayouts["clearButton"].bindingBoundary.matchingCell(screenGrid, canvasCoordinate);
         if (clearButtonDown && pressedButton === 1)
         {
             paintGrid.forEachInBox(undefined, (gx: number, gy: number, cell: Cell) => {
@@ -193,7 +187,7 @@ function runApp() {
         }
 
         let debugBoundary = screenGrid.activeGridLayouts["debugTools"].bindingBoundary
-        let debugGridDown = debugBoundary.matchingCell(screenGrid, canvasX, canvasY);
+        let debugGridDown = debugBoundary.matchingCell(screenGrid, canvasCoordinate);
         if (debugGridDown && pressedButton === 1)
         {
             screenGrid.forEachInBox(debugBoundary, (gX: number, gY: number, cell: Cell) => {(<IconCell>cell).borderColour = COLOR_GREY});
@@ -202,7 +196,7 @@ function runApp() {
         }
 
         let rules = screenGrid.activeGridLayouts["rules"];
-        let insideRules = rules.bindingBoundary.matchingCell(screenGrid, canvasX, canvasY);
+        let insideRules = rules.bindingBoundary.matchingCell(screenGrid, canvasCoordinate);
         if (insideRules && e.type === 'mousedown')
         {
             let rulesContainer = rules.layout as CellFlexContainer
@@ -210,13 +204,12 @@ function runApp() {
                 if (element.name.startsWith("ruleCanvas"))
                 {
                     let flexibleLayout = screenGrid.activeGridLayouts[element.name]
-                    if (flexibleLayout.bindingBoundary.matchingCell(screenGrid, canvasX, canvasY))
+                    if (flexibleLayout.bindingBoundary.matchingCell(screenGrid, canvasCoordinate))
                     {
                         let cellRule: CellRuleCanvas = <CellRuleCanvas>flexibleLayout.layout;
                         let gridMouseEvent = new GridMouseEvent(
                             screenGrid, flexibleLayout.bindingBoundary,
-                            flexibleLayout.bindingBoundary.gOffsetX(canvasX),
-                            flexibleLayout.bindingBoundary.gOffsetY(canvasY),
+                            flexibleLayout.bindingBoundary.gridCoordinateAtPXOffset(canvasCoordinate),
                             e);
                         cellRule.mousedown(gridMouseEvent);
                         return;
@@ -225,8 +218,6 @@ function runApp() {
             });
         }
     }
-
-
 
     domCanvas.oncontextmenu = function(e) {
         e.preventDefault();
@@ -239,6 +230,7 @@ function runApp() {
     }
     document.onmouseup = function(e: MouseEvent) {
         mouseButtonsDown = e.buttons;
+        lastPaintedCoordinate = undefined;
     };
 
     domCanvas.onmousemove = function(e: MouseEvent) {
@@ -248,6 +240,9 @@ function runApp() {
     }
 
     let frameNumber = 0;
+    let searchingForMatches = false;
+    let lastSearchTime = performance.now();
+    let gridModifiers: GridModifer[];
     function doFrame() {
         var t0 = performance.now();
         domCanvas.width  = domCanvas.offsetWidth;
@@ -257,52 +252,64 @@ function runApp() {
 
         // TODO: Clear out all the cells and reset them to just be white cell, white border
         //       This is so that anytime that a grid container resizes you don't get left with overhanging mess
-        
-        // Run update for the screenContainer > 
+
+        // Run update for the screenContainer >
         screenGrid.forEachInBox(undefined, (gX: number, gY: number, cell: Cell) =>{
             cell.draw(ctxt, gX, gY);
         })
 
         let debugSubgrid = screenGrid.activeGridLayouts["debugTools"].bindingBoundary;
-        let debugState = (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Play, 0)).borderColour === "green" ? DebugOptions.Play: 
-                         (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Step, 0)).borderColour === "green" ? DebugOptions.Step:
+        let debugState = (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Play as GU, 0 as GU)).borderColour === "green" ? DebugOptions.Play:
+                         (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Step as GU, 0 as GU)).borderColour === "green" ? DebugOptions.Step:
                          DebugOptions.Pause
         frameNumber += 1;
-        let gridModifers: GridModifer[] = []
         ///*
-        if (frameNumber % 30 === 0 && (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
-            let rules = readRules(screenGrid, screenGrid.activeGridLayouts);
-            // PERF: prevent this dynamic array creation
-            let ruleSubgrids: Subgrid[] = new Array(rules.length);
-            for (let i = 0; i < rules.length; i++)
-            {
-                ruleSubgrids[i] = rules[i].before;
-            }
-            let matches = paintGrid.matches(ruleSubgrids)
-            gridModifers = Array(matches.length);
-            for (let i = 0; i < matches.length; i++)
-            {
-                let match = matches[i];
-                gridModifers[i] = {
-                    applyPosition: {gX: match.gX, gY: match.gY},
-                    toApply: rules[match.index].after
-                }
-            }
-            
-            //console.log(t1 - t0);
-            if (debugState === DebugOptions.Step)
-            {
-                debugState = DebugOptions.Pause;
-            }
+        if (!searchingForMatches && gridModifiers)
+        {
+            paintGrid.applyRules(gridModifiers);
+            gridModifiers = [];
         }
-        paintGrid.applyRules(gridModifers)
+        else
+        {
+            paintGrid.applyRules([]);
+        }
+        // Setup the background search for matches if it's time
+        if (! searchingForMatches && frameNumber % 30 === 0 && (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
+            searchingForMatches = true;
+            setTimeout(() => {
+                let rules = readRules(screenGrid, screenGrid.activeGridLayouts);
+                // PERF: prevent this dynamic array creation
+                let ruleSubgrids: Subgrid[] = new Array(rules.length);
+                for (let i = 0; i < rules.length; i++)
+                {
+                    ruleSubgrids[i] = rules[i].before;
+                }
+                let matches = paintGrid.matches(ruleSubgrids)
+                gridModifiers = Array(matches.length);
+                for (let i = 0; i < matches.length; i++)
+                {
+                    let match = matches[i];
+                    gridModifiers[i] = {
+                        applyPosition: {gX: match.gX, gY: match.gY},
+                        toApply: rules[match.index].after
+                    }
+                }
+
+                //console.log(t1 - t0);
+                if (debugState === DebugOptions.Step)
+                {
+                    debugState = DebugOptions.Pause;
+                }
+                searchingForMatches = false;
+            });
+        }
         screenGrid.applyRules([])
         paintGrid.step();
         screenGrid.step();
 
-        (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Play, 0)).borderColour = debugState === DebugOptions.Play ? "green": COLOR_GREY;
-        (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Step, 0)).borderColour = debugState === DebugOptions.Step ? "green": COLOR_GREY;
-        (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Pause, 0)).borderColour = debugState === DebugOptions.Pause ? "green": COLOR_GREY;
+        (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Play as GU, 0 as GU)).borderColour = debugState === DebugOptions.Play ? "green": COLOR_GREY;
+        (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Step as GU, 0 as GU)).borderColour = debugState === DebugOptions.Step ? "green": COLOR_GREY;
+        (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Pause as GU, 0 as GU)).borderColour = debugState === DebugOptions.Pause ? "green": COLOR_GREY;
         window.requestAnimationFrame(doFrame);
         var t1 = performance.now();
     }

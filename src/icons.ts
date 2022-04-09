@@ -1,6 +1,6 @@
 //# sourceMappingURL=icons.js.map
 import {RectCell} from './cell/RectCell';
-import { COLOR_GREY } from './common';
+import { COLOR_GREY, GU } from './common';
 import { paintGrid } from './grid/ScreenGrid';
 
 const hashColourRegex = /^\#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/;
@@ -435,8 +435,8 @@ export let icons = {
         return canvasElement;
     },
     load(iconArray: string[][]) {
-        for (let y = 0; y < iconArray.length; y++) {
-            for (let x = 0; x < iconArray[y].length; x++) {
+        for (let y: GU = 0 as GU; y < iconArray.length; y++) {
+            for (let x: GU = 0 as GU; x < iconArray[y].length; x++) {
                 let newCellValue = new RectCell(
                     (paintGrid.cellAt(x, y) as any).borderColour || COLOR_GREY,
                     iconArray[x][y]);
@@ -450,8 +450,8 @@ export let icons = {
         ctxt.drawImage(imageElement, 0, 0);
         let imageData: ImageData = ctxt.getImageData(0, 0, imageElement.width, imageElement.height);
         let data = imageData.data;
-        for (let x = 0; x < imageElement.width; x++) {
-            for (let y = 0; y < imageElement.height; y++) {
+        for (let x: GU = 0 as GU; x < imageElement.width; x++) {
+            for (let y: GU = 0 as GU; y < imageElement.height; y++) {
                 let imageIndex = x * 4 + y * imageElement.width * 4;
                 let fillColour: string;
                 if (data[imageIndex] === 255 && data[imageIndex + 1] === 0 && data[imageIndex + 2] === 0) {
@@ -480,8 +480,8 @@ export let icons = {
     },
     save(width: number = 16, height: number = 16) {
         var grid = [];
-        for (var i = 0; i < width; i++) {
-            for (var j = 0; j < height; j++) {
+        for (var i = 0 as GU; i < width; i++) {
+            for (var j = 0 as GU; j < height; j++) {
                 if (j === 0) {
                     grid[i] = [];
                 }
@@ -498,8 +498,8 @@ export let icons = {
         let ctxt = canvasElement.getContext('2d');
         let imageData = ctxt.getImageData(0, 0 , width, height);
         let data = imageData.data
-        for (let x = 0; x < width; x++) {
-            for (let y = 0; y < height; y++) {
+        for (let x = 0 as GU; x < width; x++) {
+            for (let y = 0 as GU; y < height; y++) {
                 let fillColour = (paintGrid.cellAt(x, y) as RectCell).fillColour;
                 let imageIndex = x * 4 + y * 16 * 4;
                 //data[imageIndex] = 255;
@@ -534,11 +534,11 @@ export let icons = {
     },
     drawBoundary16x16()
     {
-        for (let i = 0; i < 17; i++)
+        for (let i = 0 as GU; i < 17; i++)
         {
-            let columnCell =  <RectCell>paintGrid.cellAt(16, i);
+            let columnCell =  <RectCell>paintGrid.cellAt(16 as GU, i);
             columnCell.fillColour = "red";
-            let rowCell = <RectCell>paintGrid.cellAt(i, 16);
+            let rowCell = <RectCell>paintGrid.cellAt(i, 16 as GU);
             rowCell.fillColour = "red"
         }
     }

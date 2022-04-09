@@ -1,5 +1,7 @@
+import { GU } from "../common";
+
 export type MatchResult = {
     index: number;
-    gX: number;
-    gY: number;
+    gX: GU;
+    gY: GU;
 }

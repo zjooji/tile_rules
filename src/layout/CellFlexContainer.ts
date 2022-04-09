@@ -1,6 +1,6 @@
 "use strict"
 
-import { GridMouseEvent } from "../common";
+import { GridMouseEvent, GU } from "../common";
 import { Cell, LayoutBinding, IUpdateGrid } from "../cell/Cell";
 import { RectCell } from "../cell/RectCell";
 import { CellLayout } from "./CellLayout";
@@ -70,46 +70,46 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid
     }
 
     updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},
-               grid: Cell[][], cellX: number, cellY: number,
+               grid: Cell[][], gu_cellX: GU, gu_cellY: GU,
                out_LayoutLookup: {[index: string]: LayoutBinding}): CellRectBoundary
     {
-        let updateX = cellX, updateY = cellY;
-        let maxOrthoganalSize = 0
+        let gu_updateX = gu_cellX, gu_updateY = gu_cellY;
+        let gu_maxOrthoganalSize: GU = 0 as GU
         let elementGrids: Array<CellRectBoundary> = new Array<CellRectBoundary>(this.elements.length);
         for (let i = 0; i < this.elements.length; i++)
         {
             let element = this.elements[i]
-            let updateSize = element.updateGrid(ro_priorGrid, ro_priorLayoutLookup, grid, updateX, updateY, out_LayoutLookup);
+            let updateSize = element.updateGrid(ro_priorGrid, ro_priorLayoutLookup, grid, gu_updateX, gu_updateY, out_LayoutLookup);
             elementGrids[i] = updateSize;
             if (this.direction == CellFlexDirection.Column)
             {
-                updateY = updateY + updateSize.cellsHigh;
-                maxOrthoganalSize = updateSize.cellsWide > maxOrthoganalSize ? updateSize.cellsWide: maxOrthoganalSize;
+                gu_updateY = (gu_updateY + updateSize.gu_cellsHigh) as GU;
+                gu_maxOrthoganalSize = updateSize.gu_cellsWide > gu_maxOrthoganalSize ? updateSize.gu_cellsWide: gu_maxOrthoganalSize;
             }
             else if (this.direction == CellFlexDirection.Row)
             {
-                updateX = updateX + updateSize.cellsWide;
-                maxOrthoganalSize = updateSize.cellsHigh > maxOrthoganalSize ? updateSize.cellsHigh: maxOrthoganalSize;
+                gu_updateX = (gu_updateX + updateSize.gu_cellsWide) as GU;
+                gu_maxOrthoganalSize = updateSize.gu_cellsHigh > gu_maxOrthoganalSize ? updateSize.gu_cellsHigh: gu_maxOrthoganalSize;
             }
             else
             {
                 throw "direction not implemented " + this.direction;
             }
         }
-        let width: number;
-        let height: number;
+        let gu_width: GU;
+        let gu_height: GU;
         // Determine the maximum size in the orthoganal direction and make
         // sure that the container has been completely filled
         if (this.direction == CellFlexDirection.Row)
         {
-            width = updateX - cellX
-            height = maxOrthoganalSize;
+            gu_width = (gu_updateX - gu_cellX) as GU
+            gu_height = gu_maxOrthoganalSize;
             for (let elementGrid of elementGrids)
             {
-                for (let x = elementGrid.x; x < elementGrid.x + elementGrid.cellsWide; x++)
+                for (let x = elementGrid.gu_x; x < elementGrid.gu_x + elementGrid.gu_cellsWide; x++)
                 {
-                    let maxY = cellY + maxOrthoganalSize;
-                    for (let y = cellY + elementGrid.cellsHigh; y < maxY ; y++)
+                    let maxY = gu_cellY + gu_maxOrthoganalSize;
+                    for (let y = gu_cellY + elementGrid.gu_cellsHigh; y < maxY ; y++)
                     {
                         grid[x][y] = this.defaultCell.clone();
                     }
@@ -118,14 +118,14 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid
         }
         else if (this.direction == CellFlexDirection.Column)
         {
-            width = maxOrthoganalSize;
-            height = updateY - cellY;
+            gu_width = gu_maxOrthoganalSize;
+            gu_height = (gu_updateY - gu_cellY) as GU;
             for (let elementGrid of elementGrids)
             {
-                for (let y = elementGrid.y; y < elementGrid.y + elementGrid.cellsHigh; y++)
+                for (let y = elementGrid.gu_y; y < elementGrid.gu_y + elementGrid.gu_cellsHigh; y++)
                 {
-                    let maxX = cellX + maxOrthoganalSize;
-                    for (let x = cellX + elementGrid.cellsWide; x < maxX ; x++)
+                    let maxX = gu_cellX + gu_maxOrthoganalSize;
+                    for (let x = gu_cellX + elementGrid.gu_cellsWide; x < maxX ; x++)
                     {
                         grid[x][y] = this.defaultCell.clone();
                     }
@@ -146,14 +146,14 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid
             let layoutLookup = out_LayoutLookup[this.name]
             layoutLookup.layout = this;
             layoutSubgrid = layoutLookup.bindingBoundary;
-            layoutSubgrid.x = cellX;
-            layoutSubgrid.y = cellY;
-            layoutSubgrid.cellsWide = width;
-            layoutSubgrid.cellsHigh = height;
+            layoutSubgrid.gu_x = gu_cellX;
+            layoutSubgrid.gu_y = gu_cellY;
+            layoutSubgrid.gu_cellsWide = gu_width;
+            layoutSubgrid.gu_cellsHigh = gu_height;
         }
         else
         {
-            layoutSubgrid = new CellRectBoundary(cellX, cellY, width, height);
+            layoutSubgrid = new CellRectBoundary(gu_cellX, gu_cellY, gu_width, gu_height);
             out_LayoutLookup[this.name] = new LayoutBinding(
                 this,
                 layoutSubgrid,

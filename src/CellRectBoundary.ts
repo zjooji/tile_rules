@@ -1,105 +1,109 @@
 "use strict"
 
-import { cellHeight, cellWidth, GridCoordinate } from "./common";
+import { px_cellHeight, px_cellWidth, GridCoordinate, GU, PX } from "./common";
 import { Cell } from "./cell/Cell";
 import { Grid } from "./grid/Grid";
+import { CanvasCoordinate } from "./tile_rules";
+
 
 export class CellRectBoundary {
 
-    constructor(public x: number,
-                public y: number,
-                public cellsWide: number,
-                public cellsHigh: number) {};
+    constructor(public gu_x: GU,
+                public gu_y: GU,
+                public gu_cellsWide: GU,
+                public gu_cellsHigh: GU) {};
 
     topRight(): GridCoordinate {
         return {
-            gX: this.x + this.cellsWide,
-            gY: this.y
+            gX: (this.gu_x + this.gu_cellsWide) as GU,
+            gY: this.gu_y
         };
     }
 
     bottomLeft(): GridCoordinate {
         return {
-            
-            gX: this.x,
-            gY: this.y + this.cellsHigh
+            gX: this.gu_x,
+            gY: (this.gu_y + this.gu_cellsHigh) as GU
         };
     }
 
     bottomRight(): GridCoordinate {
         return {
-            gX: this.x + this.cellsWide,
-            gY: this.y + this.cellsHigh
+            gX: (this.gu_x + this.gu_cellsWide) as GU,
+            gY: (this.gu_y + this.gu_cellsHigh) as GU
         }
     }
 
-    cellFrom(grid: Grid, xOffset: number, yOffset:number): Cell {
+    cellFrom(grid: Grid, xOffset: GU, yOffset: GU): Cell {
         this.throwIfOutOfBounds(xOffset, yOffset)
-        return grid.cellAt(this.x + xOffset, this.y + yOffset)
+        return grid.cellAt(
+            (this.gu_x + xOffset) as GU,
+            (this.gu_y + yOffset) as GU)
     }
 
     //TODO: change to updateOffset or somethign
-    update(grid: Grid, xOffset: number, yOffset: number, cell: Cell)
+    update(grid: Grid, xOffset: GU, yOffset: GU, cell: Cell)
     {
         this.throwIfOutOfBounds(xOffset, yOffset);
-        let gX = this.x + xOffset;
-        let gY = this.y + yOffset;
+        let gX = this.gu_x + xOffset;
+        let gY = this.gu_y + yOffset;
         grid.update(gX, gY, cell);
     }
 
     size()
     {
-        return this.cellsWide * this.cellsHigh;
+        return this.gu_cellsWide * this.gu_cellsHigh;
     }
 
-    private throwIfOutOfBounds(xOffset: number, yOffset: number)
+    private throwIfOutOfBounds(xOffset: GU, yOffset: GU)
     {
-        if (xOffset > this.cellsWide || xOffset < 0)
+        if (xOffset > this.gu_cellsWide || xOffset < 0)
         {
-            throw `X offset ${xOffset}, out of bounds width is ${this.cellsWide}`
+            throw `X offset ${xOffset}, out of bounds width is ${this.gu_cellsWide}`
         }
-        if (yOffset > this.cellsHigh || xOffset < 0)
+        if (yOffset > this.gu_cellsHigh || xOffset < 0)
         {
-            throw `Y offset ${yOffset}, out of bounds width is ${this.cellsHigh}`
+            throw `Y offset ${yOffset}, out of bounds width is ${this.gu_cellsHigh}`
         }
     }
 
-    public relativeGridCoordinate(grid: Grid, pX: number, pY: number)
+    public relativeGridCoordinate(grid: Grid, canvasCoordinate: CanvasCoordinate): GridCoordinate
     {
-        let leftPx = this.x * cellWidth;
-        let rightPx = leftPx + this.cellsWide * cellWidth - 1;
-        let cellX: number, cellY: number;
-        if (pX >= leftPx && pX < rightPx) {
-            cellX = Math.floor((pX - leftPx) / cellWidth);
+        let px_left: PX = (this.gu_x * px_cellWidth) as PX;
+        // TODO: Used to -1 px from here not sure if we need it back
+        let px_right: PX = (px_left + this.gu_cellsWide * px_cellWidth) as PX;
+        let gu_x: GU, gu_y: GU;
+        if (canvasCoordinate.cX >= px_left && canvasCoordinate.cX < px_right) {
+            gu_x = Math.floor((canvasCoordinate.cX - px_left) / px_cellWidth) as GU;
         }
         else {
             return null;
         }
-        let topPx = this.y * cellHeight;
-        let botPx = topPx + this.cellsHigh * cellHeight;
-        if (pY >= topPx && pY < botPx) {
-            cellY = Math.floor((pY - topPx) / cellHeight);
+        let px_top = this.gu_y * px_cellHeight;
+        let px_bot = px_top + this.gu_cellsHigh * px_cellHeight;
+        if (canvasCoordinate.cY >= px_top && canvasCoordinate.cY < px_bot) {
+            gu_y = Math.floor((canvasCoordinate.cY - px_top) / px_cellHeight) as GU;
         }
         else {
             return null;
         }
-        return {gX: cellX, gY: cellY}
+        return {gX: gu_x, gY: gu_y}
     }
 
-    public absoluteGridCoordinate(grid: Grid, pX: number, pY: number): GridCoordinate
+    public absoluteGridCoordinate(grid: Grid, canvasCoordinate: CanvasCoordinate): GridCoordinate
     {
-        let gridCoordinate = this.relativeGridCoordinate(grid, pX, pY);
+        let gridCoordinate = this.relativeGridCoordinate(grid, canvasCoordinate);
         if (gridCoordinate == null)
         {
             return null;
         }
-        gridCoordinate.gX += this.x;
-        gridCoordinate.gY += this.y;
+        gridCoordinate.gX = (gridCoordinate.gX + this.gu_x) as GU;
+        gridCoordinate.gY = (gridCoordinate.gY + this.gu_y) as GU;
         return gridCoordinate
     }
 
-    public matchingCell(grid: Grid, pX: number, pY: number): Cell | null {
-        let gridCoordinate = this.absoluteGridCoordinate(grid, pX, pY)
+    public matchingCell(grid: Grid, canvasCoordinate: CanvasCoordinate): Cell | null {
+        let gridCoordinate = this.absoluteGridCoordinate(grid, canvasCoordinate)
         if (gridCoordinate === null)
         {
             return null;
@@ -110,25 +114,13 @@ export class CellRectBoundary {
         }
     }
 
-    public gAbsoluteX(pX: number): number
+    public gridCoordinateAtPXOffset(offset: CanvasCoordinate): GridCoordinate
     {
-        return Math.floor(pX / cellWidth);
-    }
-
-    public gAbsoluteY(pY: number): number
-    {
-        return Math.floor(pY / cellHeight);
-    }
-
-    public gOffsetX(pX: number): number
-    {
-        let leftPx = this.x * cellWidth;
-        return Math.floor((pX - leftPx) / cellWidth);
-    }
-
-    public gOffsetY(pY: number): number
-    {
-        let topPx = this.y * cellHeight;
-        return Math.floor((pY - topPx) / cellHeight);
+        let leftPx: PX = (this.gu_x * px_cellWidth) as PX;
+        let topPx: PX = (this.gu_y * px_cellHeight) as PX;
+        return {
+            gX: Math.floor((offset.cX - leftPx) / px_cellWidth) as GU,
+            gY: Math.floor((offset.cY - topPx) / px_cellHeight) as GU
+        };
     }
 };

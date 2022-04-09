@@ -1,5 +1,5 @@
 "use strict"
-import {cellWidth, cellHeight, ICloneable} from '../common'
+import {px_cellWidth, px_cellHeight, ICloneable} from '../common'
 import { CellRectBoundary } from '../CellRectBoundary';
 import {Cell, LayoutBinding} from './Cell'
 
@@ -29,15 +29,15 @@ export class IconCell extends Cell implements ICloneable {
     }
 
     public draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number) {
-        let pX = cellX * cellWidth;
-        let pY = cellY * cellHeight;
+        let pX = cellX * px_cellWidth;
+        let pY = cellY * px_cellHeight;
         ctxt.fillStyle = this.backgroundColor;
-        ctxt.fillRect(pX + 1, pY + 1, cellWidth - 2, cellHeight - 2);
+        ctxt.fillRect(pX + 1, pY + 1, px_cellWidth - 2, px_cellHeight - 2);
 
         ctxt.lineCap = "butt";
         ctxt.lineJoin = "miter";
         ctxt.strokeStyle = this.borderColour;
-        ctxt.strokeRect(pX, pY, cellWidth - 1, cellHeight - 1);
+        ctxt.strokeRect(pX, pY, px_cellWidth - 1, px_cellHeight - 1);
         // TODO: why are we adding 2 to x here for it to look right?
         ctxt.drawImage(this.image, pX + 1, pY + 1);
         return {width: 1, height: 1}
