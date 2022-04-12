@@ -9,7 +9,6 @@ import { MatchResult } from "../engine/MatchResult";
 import { Subgrid } from "./Subgrid";
 import { GridModifer } from "../engine/GridModifier";
 import { Cell, LayoutBinding } from "../cell/Cell";
-import { MouseMoveGrid } from "./MouseMoveGrid";
 import { SubgridContainer } from "../layout/SubgridContainer";
 
 export let screenContainer = new CellFlexContainer(CellFlexDirection.Column, "screen");
