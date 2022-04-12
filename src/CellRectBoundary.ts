@@ -67,7 +67,7 @@ export class CellRectBoundary {
         }
     }
 
-    public relativeGridCoordinate(grid: Grid, canvasCoordinate: CanvasCoordinate): GridCoordinate
+    public relativeGridCoordinate(canvasCoordinate: CanvasCoordinate): GridCoordinate
     {
         let px_left: PX = (this.gu_x * px_cellWidth) as PX;
         // TODO: Used to -1 px from here not sure if we need it back
@@ -90,9 +90,9 @@ export class CellRectBoundary {
         return {gX: gu_x, gY: gu_y}
     }
 
-    public absoluteGridCoordinate(grid: Grid, canvasCoordinate: CanvasCoordinate): GridCoordinate
+    public absoluteGridCoordinate(canvasCoordinate: CanvasCoordinate): GridCoordinate
     {
-        let gridCoordinate = this.relativeGridCoordinate(grid, canvasCoordinate);
+        let gridCoordinate = this.relativeGridCoordinate(canvasCoordinate);
         if (gridCoordinate == null)
         {
             return null;
@@ -103,7 +103,7 @@ export class CellRectBoundary {
     }
 
     public matchingCell(grid: Grid, canvasCoordinate: CanvasCoordinate): Cell | null {
-        let gridCoordinate = this.absoluteGridCoordinate(grid, canvasCoordinate)
+        let gridCoordinate = this.absoluteGridCoordinate(canvasCoordinate)
         if (gridCoordinate === null)
         {
             return null;

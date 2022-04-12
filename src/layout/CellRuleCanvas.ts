@@ -1,7 +1,7 @@
 "use strict"
 
 import { createGrid, COLOR_GREY, GridMouseEvent, GU } from "../common";
-import { domCanvas, getEventCanvasCoordinate, paintCell, screenGrid, screenGridCoordinate } from "../tile_rules";
+import { domCanvas, getEventCanvasCoordinate, paintCell, screenGrid, getScreenGridCoordinate } from "../tile_rules";
 import { Cell, LayoutBinding, IUpdateGrid } from "../cell/Cell";
 import { IconCell } from "../cell/IconCell";
 import { RectCell } from "../cell/RectCell";
@@ -69,7 +69,7 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
         {
             this.mouseDownStatus = 'painting';
 
-            paintCell(gmEvent.domEvent, screenGridCoordinate(gmEvent.domEvent), screenGrid)
+            paintCell(gmEvent.domEvent, getScreenGridCoordinate(gmEvent.domEvent), screenGrid)
         }
 
         if (mouseupHandler)
@@ -126,7 +126,7 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
             }
             else if (this.mouseDownStatus === 'painting')
             {
-                let gu_screenCoordinate = screenGridCoordinate(e)
+                let gu_screenCoordinate = getScreenGridCoordinate(e)
                 let currentGridBoundary = screenGrid.activeGridLayouts[this.name].bindingBoundary
                 if (gu_screenCoordinate.gX + this.nearData <= currentGridBoundary.gu_x &&
                     gu_screenCoordinate.gX + this.farData >= currentGridBoundary.gu_x &&

@@ -12,6 +12,7 @@ import { Grid } from './grid/Grid';
 import { DebugOptions, paintGrid, ScreenGrid } from './grid/ScreenGrid';
 import { Subgrid } from './grid/Subgrid';
 import { GridModifer } from './engine/GridModifier';
+import { PaintInterpolater } from './PaintInterpolater';
 
 export { icons } from './icons';
 // Cell areas
@@ -43,11 +44,17 @@ export function getEventCanvasCoordinate(event: MouseEvent): CanvasCoordinate
     }
 }
 
-export function screenGridCoordinate(e: MouseEvent)
+export function convCanvasToScreenGrid(coord: CanvasCoordinate): GridCoordinate
+{
+    let screenBoundary = screenGrid.activeGridLayouts["screen"].bindingBoundary;
+    return screenBoundary.absoluteGridCoordinate(coord);
+}
+
+export function getScreenGridCoordinate(e: MouseEvent)
 {
     let canvasCoordinate = getEventCanvasCoordinate(e)
     let screenBoundary = screenGrid.activeGridLayouts["screen"].bindingBoundary;
-    return screenBoundary.absoluteGridCoordinate(screenGrid, canvasCoordinate);
+    return screenBoundary.absoluteGridCoordinate(canvasCoordinate);
 }
 
 let lastPaintedCoordinate: {gX: number, gY: number} | undefined = undefined;
@@ -145,6 +152,7 @@ function readRules(beforeGrid: Grid, beforeLayoutLookup: {[name: string]: Layout
 function runApp() {
     let ctxt: CanvasRenderingContext2D = domCanvas.getContext('2d');
 
+    let paintInterpolater = new PaintInterpolater();
     let mainAreaBoundary = screenGrid.activeGridLayouts["main"].bindingBoundary;
     function processMouseEvents(e: MouseEvent) {
         let pressedButton = (
@@ -170,9 +178,9 @@ function runApp() {
             mouseMappings.update(screenGrid, pressedButton, 0 as GU, palleteDown.clone())
             return;
         }
-        let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(screenGrid, canvasCoordinate)
+        let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(canvasCoordinate)
         if (mainCoordinate !== null) {
-            paintCell(e, mainCoordinate, paintGrid);
+            paintInterpolater.paintTo(e, paintGrid)
             return;
         }
 
@@ -230,7 +238,7 @@ function runApp() {
     }
     document.onmouseup = function(e: MouseEvent) {
         mouseButtonsDown = e.buttons;
-        lastPaintedCoordinate = undefined;
+        paintInterpolater.paintStop()
     };
 
     domCanvas.onmousemove = function(e: MouseEvent) {
