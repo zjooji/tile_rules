@@ -114,7 +114,6 @@ export class PaintInterpolater
                     if (px_xAtNextIntersect === (px_currentPaintCoordinate.cX + px_xStepSize) * xDirection &&
                         px_yAtNextIntersect === (px_currentPaintCoordinate.cY + px_yStepSize) * yDirection)
                     {
-                        console.warn("both match")
                         px_currentPaintCoordinate.cX = (px_currentPaintCoordinate.cX + px_xStepSize) as PX;
                         px_xStepSize = px_cellWidth * xDirection;
                         px_currentPaintCoordinate.cY = (px_currentPaintCoordinate.cY + px_yStepSize) as PX;
