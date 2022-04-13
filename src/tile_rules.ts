@@ -180,7 +180,7 @@ function runApp() {
         }
         let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(canvasCoordinate)
         if (mainCoordinate !== null) {
-            paintInterpolater.paintTo(e, paintGrid)
+            paintInterpolater.paintTo(e, paintGrid, mainAreaBoundary)
             return;
         }
 

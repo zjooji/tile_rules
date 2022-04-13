@@ -1,4 +1,5 @@
 import { RectCell } from "./cell/RectCell";
+import { CellRectBoundary } from "./CellRectBoundary";
 import { GridCoordinate, px_cellWidth, px_cellHeight, GU, PX } from "./common";
 import { Grid } from "./grid/Grid";
 import { CanvasCoordinate, getEventCanvasCoordinate, screenGrid, getScreenGridCoordinate, convCanvasToScreenGrid } from './tile_rules'
@@ -7,13 +8,11 @@ export class PaintInterpolater
 {
     px_lastPaintLocation: CanvasCoordinate | undefined = undefined;
 
-    paintTo(e: MouseEvent, gridToChange: Grid)
+    paintTo(e: MouseEvent, gridToChange: Grid, gridBoundary: CellRectBoundary)
     {
-        let gridToChangeBinding = screenGrid.activeGridLayouts["main"].bindingBoundary;
-        
         let px_endPaintCoordinate = getEventCanvasCoordinate(e)
         console.log(`paintTo(${this.px_lastPaintLocation ? this.px_lastPaintLocation.cX + ", " + this.px_lastPaintLocation.cY : this.px_lastPaintLocation}) - (${px_endPaintCoordinate.cX}, ${px_endPaintCoordinate.cY})`)
-        let gu_endPaintCoordinate = gridToChangeBinding.relativeGridCoordinate(px_endPaintCoordinate)
+        let gu_endPaintCoordinate = gridBoundary.relativeGridCoordinate(px_endPaintCoordinate)
         // Try and interpolate from the last paint location to this one
         // so that there aren't any unnatural gaps in the painting process
         if (this.px_lastPaintLocation !== undefined)
@@ -22,8 +21,8 @@ export class PaintInterpolater
             // certain on what our last paint location is even after we mouse up
             let px_localLastPaintLocation = this.px_lastPaintLocation;
             //interpolate from the last painted pixel
-            let gu_lastPaintCoordinate = gridToChangeBinding.relativeGridCoordinate(px_localLastPaintLocation);
-            let gu_endPaintCoordinate = gridToChangeBinding.relativeGridCoordinate(px_endPaintCoordinate);
+            let gu_lastPaintCoordinate = gridBoundary.relativeGridCoordinate(px_localLastPaintLocation);
+            let gu_endPaintCoordinate = gridBoundary.relativeGridCoordinate(px_endPaintCoordinate);
             let xDirection = 0;
             if (gu_endPaintCoordinate.gX < gu_lastPaintCoordinate.gX)
             {
@@ -118,7 +117,7 @@ export class PaintInterpolater
                         px_xStepSize = px_cellWidth * xDirection;
                         px_currentPaintCoordinate.cY = (px_currentPaintCoordinate.cY + px_yStepSize) as PX;
                         px_yStepSize = px_cellHeight * yDirection;
-                        this.paintCell(e, gridToChangeBinding.relativeGridCoordinate(px_currentPaintCoordinate), gridToChange);
+                        this.paintCell(e, gridBoundary.relativeGridCoordinate(px_currentPaintCoordinate), gridToChange);
                         xSteps++;
                         ySteps++;
 
@@ -131,7 +130,7 @@ export class PaintInterpolater
                         {
                             px_currentPaintCoordinate.cX = (px_currentPaintCoordinate.cX + px_xStepSize) as PX
                             px_xStepSize = px_cellWidth * xDirection;
-                            this.paintCell(e, gridToChangeBinding.relativeGridCoordinate(px_currentPaintCoordinate), gridToChange);
+                            this.paintCell(e, gridBoundary.relativeGridCoordinate(px_currentPaintCoordinate), gridToChange);
                             xSteps++;
                         }
                     }
@@ -143,7 +142,7 @@ export class PaintInterpolater
                         {
                             px_currentPaintCoordinate.cY = (px_currentPaintCoordinate.cY + px_yStepSize) as PX
                             px_yStepSize = px_cellHeight * yDirection;
-                            this.paintCell(e, gridToChangeBinding.relativeGridCoordinate(px_currentPaintCoordinate), gridToChange);
+                            this.paintCell(e, gridBoundary.relativeGridCoordinate(px_currentPaintCoordinate), gridToChange);
                             ySteps++;
                         }
                     }
