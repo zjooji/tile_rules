@@ -177,7 +177,7 @@ export class PaintInterpolater
         let cellToDraw = mouseMappings.cellFrom(screenGrid, pressedButton, 0 as GU) as any
         if (!cellToDraw.borderColour)
         {
-            console.error("What kind of call am I using to paint with?")
+            console.error("What kind of cell am I using to paint with?", cellToDraw)
             return;
         }
         if (mouseMappings.cellFrom(screenGrid, 0 as GU, 0 as GU).contentEquals(toolOptions.cellFrom(screenGrid, 0 as GU, 0 as GU))) {
