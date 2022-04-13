@@ -126,12 +126,13 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
             }
             else if (this.mouseDownStatus === 'painting')
             {
-                let gu_screenCoordinate = getScreenGridCoordinate(e)
-                let currentGridBoundary = screenGrid.activeGridLayouts[this.name].bindingBoundary
-                if (gu_screenCoordinate.gX + this.nearData <= currentGridBoundary.gu_x &&
-                    gu_screenCoordinate.gX + this.farData >= currentGridBoundary.gu_x &&
-                    gu_screenCoordinate.gY + this.topData <= currentGridBoundary.gu_y &&
-                    gu_screenCoordinate.gY + this.bottomData <= currentGridBoundary.gu_y)
+                let gu_screenCoordinate = getScreenGridCoordinate(e);
+                let currentGridBoundary = screenGrid.activeGridLayouts[this.name].bindingBoundary;
+
+                if (gu_screenCoordinate.gX >= currentGridBoundary.gu_x + this.nearData &&
+                    gu_screenCoordinate.gX <= currentGridBoundary.gu_x + this.farData &&
+                    gu_screenCoordinate.gY >= currentGridBoundary.gu_y + this.topData &&
+                    gu_screenCoordinate.gY <= currentGridBoundary.gu_y + this.bottomData)
                 {
                     paintCell(e, gu_screenCoordinate, screenGrid);
                 }
