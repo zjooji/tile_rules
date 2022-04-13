@@ -1,13 +1,14 @@
 "use strict"
 
 import { createGrid, COLOR_GREY, GridMouseEvent, GU } from "../common";
-import { domCanvas, getEventCanvasCoordinate, paintCell, screenGrid, getScreenGridCoordinate } from "../tile_rules";
+import { domCanvas, getEventCanvasCoordinate, screenGrid, getScreenGridCoordinate } from "../tile_rules";
 import { Cell, LayoutBinding, IUpdateGrid } from "../cell/Cell";
 import { IconCell } from "../cell/IconCell";
 import { RectCell } from "../cell/RectCell";
 import { CellLayout } from "./CellLayout";
 import { CellFlexContainer, CellFlexDirection } from "./CellFlexContainer";
 import { CellRectBoundary } from "../CellRectBoundary";
+import { PaintInterpolater } from "../PaintInterpolater";
 
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
@@ -19,7 +20,7 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
 
     preResizeGrid: Cell[][] | undefined = undefined;
     mouseDownStatus: MouseDownStatus = 'na';
-
+    paintInterpolater:  PaintInterpolater;
 
     constructor(
         public gu_width: GU,
@@ -27,6 +28,7 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
         public name: string | undefined = undefined)
     {
         super(name);
+        this.paintInterpolater = new PaintInterpolater();
     }
 
     get nearBorder() { return 0; };
@@ -68,8 +70,7 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
                  gmEvent.cellAreaOffset.gY >= this.topData && gmEvent.cellAreaOffset.gY <= this.bottomData)
         {
             this.mouseDownStatus = 'painting';
-
-            paintCell(gmEvent.domEvent, getScreenGridCoordinate(gmEvent.domEvent), screenGrid)
+            this.paintInterpolater.paintTo(gmEvent.domEvent, screenGrid, screenGrid.activeGridLayouts["screen"].bindingBoundary)
         }
 
         if (mouseupHandler)
@@ -93,6 +94,7 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
     mouseup(e: MouseEvent)
     {
         console.log("mouseup called", e)
+        this.paintInterpolater.paintStop();
         if (this.mouseDownStatus === 'resizing')
         {
             this.preResizeGrid = undefined;
@@ -134,7 +136,7 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
                     gu_screenCoordinate.gY >= currentGridBoundary.gu_y + this.topData &&
                     gu_screenCoordinate.gY <= currentGridBoundary.gu_y + this.bottomData)
                 {
-                    paintCell(e, gu_screenCoordinate, screenGrid);
+                    this.paintInterpolater.paintTo(e, screenGrid, screenGrid.activeGridLayouts["screen"].bindingBoundary)
                 }
             }
             else
