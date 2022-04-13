@@ -267,9 +267,11 @@ function runApp() {
         })
 
         let debugSubgrid = screenGrid.activeGridLayouts["debugTools"].bindingBoundary;
-        let debugState = (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Play as GU, 0 as GU)).borderColour === "green" ? DebugOptions.Play:
-                         (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Step as GU, 0 as GU)).borderColour === "green" ? DebugOptions.Step:
-                         DebugOptions.Pause
+        let debugState: DebugOptions = (
+            (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Play as GU, 0 as GU)).borderColour === "green" ? DebugOptions.Play:
+            (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Step as GU, 0 as GU)).borderColour === "green" ? DebugOptions.Step:
+            DebugOptions.Pause
+        );
         frameNumber += 1;
         ///*
         if (!searchingForMatches && gridModifiers)
@@ -307,6 +309,8 @@ function runApp() {
                 if (debugState === DebugOptions.Step)
                 {
                     debugState = DebugOptions.Pause;
+                    (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Step as GU, 0 as GU)).borderColour = COLOR_GREY;
+                    (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Pause as GU, 0 as GU)).borderColour = "green";
                 }
                 searchingForMatches = false;
             });
@@ -314,10 +318,6 @@ function runApp() {
         screenGrid.applyRules([])
         paintGrid.step();
         screenGrid.step();
-
-        (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Play as GU, 0 as GU)).borderColour = debugState === DebugOptions.Play ? "green": COLOR_GREY;
-        (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Step as GU, 0 as GU)).borderColour = debugState === DebugOptions.Step ? "green": COLOR_GREY;
-        (<IconCell>debugSubgrid.cellFrom(screenGrid, DebugOptions.Pause as GU, 0 as GU)).borderColour = debugState === DebugOptions.Pause ? "green": COLOR_GREY;
         window.requestAnimationFrame(doFrame);
         var t1 = performance.now();
     }
