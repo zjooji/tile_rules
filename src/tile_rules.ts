@@ -110,6 +110,26 @@ function runApp() {
         if (e.currentTarget !== domCanvas || pressedButton === null) {
             return;
         }
+
+        let canvasCoordinate = getEventCanvasCoordinate(e)
+        let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(canvasCoordinate)
+        if (mainCoordinate !== null) {
+            paintInterpolater.paintTo(e, paintGrid, mainAreaBoundary)
+            return;
+        }
+    }
+
+    function processClickEvents(e: MouseEvent) {
+        let pressedButton = (
+            mouseButtonsDown === 1 ? 1 as GU:
+            mouseButtonsDown === 2 ? 3 as GU:
+            mouseButtonsDown === 4 ? 2 as GU:
+            null
+        );
+        if (pressedButton === null) {
+            return;
+        }
+
         let canvasCoordinate = getEventCanvasCoordinate(e)
         let toolOptions = screenGrid.activeGridLayouts["toolOptions"].bindingBoundary;
         let mouseMappings = screenGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
@@ -119,14 +139,15 @@ function runApp() {
             return;
         }
 
-        let palleteDown = screenGrid.activeGridLayouts["pallete"].bindingBoundary.matchingCell(screenGrid, canvasCoordinate);
-        if (palleteDown) {
-            mouseMappings.update(screenGrid, pressedButton, 0 as GU, palleteDown.clone())
-            return;
-        }
         let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(canvasCoordinate)
         if (mainCoordinate !== null) {
             paintInterpolater.paintTo(e, paintGrid, mainAreaBoundary)
+            return;
+        }
+
+        let palleteDown = screenGrid.activeGridLayouts["pallete"].bindingBoundary.matchingCell(screenGrid, canvasCoordinate);
+        if (palleteDown) {
+            mouseMappings.update(screenGrid, pressedButton, 0 as GU, palleteDown.clone())
             return;
         }
 
@@ -177,14 +198,27 @@ function runApp() {
         e.preventDefault();
     }
 
+    let downEvents: {[button: number]: MouseEvent|undefined} = {};
     domCanvas.onmousedown = function(e: MouseEvent) {
         e.preventDefault();
+        downEvents[e.button] = e;
         mouseButtonsDown = e.buttons;
         processMouseEvents(e);
     }
     document.onmouseup = function(e: MouseEvent) {
-        mouseButtonsDown = e.buttons;
+        let downCoordinate = downEvents[e.button] && getScreenGridCoordinate(downEvents[e.button]);
+        let upCoordinate = getScreenGridCoordinate(e);
+        if (downCoordinate &&
+            downCoordinate.gX === upCoordinate.gX &&
+            downCoordinate.gY === upCoordinate.gY)
+        {
+            // The down event is the click event because it knows if it
+            // was clicked in the canvas or not
+            processClickEvents(downEvents[e.button]);
+        }
+        downEvents[e.button] = undefined;
         paintInterpolater.paintStop()
+        mouseButtonsDown = 0;
     };
 
     domCanvas.onmousemove = function(e: MouseEvent) {
