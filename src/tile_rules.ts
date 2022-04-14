@@ -57,60 +57,6 @@ export function getScreenGridCoordinate(e: MouseEvent)
     return screenBoundary.absoluteGridCoordinate(canvasCoordinate);
 }
 
-let lastPaintedCoordinate: {gX: number, gY: number} | undefined = undefined;
-export function paintCell(e: MouseEvent, paintCoordinate: GridCoordinate, gridToChange: Grid)
-{
-    if (lastPaintedCoordinate !== undefined &&
-        (lastPaintedCoordinate.gX !== paintCoordinate.gX || lastPaintedCoordinate.gY !== paintCoordinate.gY))
-    {
-        console.log(`paintCell diff ${paintCoordinate.gX - lastPaintedCoordinate.gX},${paintCoordinate.gY - lastPaintedCoordinate.gY} - coord - ${paintCoordinate.gX},${paintCoordinate.gY}`)
-    }
-    lastPaintedCoordinate = paintCoordinate;
-    let mouseMappings = screenGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
-    let toolOptions = screenGrid.activeGridLayouts["toolOptions"].bindingBoundary;
-    let drawType: 'fillColour' | 'borderColour' = 'fillColour';
-    var cellUnderMouse = gridToChange.cellAt(paintCoordinate.gX, paintCoordinate.gY) as any
-    if (cellUnderMouse.borderColour == undefined)
-    {
-        console.error("What kind of cell am I painting on?");
-        return;
-    }
-    let pressedButton = (
-        e.buttons === 1 ? 1 as GU:
-        e.buttons === 2 ? 3 as GU:
-        e.buttons === 4 ? 2 as GU:
-        null
-    );
-
-    let cellToDraw = mouseMappings.cellFrom(screenGrid, pressedButton, 0 as GU) as any
-    if (!cellToDraw.borderColour)
-    {
-        console.error("What kind of call am I using to paint with?")
-        return;
-    }
-    if (mouseMappings.cellFrom(screenGrid, 0 as GU, 0 as GU).contentEquals(toolOptions.cellFrom(screenGrid, 0 as GU, 0 as GU))) {
-        cellToDraw = cellToDraw.clone()
-        cellToDraw.borderColour = cellUnderMouse.borderColour;
-        gridToChange.update(paintCoordinate.gX, paintCoordinate.gY, cellToDraw)
-    }
-    else if (mouseMappings.cellFrom(screenGrid, 0 as GU, 0 as GU).contentEquals(toolOptions.cellFrom(screenGrid, 1 as GU, 0 as GU))) {
-        // We are drawing the border so just take the border from the cellToDraw
-        // and apply it to the cell under the mouse
-        let cellWithChangedBorder = cellUnderMouse.clone();
-        if (cellToDraw instanceof RectCell)
-        {
-            cellWithChangedBorder.borderColour = cellToDraw.fillColour
-        }
-        else
-        {
-            console.log("Not updating because the pallete isn't set to a RectCell")
-        }
-        gridToChange.update(paintCoordinate.gX, paintCoordinate.gY, cellWithChangedBorder);
-    }
-    else {
-        throw "I dunno this tool"
-    }
-}
 
 // TODO: PERF: cache the rules so they don't have to be loaded completely on each frame
 //let ruleCache: {[ruleName: string]: Rule} = {};
