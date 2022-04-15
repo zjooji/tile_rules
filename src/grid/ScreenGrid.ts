@@ -10,6 +10,7 @@ import { Subgrid } from "./Subgrid";
 import { GridModifer } from "../engine/GridModifier";
 import { Cell, LayoutBinding } from "../cell/Cell";
 import { SubgridContainer } from "../layout/SubgridContainer";
+import { MouseMoveGrid } from "./MouseMoveGrid";
 
 export let screenContainer = new CellFlexContainer(CellFlexDirection.Column, "screen");
 let topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -58,6 +59,7 @@ screenContainer.addElement(gridTabsRow);
 let contentContainer = new CellFlexContainer(CellFlexDirection.Row);
 screenContainer.addElement(contentContainer);
 
+let subgridLookup: {[index: string]: Subgrid} = {}
 
 const MAIN_GRID_HEIGHT: GU = 39 as GU;
 const MAIN_GRID_WIDTH: GU = 35 as GU;
@@ -67,10 +69,14 @@ export let paintGrid = new ArrayGrid(
     (gX: number, gY: number) => new RectCell(COLOR_GREY, "white")
 );
 
-let mainContainer = new SubgridContainer(
-    "main",
-    new Subgrid(paintGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height))
-);
+let paintSubgrid = new Subgrid(paintGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height));
+subgridLookup[paintGrid.id] = paintSubgrid;
+
+let mouseMoveGrid = MouseMoveGrid.getInstance();
+let mouseMoveSubgrid = new Subgrid(mouseMoveGrid, new CellRectBoundary(0 as GU, 3 as GU, MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT));
+subgridLookup[mouseMoveGrid.id] = mouseMoveSubgrid;
+
+let mainContainer = new SubgridContainer("main", paintSubgrid);
 
 contentContainer.addElement(mainContainer);
 contentContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
@@ -169,6 +175,32 @@ export class ScreenGrid extends ArrayGrid
                 this.backupGrid[x][y] = this.inactiveGrid[x][y].clone();
             }
         }
+        let selectedGridFound = false;
+        this.forEachInBox(this.activeGridLayouts["gridTabsRow"].bindingBoundary, (gx: GU, gY: GU, cell: Cell) =>
+        {
+            if (cell instanceof IconCell && cell.borderColour === "green")
+            {
+                if (selectedGridFound)
+                {
+                    console.warn("Two active grids found on screen");
+                }
+                else
+                {
+                    let chosenSubgrid = subgridLookup[cell.imageId]
+                    if (chosenSubgrid)
+                    {
+                        mainContainer.subgrid = chosenSubgrid;
+                    }
+                    else
+                    {
+                        console.warn("Didn't find the selected subgrid defaulting to paintSubgrid")
+                        mainContainer.subgrid = paintSubgrid;
+                    }
+                }
+                selectedGridFound = true;
+
+            }
+        });
         // Clear the cells outside the bounds of the layed out components
         // on the screen (dirty data can remain after resizing)
         super.applyRules(ruleSubgrids)

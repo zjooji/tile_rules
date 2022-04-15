@@ -170,6 +170,19 @@ function runApp() {
             return;
         }
 
+        let gridTabsBoundary = screenGrid.activeGridLayouts["gridTabsRow"].bindingBoundary;
+        let gridTabDown = gridTabsBoundary.matchingCell(screenGrid, canvasCoordinate);
+        if (gridTabDown && pressedButton === 1 && gridTabDown instanceof IconCell)
+        {
+            screenGrid.forEachInBox(gridTabsBoundary, (gX: Number, gY: Number, cell: Cell) => {
+                if (cell instanceof IconCell)
+                {
+                    cell.borderColour = COLOR_GREY;
+                }
+            });
+            gridTabDown.borderColour = "green";
+        }
+
         let rules = screenGrid.activeGridLayouts["rules"];
         let insideRules = rules.bindingBoundary.matchingCell(screenGrid, canvasCoordinate);
         if (insideRules && e.type === 'mousedown')
