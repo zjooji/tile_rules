@@ -53,8 +53,6 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
     private static readonly CELL_VERT_DOTS: IconCell = new IconCell("white", "verticalDots");
     private static readonly CELL_BODY_DEFAULT: RectCell = new RectCell(COLOR_GREY, "white");
 
-
-    
     mousedown(gmEvent: GridMouseEvent)
     {
         if ( gmEvent.cellAreaOffset.gY === this.bottomBorder && gmEvent.cellAreaOffset.gX === this.farBorder)
@@ -93,7 +91,6 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
 
     mouseup(e: MouseEvent)
     {
-        console.log("mouseup called", e)
         this.paintInterpolater.paintStop();
         if (this.mouseDownStatus === 'resizing')
         {
@@ -108,7 +105,6 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
 
     mousemove(e: MouseEvent, cellArea: CellRectBoundary)
     {
-        console.log("mousemove", e)
         if (this.mouseDownStatus !== 'na')
         {
             let canvasCoordinate = getEventCanvasCoordinate(e);

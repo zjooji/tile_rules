@@ -117,6 +117,29 @@ function runApp() {
             paintInterpolater.paintTo(e, paintGrid, mainAreaBoundary)
             return;
         }
+
+        let rules = screenGrid.activeGridLayouts["rules"];
+        let insideRules = rules.bindingBoundary.matchingCell(screenGrid, canvasCoordinate);
+        if (insideRules && e.type === 'mousedown')
+        {
+            let rulesContainer = rules.layout as CellFlexContainer
+            rulesContainer.forElementsDepthFirst((element: CellFlexElement) => {
+                if (element.name.startsWith("ruleCanvas"))
+                {
+                    let flexibleLayout = screenGrid.activeGridLayouts[element.name]
+                    if (flexibleLayout.bindingBoundary.matchingCell(screenGrid, canvasCoordinate))
+                    {
+                        let cellRule: CellRuleCanvas = <CellRuleCanvas>flexibleLayout.layout;
+                        let gridMouseEvent = new GridMouseEvent(
+                            screenGrid, flexibleLayout.bindingBoundary,
+                            flexibleLayout.bindingBoundary.gridCoordinateAtPXOffset(canvasCoordinate),
+                            e);
+                        cellRule.mousedown(gridMouseEvent);
+                        return;
+                    }
+                }
+            });
+        }
     }
 
     function processClickEvents(e: MouseEvent) {
@@ -181,29 +204,6 @@ function runApp() {
                 }
             });
             gridTabDown.borderColour = "green";
-        }
-
-        let rules = screenGrid.activeGridLayouts["rules"];
-        let insideRules = rules.bindingBoundary.matchingCell(screenGrid, canvasCoordinate);
-        if (insideRules && e.type === 'mousedown')
-        {
-            let rulesContainer = rules.layout as CellFlexContainer
-            rulesContainer.forElementsDepthFirst((element: CellFlexElement) => {
-                if (element.name.startsWith("ruleCanvas"))
-                {
-                    let flexibleLayout = screenGrid.activeGridLayouts[element.name]
-                    if (flexibleLayout.bindingBoundary.matchingCell(screenGrid, canvasCoordinate))
-                    {
-                        let cellRule: CellRuleCanvas = <CellRuleCanvas>flexibleLayout.layout;
-                        let gridMouseEvent = new GridMouseEvent(
-                            screenGrid, flexibleLayout.bindingBoundary,
-                            flexibleLayout.bindingBoundary.gridCoordinateAtPXOffset(canvasCoordinate),
-                            e);
-                        cellRule.mousedown(gridMouseEvent);
-                        return;
-                    }
-                }
-            });
         }
     }
 
