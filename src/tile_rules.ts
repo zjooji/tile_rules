@@ -221,7 +221,7 @@ function runApp() {
     document.onmouseup = function(e: MouseEvent) {
         let downCoordinate = downEvents[e.button] && getScreenGridCoordinate(downEvents[e.button]);
         let upCoordinate = getScreenGridCoordinate(e);
-        if (downCoordinate &&
+        if (downCoordinate && upCoordinate &&
             downCoordinate.gX === upCoordinate.gX &&
             downCoordinate.gY === upCoordinate.gY)
         {
