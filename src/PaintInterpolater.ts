@@ -11,7 +11,7 @@ export class PaintInterpolater
     paintTo(e: MouseEvent, gridToChange: Grid, gridBoundary: CellRectBoundary)
     {
         let px_endPaintCoordinate = getEventCanvasCoordinate(e)
-        console.log(`paintTo(${this.px_lastPaintLocation ? this.px_lastPaintLocation.cX + ", " + this.px_lastPaintLocation.cY : this.px_lastPaintLocation}) - (${px_endPaintCoordinate.cX}, ${px_endPaintCoordinate.cY})`)
+        console.debug(`paintTo(${this.px_lastPaintLocation ? this.px_lastPaintLocation.cX + ", " + this.px_lastPaintLocation.cY : this.px_lastPaintLocation}) - (${px_endPaintCoordinate.cX}, ${px_endPaintCoordinate.cY})`)
         let gu_endPaintCoordinate = gridBoundary.relativeGridCoordinate(px_endPaintCoordinate)
         // Try and interpolate from the last paint location to this one
         // so that there aren't any unnatural gaps in the painting process
@@ -93,7 +93,7 @@ export class PaintInterpolater
                     cY: px_localLastPaintLocation.cY
                 }
                 let xSteps = 0, ySteps = 0, prevTotalSteps = -1, currentTotalSteps = 0;
-                console.log(`painting total steps (${totalXSteps}, ${totalYSteps})`)
+                console.debug(`painting total steps (${totalXSteps}, ${totalYSteps})`)
                 while (xSteps < totalXSteps || ySteps < totalYSteps)
                 {
                     if (prevTotalSteps === currentTotalSteps)
@@ -157,7 +157,7 @@ export class PaintInterpolater
 
     paintCell(e: MouseEvent, paintCoordinate: GridCoordinate, gridToChange: Grid)
     {
-        console.log(`paintCell(${paintCoordinate.gX}, ${paintCoordinate.gY})`)
+        console.debug(`paintCell(${paintCoordinate.gX}, ${paintCoordinate.gY})`)
         let mouseMappings = screenGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
         let toolOptions = screenGrid.activeGridLayouts["toolOptions"].bindingBoundary;
         let drawType: 'fillColour' | 'borderColour' = 'fillColour';
@@ -206,7 +206,7 @@ export class PaintInterpolater
 
     paintStop()
     {
-        console.log("paintStop")
+        console.debug("paintStop")
         this.px_lastPaintLocation = undefined;
     }
 
