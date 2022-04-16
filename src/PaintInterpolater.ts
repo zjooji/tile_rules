@@ -81,10 +81,23 @@ export class PaintInterpolater
 
                 // Offset b = y - mx
                 let b = px_endPaintCoordinate.cY - (m * px_endPaintCoordinate.cX);
-                let px_xStepSize = xDirection > 0 ? px_cellWidth - (px_localLastPaintLocation.cX % px_cellWidth)
-                                                  : (px_localLastPaintLocation.cX % px_cellWidth - 1) * -1;
-                px_xStepSize = px_xStepSize || (px_cellWidth * xDirection)
-                let px_yStepSize = yDirection > 0 ? px_cellHeight - (px_localLastPaintLocation.cY % px_cellHeight)
+                let px_xStepSize = px_cellWidth - (px_localLastPaintLocation.cX % px_cellWidth)
+                if (xDirection < 0)
+                {
+                    px_xStepSize = ((px_localLastPaintLocation.cX + 1) % px_cellWidth) * xDirection
+                    // If we are already at the start of a cell, just step back a single pixel
+                    // and you are in the previous grid
+                    px_xStepSize = px_xStepSize || px_cellWidth * xDirection;
+                }
+
+                let px_yStepSize = px_cellHeight - (px_localLastPaintLocation.cY % px_cellHeight)
+                if (yDirection < 0)
+                {
+                    px_yStepSize = ((px_localLastPaintLocation.cY + 1) % px_cellHeight) * yDirection
+                    px_yStepSize = px_yStepSize || px_cellHeight * yDirection
+                }
+
+                let c = yDirection > 0 ? px_cellHeight - (px_localLastPaintLocation.cY % px_cellHeight)
                                                   : (px_localLastPaintLocation.cY % px_cellHeight - 1) * -1;
                 px_yStepSize = px_yStepSize || (px_cellHeight * yDirection)
 
