@@ -3,6 +3,9 @@ import { CellRectBoundary } from './CellRectBoundary';
 import {Cell} from './cell/Cell';
 import { Grid } from './grid/Grid';
 import { IconCell } from './cell/IconCell';
+import { MatchResult } from './engine/MatchResult';
+import { Subgrid } from './grid/Subgrid';
+import { RectCell } from './cell/RectCell';
 
 export const GRID_WIDTH: GU = 90 as GU;
 export const GRID_HEIGHT: GU = 70 as GU;
@@ -68,4 +71,105 @@ export function createGrid(cellsWide: GU, cellsHigh: GU, defaultEntry: (gX: GU, 
         }
     }
     return arr;
+}
+
+export function findMatches(grid: Grid, ruleSubgrids: Subgrid[], applyBoundary: CellRectBoundary|undefined, boundingBox: CellRectBoundary|undefined)
+{
+    // TODO: do a precheck for if the application of a rule will
+    //       result in a rule being applied that is out of bounds
+    let candidates: {[index: string]: GridCoordinate[]} = {};
+    let matches: MatchResult[] = [];
+    //
+    applyBoundary = applyBoundary || boundingBox;
+    let markFoundCandidate = (ruleSubgrid: Subgrid, subgridIndex: number, gX: GU, gY: GU, patX: GU, patY: GU) => {
+        let ruleBoundary: CellRectBoundary = ruleSubgrid.boundary;
+        let nextGx = gX,
+            nextGy = gY;
+        // No room for the pattern
+        if (gY - patY > (applyBoundary.gu_cellsHigh - ruleBoundary.gu_cellsHigh) ||
+            gX - patX > (applyBoundary.gu_cellsWide - ruleBoundary.gu_cellsWide) ) {
+            return;
+        }
+        if (patY < (ruleBoundary.gu_cellsHigh - 1)) {
+            nextGy = (nextGy + 1) as GU;
+        }
+        else {
+            nextGy = (gY - (ruleBoundary.gu_cellsHigh - 1)) as GU;
+            nextGx = (nextGx + 1) as GU;
+        }
+        let nextKey = nextGx + "," + nextGy;
+        if (candidates[nextKey] === undefined) {
+            candidates[nextKey] = [];
+        }
+        let nextPatX = patX,
+            nextPatY = patY;
+        if (patY < ruleBoundary.gu_cellsHigh - 1) {
+            nextPatY = (nextPatY + 1) as GU;
+        }
+        else if (patX < ruleBoundary.gu_cellsWide - 1) {
+            nextPatY = 0 as GU;
+            nextPatX = (nextPatX + 1) as GU;
+        }
+        else {
+            let match = {
+                index: subgridIndex,
+                gX: (gX - ruleBoundary.gu_cellsWide + 1) as GU,
+                gY: (gY - ruleBoundary.gu_cellsHigh + 1) as GU}
+            if (boundingBox)
+            {
+                match.gX = (match.gX + boundingBox.gu_x) as GU
+                match.gY = (match.gY + boundingBox.gu_y) as GU
+            }
+            matches.push(match);
+            return;
+        }
+        candidates[nextKey].push({gX: nextPatX, gY: nextPatY});
+    }
+    let whiteCell = new RectCell()
+    for (var i = 0; i < ruleSubgrids.length; i++) {
+        let subgrid = ruleSubgrids[i];
+        let allWhite = true;
+        subgrid.grid.forEachInBox(subgrid.boundary, (sgX: number, sgY: number, cell: Cell) => {
+            if (! cell.contentEquals(whiteCell))
+            {
+                allWhite = false;
+                return false;
+            }
+        });
+        if (allWhite)
+        {
+            // Processing these gives all kinds of strange anomalies
+            // best to ignore for now
+            continue;
+        }
+        candidates = {};
+        // TODO: PERF instead of just searching for cell 0, search for the cell value
+        //       that is least common in the destination grid
+        grid.forEachInBox(boundingBox, (gX: GU, gY: GU, cell: Cell) => {
+            let currentRect = cell;
+            let thisKey = gX + "," + gY;
+            if (gY <= applyBoundary.gu_cellsHigh - subgrid.boundary.gu_cellsHigh
+                && gX <= applyBoundary.gu_cellsWide - subgrid.boundary.gu_cellsWide
+                && (
+                    WILDCARD_CELL.contentEquals(subgrid.cellAtOffset(0 as GU, 0 as GU))
+                    || currentRect.contentEquals(subgrid.cellAtOffset(0 as GU, 0 as GU))
+                )
+            )
+            {
+                markFoundCandidate(subgrid, i, gX, gY, 0 as GU, 0 as GU);
+            }
+            if (candidates[thisKey] !== undefined) {
+                let candidateList = candidates[thisKey];
+                for (let j = 0; j < candidateList.length; j++) {
+                    const candidate = candidateList[j];
+                    if (WILDCARD_CELL.contentEquals(subgrid.cellAtOffset(candidate.gX, candidate.gY))
+                        || currentRect.contentEquals(subgrid.cellAtOffset(candidate.gX, candidate.gY))) {
+                        markFoundCandidate(subgrid, i, gX, gY, candidate.gX, candidate.gY);
+                    }
+                }
+                candidates[thisKey] = undefined;
+            }
+        });
+    }
+    return matches;
 }
