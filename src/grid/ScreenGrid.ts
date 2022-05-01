@@ -1,7 +1,7 @@
 import { ArrayGrid } from "./ArrayGrid";import { IconCell } from "../cell/IconCell";
 import { RectCell } from "../cell/RectCell";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { COLOR_GREY, GRID_WIDTH, GRID_HEIGHT, createGrid, GU } from "../common";
+import { COLOR_GREY, GRID_WIDTH, GRID_HEIGHT, createGrid, GU, findMatches } from "../common";
 import { CellFlexContainer, CellFlexDirection } from "../layout/CellFlexContainer";
 import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 import { SingleCell } from "../layout/SingleCell";
@@ -116,8 +116,9 @@ export class ScreenGrid extends ArrayGrid
 {
     public backupGrid: Cell[][];
 
+    backupGridLayouts: {[index: string]: LayoutBinding} = {};
     inactiveGridLayouts: {[index: string]: LayoutBinding} = {};
-    activeGridLayouts: {[index: string]: LayoutBinding} = {}; 
+    activeGridLayouts: {[index: string]: LayoutBinding} = {};
 
     constructor(public gu_width: GU,
                 public gu_height: GU)
@@ -133,11 +134,12 @@ export class ScreenGrid extends ArrayGrid
         // because the co
         let mainLayout = this.activeGridLayouts["main"]
         let mainAreaBoundary = mainLayout ? mainLayout.bindingBoundary: undefined;
-        return this.findMatches(ruleSubgrids, mainAreaBoundary);
+        return findMatches(this, ruleSubgrids, mainAreaBoundary, mainAreaBoundary);
     }
 
     copyActiveToInactive(): void {
         // TODO: update the screenGrid using the containers
+        this.backupGridLayouts = this.inactiveGridLayouts;
         let screenSubgrid = screenContainer.updateGrid(
             this.activeGrid, this.activeGridLayouts, 
             this.inactiveGrid, 0 as GU, 0 as GU, this.inactiveGridLayouts)
@@ -207,9 +209,11 @@ export class ScreenGrid extends ArrayGrid
     }
 
     public cancelStep(): void {
-        let temp = this.backupGrid;
-        this.backupGrid = this.inactiveGrid;
-        this.activeGrid = temp;
+        let temp = this.inactiveGrid;
+        this.inactiveGrid = this.backupGrid;
+        this.backupGrid = temp;
+        this.inactiveGridLayouts = this.backupGridLayouts;
+        this.backupGridLayouts = {}
         super.cancelStep();
     }
 

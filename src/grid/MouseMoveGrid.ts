@@ -86,7 +86,8 @@ export class MouseMoveGrid implements Grid
                 }
                 else
                 {
-                    throw new Error("Matches for MouseMoveGrid other than 1 black not implemented yet")
+                    let applyBoundary = new CellRectBoundary(0 as GU, 0 as GU, screenGrid.gu_width, screenGrid.gu_height);
+                    matches = findMatches(this, ruleSubgrids, applyBoundary, undefined)
                 }
             }
             return matches;
@@ -145,5 +146,4 @@ export class MouseMoveGrid implements Grid
     step(): void {
         this.lastStepPosition = this.currentPosition
     }
-    
 }
