@@ -12,6 +12,9 @@ export const GRID_HEIGHT: GU = 70 as GU;
 
 export const COLOR_GREY = "#CCCCCC";
 export const WILDCARD_CELL = new IconCell('white', 'centerDot');
+export const BG_CELL = new RectCell("white", "white")
+export const DEFAULT_CELL = new RectCell(COLOR_GREY, "white")
+export const ACTIVE_CELL = new RectCell(COLOR_GREY, "black")
 // Standard small icons are 16 * 16 
 // we need room for border either side and a space
 // Note: If you make these larger, the background will start to show behind IconCells.

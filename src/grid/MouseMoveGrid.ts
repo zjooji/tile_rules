@@ -1,16 +1,11 @@
 import { Cell } from "../cell/Cell";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { COLOR_GREY, GridCoordinate, GridMouseEvent, GRID_HEIGHT, GRID_WIDTH, GU, WILDCARD_CELL } from "../common";
+import { DEFAULT_CELL, ACTIVE_CELL, findMatches, GridCoordinate, GridMouseEvent, GRID_HEIGHT, GRID_WIDTH, GU, WILDCARD_CELL } from "../common";
 import { GridModifer } from "../engine/GridModifier";
 import { MatchResult } from "../engine/MatchResult";
 import { Grid } from "./Grid";
 import { Subgrid } from "./Subgrid";
 import { getScreenGridCoordinate, screenGrid } from "../tile_rules";
-import { RectCell } from "../cell/RectCell";
-
-const BG_CELL: Cell = <Cell>new RectCell(COLOR_GREY, "white");
-const MOUSE_CELL: Cell = <Cell>new RectCell(COLOR_GREY, "black");
-
 export class MouseMoveGrid implements Grid
 {
 
@@ -57,7 +52,7 @@ export class MouseMoveGrid implements Grid
             let bothCount = 0
             let matchesPossible = true;
             ruleSubgrid.grid.forEachInBox(ruleSubgrid.boundary, (gX: GU, gY: GU, cell: Cell) => {
-                if (cell.contentEquals(MOUSE_CELL))
+                if (cell.contentEquals(ACTIVE_CELL))
                 {
                     if (mouseOnlyPoint === undefined)
                     {
@@ -69,7 +64,7 @@ export class MouseMoveGrid implements Grid
                         return false;
                     }
                 }
-                else if (cell.contentEquals(BG_CELL))
+                else if (cell.contentEquals(DEFAULT_CELL))
                 {
                     bgOnlyCount += 1;
                 }
@@ -112,8 +107,8 @@ export class MouseMoveGrid implements Grid
             gu_y = boundingBox ? boundingBox.gu_y: 0 as GU,
             cellsWide = boundingBox ? boundingBox.gu_cellsWide: GRID_WIDTH,
             cellsHigh = boundingBox ? boundingBox.gu_cellsHigh: GRID_HEIGHT;
-        let backgroundCell = new RectCell();
-        let foregroundCell = new RectCell(COLOR_GREY, "black");
+        let backgroundCell = DEFAULT_CELL;
+        let foregroundCell = ACTIVE_CELL;
         for (let gX = gu_x; gX < gu_x + cellsWide; gX++)
         {
             for (let gY = gu_y; gY < gu_y + cellsHigh; gY++)
@@ -135,13 +130,14 @@ export class MouseMoveGrid implements Grid
     cellAt(gX: GU, gY: GU): Cell {
         if (gX === this.currentPosition.gX && gY === this.currentPosition.gY)
         {
-            return MOUSE_CELL.clone()
+            return ACTIVE_CELL.clone()
         }
         else
         {
-            return BG_CELL.clone()
+            return DEFAULT_CELL.clone()
         }
     }
+
     update(gX: GU, gY: GU, cell: Cell): void {
         throw new Error("Unable to update MouseMoveGrid");
     }
