@@ -435,8 +435,8 @@ export let icons = {
         return canvasElement;
     },
     load(iconArray: string[][]) {
-        for (let y: GU = 0 as GU; y < iconArray.length; y++) {
-            for (let x: GU = 0 as GU; x < iconArray[y].length; x++) {
+        for (let x: GU = 0 as GU; x < iconArray.length; x++) {
+            for (let y: GU = 0 as GU; y < iconArray[x].length; y++) {
                 let newCellValue = new RectCell(
                     (paintGrid.cellAt(x, y) as any).borderColour || COLOR_GREY,
                     iconArray[x][y]);
