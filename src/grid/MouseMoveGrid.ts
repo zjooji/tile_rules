@@ -5,7 +5,7 @@ import { GridModifer } from "../engine/GridModifier";
 import { MatchResult } from "../engine/MatchResult";
 import { Grid } from "./Grid";
 import { Subgrid } from "./Subgrid";
-import { getScreenGridCoordinate, screenGrid } from "../tile_rules";
+import { getEditorGridCoordinate, editorGrid } from "../tile_rules";
 export class MouseMoveGrid implements Grid
 {
 
@@ -19,7 +19,7 @@ export class MouseMoveGrid implements Grid
     private constructor()
     {
         this.mouseMoveHandler = (mouseEvent: MouseEvent) => {
-            this.currentPosition = getScreenGridCoordinate(mouseEvent);
+            this.currentPosition = getEditorGridCoordinate(mouseEvent);
         }
         document.addEventListener("mousemove", this.mouseMoveHandler);
     }
@@ -86,7 +86,7 @@ export class MouseMoveGrid implements Grid
                 }
                 else
                 {
-                    let applyBoundary = new CellRectBoundary(0 as GU, 0 as GU, screenGrid.gu_width, screenGrid.gu_height);
+                    let applyBoundary = new CellRectBoundary(0 as GU, 0 as GU, editorGrid.gu_width, editorGrid.gu_height);
                     matches = findMatches(this, ruleSubgrids, applyBoundary, undefined)
                 }
             }

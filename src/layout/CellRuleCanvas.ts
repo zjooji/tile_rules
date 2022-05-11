@@ -1,7 +1,7 @@
 "use strict"
 
 import { createGrid, COLOR_GREY, GridMouseEvent, GU } from "../common";
-import { domCanvas, getEventCanvasCoordinate, screenGrid, getScreenGridCoordinate } from "../tile_rules";
+import { domCanvas, getEventCanvasCoordinate, editorGrid, getEditorGridCoordinate } from "../tile_rules";
 import { Cell, LayoutBinding, IUpdateGrid } from "../cell/Cell";
 import { IconCell } from "../cell/IconCell";
 import { RectCell } from "../cell/RectCell";
@@ -68,7 +68,7 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
                  gmEvent.cellAreaOffset.gY >= this.topData && gmEvent.cellAreaOffset.gY <= this.bottomData)
         {
             this.mouseDownStatus = 'painting';
-            this.paintInterpolater.paintTo(gmEvent.domEvent, screenGrid, screenGrid.activeGridLayouts["screen"].bindingBoundary)
+            this.paintInterpolater.paintTo(gmEvent.domEvent, editorGrid, editorGrid.activeGridLayouts["editor"].bindingBoundary)
         }
 
         if (mouseupHandler)
@@ -124,15 +124,15 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
             }
             else if (this.mouseDownStatus === 'painting')
             {
-                let gu_screenCoordinate = getScreenGridCoordinate(e);
-                let currentGridBoundary = screenGrid.activeGridLayouts[this.name].bindingBoundary;
+                let gu_editorCoordinate = getEditorGridCoordinate(e);
+                let currentGridBoundary = editorGrid.activeGridLayouts[this.name].bindingBoundary;
 
-                if (gu_screenCoordinate.gX >= currentGridBoundary.gu_x + this.nearData &&
-                    gu_screenCoordinate.gX <= currentGridBoundary.gu_x + this.farData &&
-                    gu_screenCoordinate.gY >= currentGridBoundary.gu_y + this.topData &&
-                    gu_screenCoordinate.gY <= currentGridBoundary.gu_y + this.bottomData)
+                if (gu_editorCoordinate.gX >= currentGridBoundary.gu_x + this.nearData &&
+                    gu_editorCoordinate.gX <= currentGridBoundary.gu_x + this.farData &&
+                    gu_editorCoordinate.gY >= currentGridBoundary.gu_y + this.topData &&
+                    gu_editorCoordinate.gY <= currentGridBoundary.gu_y + this.bottomData)
                 {
-                    this.paintInterpolater.paintTo(e, screenGrid, screenGrid.activeGridLayouts["screen"].bindingBoundary)
+                    this.paintInterpolater.paintTo(e, editorGrid, editorGrid.activeGridLayouts["editor"].bindingBoundary)
                 }
             }
             else

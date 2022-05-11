@@ -2,7 +2,7 @@ import { RectCell } from "./cell/RectCell";
 import { CellRectBoundary } from "./CellRectBoundary";
 import { GridCoordinate, px_cellWidth, px_cellHeight, GU, PX } from "./common";
 import { Grid } from "./grid/Grid";
-import { CanvasCoordinate, getEventCanvasCoordinate, screenGrid, getScreenGridCoordinate, convCanvasToScreenGrid } from './tile_rules'
+import { CanvasCoordinate, getEventCanvasCoordinate, editorGrid, getEditorGridCoordinate, convCanvasToEditorGrid } from './tile_rules'
 
 export class PaintInterpolater
 {
@@ -171,8 +171,8 @@ export class PaintInterpolater
     paintCell(e: MouseEvent, paintCoordinate: GridCoordinate, gridToChange: Grid)
     {
         console.debug(`paintCell(${paintCoordinate.gX}, ${paintCoordinate.gY})`)
-        let mouseMappings = screenGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
-        let toolOptions = screenGrid.activeGridLayouts["toolOptions"].bindingBoundary;
+        let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
+        let toolOptions = editorGrid.activeGridLayouts["toolOptions"].bindingBoundary;
         let drawType: 'fillColour' | 'borderColour' = 'fillColour';
         var cellUnderMouse = gridToChange.cellAt(paintCoordinate.gX, paintCoordinate.gY) as any
         if (cellUnderMouse.borderColour == undefined)
@@ -186,19 +186,19 @@ export class PaintInterpolater
             e.buttons === 4 ? 2 as GU:
             null
         );
-        //let chosenColour: string = (mouseMappings.cellFrom(screenGrid, pressedButton, 0) as RectCell).fillColour;
-        let cellToDraw = mouseMappings.cellFrom(screenGrid, pressedButton, 0 as GU) as any
+        //let chosenColour: string = (mouseMappings.cellFrom(editorGrid, pressedButton, 0) as RectCell).fillColour;
+        let cellToDraw = mouseMappings.cellFrom(editorGrid, pressedButton, 0 as GU) as any
         if (!cellToDraw.borderColour)
         {
             console.error("What kind of cell am I using to paint with?", cellToDraw)
             return;
         }
-        if (mouseMappings.cellFrom(screenGrid, 0 as GU, 0 as GU).contentEquals(toolOptions.cellFrom(screenGrid, 0 as GU, 0 as GU))) {
+        if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(toolOptions.cellFrom(editorGrid, 0 as GU, 0 as GU))) {
             cellToDraw = cellToDraw.clone()
             cellToDraw.borderColour = cellUnderMouse.borderColour;
             gridToChange.update(paintCoordinate.gX, paintCoordinate.gY, cellToDraw)
         }
-        else if (mouseMappings.cellFrom(screenGrid, 0 as GU, 0 as GU).contentEquals(toolOptions.cellFrom(screenGrid, 1 as GU, 0 as GU))) {
+        else if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(toolOptions.cellFrom(editorGrid, 1 as GU, 0 as GU))) {
             // We are drawing the border so just take the border from the cellToDraw
             // and apply it to the cell under the mouse
             let cellWithChangedBorder = cellUnderMouse.clone();

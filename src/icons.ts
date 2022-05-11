@@ -1,7 +1,7 @@
 //# sourceMappingURL=icons.js.map
 import {RectCell} from './cell/RectCell';
 import { COLOR_GREY, GU } from './common';
-import { paintGrid } from './grid/ScreenGrid';
+import { paintGrid } from './grid/EditorGrid';
 
 const hashColourRegex = /^\#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/;
 
