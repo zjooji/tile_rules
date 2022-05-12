@@ -33,6 +33,9 @@ export abstract class Cell implements IDrawable, ICloneable {
         if (untypedOther['fillColour'] !== undefined && untypedThis['fillColour'] !== undefined) {
             return untypedOther['fillColour'] === untypedThis['fillColour'];
         }
+        else if (untypedOther['fillColour'] !== undefined || untypedThis['fillColour'] !== undefined) {
+            return false;
+        }
         else {
             // TODO: Insert pixel comparison here?
             throw "Pixel cell comparison not implemented yet"

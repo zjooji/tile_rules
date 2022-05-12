@@ -9,6 +9,7 @@ import { CellLayout } from "./CellLayout";
 import { CellFlexContainer, CellFlexDirection } from "./CellFlexContainer";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { PaintInterpolater } from "../PaintInterpolater";
+import { DragAndDropGrid } from "../grid/DragAndDropGrid";
 
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
@@ -44,7 +45,8 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
     get topData() { return 2; };
     get bottomData() { return this.gu_height - 3; };
 
-    private static readonly CELL_ID: RectCell = new RectCell(COLOR_GREY, "yellow");
+
+    public static readonly CELL_ID: RectCell = new RectCell("purple", "yellow");
     private static readonly CELL_EXPAND_ARROWS: IconCell = new IconCell(COLOR_GREY, "expandArrows", "cyan");
     private static readonly CELL_BORDER: RectCell = new RectCell(COLOR_GREY, "pink");
     private static readonly CELL_BSLASH_DOTS: IconCell = new IconCell("white", "bSlashDots");
@@ -167,7 +169,27 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
 
                 if (gu_y === this.topBorder && gu_x === this.nearBorder)
                 {
-                    grid[gridX][gridY] = new RectCell(COLOR_GREY, "yellow");
+                    if (priorLayout === undefined)
+                    {
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_ID.clone();
+                    }
+                    else
+                    {
+                        let priorX = priorLayout.bindingBoundary.gu_x + gu_x;
+                        let priorY = priorLayout.bindingBoundary.gu_y + gu_y;
+                        grid[gridX][gridY] = ro_priorGrid[priorX][priorY].clone();
+                    }
+                }
+                else if (gu_y === this.topBorder && gu_x == this.nearDots)
+                {
+                    if (DragAndDropGrid.getInstance().is_dragging())
+                    {
+                        grid[gridX][gridY] = new IconCell(COLOR_GREY, "dropLeft", CellRuleCanvas.CELL_BORDER.fillColour);
+                    }
+                    else
+                    {
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_BORDER;
+                    }
                 }
                 else if (gu_y === this.bottomBorder && gu_x === this.farBorder)
                 {

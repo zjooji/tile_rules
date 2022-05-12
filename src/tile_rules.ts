@@ -13,6 +13,7 @@ import { DebugOptions, paintGrid, EditorGrid } from './grid/EditorGrid';
 import { Subgrid } from './grid/Subgrid';
 import { GridModifer } from './engine/GridModifier';
 import { PaintInterpolater } from './PaintInterpolater';
+import { DragAndDropGrid } from './grid/DragAndDropGrid';
 
 export { icons } from './icons';
 // Cell areas
@@ -212,6 +213,7 @@ function runApp() {
     }
 
     let downEvents: {[button: number]: MouseEvent|undefined} = {};
+    let isDragging: boolean|undefined = undefined;
     domCanvas.onmousedown = function(e: MouseEvent) {
         e.preventDefault();
         downEvents[e.button] = e;
@@ -219,15 +221,24 @@ function runApp() {
         processMouseEvents(e);
     }
     document.onmouseup = function(e: MouseEvent) {
-        let downCoordinate = downEvents[e.button] && getScreenGridCoordinate(downEvents[e.button]);
-        let upCoordinate = getScreenGridCoordinate(e);
-        if (downCoordinate && upCoordinate &&
-            downCoordinate.gX === upCoordinate.gX &&
-            downCoordinate.gY === upCoordinate.gY)
+        let downCoordinate = downEvents[e.button] && getEditorGridCoordinate(downEvents[e.button]);
+        let upCoordinate = getEditorGridCoordinate(e);
+        if (isDragging)
+        {
+            DragAndDropGrid.getInstance().doDrop(upCoordinate);
+        }
+        else if (downCoordinate && upCoordinate &&
+                 downCoordinate.gX === upCoordinate.gX &&
+                 downCoordinate.gY === upCoordinate.gY)
         {
             // The down event is the click event because it knows if it
             // was clicked in the canvas or not
             processClickEvents(downEvents[e.button]);
+        }
+
+        if (e.button === 0)
+        {
+            isDragging = undefined;
         }
         downEvents[e.button] = undefined;
         paintInterpolater.paintStop()
@@ -235,7 +246,22 @@ function runApp() {
     };
 
     domCanvas.onmousemove = function(e: MouseEvent) {
-        if (mouseButtonsDown) {
+        let currentCoordinate = getEditorGridCoordinate(e);
+        if (isDragging === undefined)
+        {
+            let downCoordinate = downEvents["0"] && getEditorGridCoordinate(downEvents["0"]);
+            if (currentCoordinate && downCoordinate &&
+                (currentCoordinate.gX !== downCoordinate.gX || currentCoordinate.gY !== downCoordinate.gY))
+            {
+                isDragging = DragAndDropGrid.getInstance().startDrag(downCoordinate);
+                console.debug("Dragging -> ", isDragging)
+            }
+        }
+        if (isDragging && currentCoordinate)
+        {
+            DragAndDropGrid.getInstance().doDrag(currentCoordinate)
+        }
+        else if (mouseButtonsDown) {
             processMouseEvents(e);
         }
     }
