@@ -438,6 +438,24 @@ export let icons = {
         ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
         ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"]
     ],
+    plusBox: [
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","black","black","black","black","black","black","black","black","black","black","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","#FFFFFF00","black","black","black","black","black","black","black","black","#FFFFFF00","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","#FFFFFF00","black","black","black","black","black","black","black","black","#FFFFFF00","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","black","black","black","black","black","black","black","black","black","black","black","black","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"]
+    ],
     makeIconCanvas(width:number = 16, height:number = 16): HTMLCanvasElement {
         let canvasElement: HTMLCanvasElement = null;
         if (document.querySelector('#icon-canvas')) {

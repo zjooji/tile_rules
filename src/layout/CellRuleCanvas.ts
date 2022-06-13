@@ -1,12 +1,12 @@
 "use strict"
 
-import { createGrid, COLOR_GREY, GridMouseEvent, GU } from "../common";
+import { createGrid, COLOR_GREY, GridMouseEvent, GU, TileEvent } from "../common";
 import { domCanvas, getEventCanvasCoordinate, editorGrid, getEditorGridCoordinate } from "../tile_rules";
 import { Cell, LayoutBinding, IUpdateGrid } from "../cell/Cell";
 import { IconCell } from "../cell/IconCell";
 import { RectCell } from "../cell/RectCell";
 import { CellLayout } from "./CellLayout";
-import { CellFlexContainer, CellFlexDirection } from "./CellFlexContainer";
+import { CellFlexContainer, CellFlexDirection, CellFlexElement } from "./CellFlexContainer";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { PaintInterpolater } from "../PaintInterpolater";
 import { DragAndDropGrid } from "../grid/DragAndDropGrid";
@@ -14,21 +14,29 @@ import { DragAndDropGrid } from "../grid/DragAndDropGrid";
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
 
-type MouseDownStatus = 'painting' | 'resizing' | 'na';
+type MouseDownStatus = 'painting' | 'resizing' | 'addButtonDown' | 'na';
 
-export class CellRuleCanvas extends CellLayout implements IUpdateGrid
+export const DEFAULT_CANVAS_WIDTH = 6 as GU;
+export const DEFAULT_CANVAS_HEIGHT = 6 as GU;
+export const CELL_RULE_CANVAS_PREFIX = 'ruleCanvas'
+export class CellRuleCanvas implements IUpdateGrid
 {
 
     preResizeGrid: Cell[][] | undefined = undefined;
     mouseDownStatus: MouseDownStatus = 'na';
     paintInterpolater:  PaintInterpolater;
-
+    public onAddEvent = new TileEvent<CellRuleCanvas>()
+    private static nextCanvasId = 0;
     constructor(
-        public gu_width: GU,
-        public gu_height: GU,
+        public gu_width: GU = DEFAULT_CANVAS_WIDTH,
+        public gu_height: GU = DEFAULT_CANVAS_HEIGHT,
         public name: string | undefined = undefined)
     {
-        super(name);
+        if (name === undefined)
+        {
+            this.name = `${CELL_RULE_CANVAS_PREFIX}#${CellRuleCanvas.nextCanvasId}`;
+            CellRuleCanvas.nextCanvasId += 1;
+        }
         this.paintInterpolater = new PaintInterpolater();
     }
 
@@ -46,8 +54,9 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
     get bottomData() { return this.gu_height - 3; };
 
 
-    public static readonly CELL_ID: RectCell = new RectCell("purple", "yellow");
+    public static readonly CELL_ID: IconCell = new IconCell(COLOR_GREY, "paintCanvas");
     private static readonly CELL_EXPAND_ARROWS: IconCell = new IconCell(COLOR_GREY, "expandArrows", "cyan");
+    private static readonly CELL_RULE_ADD: IconCell = new IconCell(COLOR_GREY, "plusBox", "cyan");
     private static readonly CELL_BORDER: RectCell = new RectCell(COLOR_GREY, "pink");
     private static readonly CELL_BSLASH_DOTS: IconCell = new IconCell("white", "bSlashDots");
     private static readonly CELL_FLSASH_DOTS: IconCell = new IconCell("white", "fSlashDots");
@@ -57,6 +66,7 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
 
     mousedown(gmEvent: GridMouseEvent)
     {
+        console.log("CellRuleCanvas.mousedown")
         if ( gmEvent.cellAreaOffset.gY === this.bottomBorder && gmEvent.cellAreaOffset.gX === this.farBorder)
         {
             this.mouseDownStatus = 'resizing';
@@ -65,6 +75,11 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
                 let y = (gmEvent.cellArea.gu_y + gY) as GU;
                 return gmEvent.grid.cellAt(x, y).clone()
             });
+        }
+        if ( gmEvent.cellAreaOffset.gY === this.bottomBorder && gmEvent.cellAreaOffset.gX === this.nearBorder)
+        {
+            console.log("addButton down")
+            this.mouseDownStatus = 'addButtonDown';
         }
         else if (gmEvent.cellAreaOffset.gX >= this.nearData && gmEvent.cellAreaOffset.gX <= this.farData &&
                  gmEvent.cellAreaOffset.gY >= this.topData && gmEvent.cellAreaOffset.gY <= this.bottomData)
@@ -78,7 +93,7 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
             throw "registering multiple mouseup handlers currently unsupported";
         }
         mouseupHandler = (event: MouseEvent) => {
-            this.mouseup(event);
+            this.mouseup(event, gmEvent.cellArea);
         };
         document.addEventListener("mouseup", mouseupHandler);
         if (mousemoveHandler)
@@ -91,12 +106,22 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
         domCanvas.addEventListener("mousemove", mousemoveHandler);
     }
 
-    mouseup(e: MouseEvent)
+    mouseup(e: MouseEvent, cellArea: CellRectBoundary)
     {
         this.paintInterpolater.paintStop();
         if (this.mouseDownStatus === 'resizing')
         {
             this.preResizeGrid = undefined;
+        }
+        let eventCoordinate = getEventCanvasCoordinate(e);
+        let gu_offset = cellArea.gridCoordinateAtPXOffset(eventCoordinate);
+        if (this.mouseDownStatus === 'addButtonDown' &&
+            !DragAndDropGrid.getInstance().is_dragging() &&
+            gu_offset.gY === this.bottomBorder &&
+            gu_offset.gX === this.nearBorder)
+        {
+            console.log("addButton clicked")
+            this.onAddEvent.dispatchEvent(this);
         }
         this.mouseDownStatus = null;
         document.removeEventListener("mouseup", mouseupHandler);
@@ -191,6 +216,10 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
                         grid[gridX][gridY] = CellRuleCanvas.CELL_BORDER;
                     }
                 }
+                else if (gu_y === this.bottomBorder && gu_x === this.nearBorder)
+                {
+                    grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_ADD.clone();
+                }
                 else if (gu_y === this.bottomBorder && gu_x === this.farBorder)
                 {
                     grid[gridX][gridY] = new IconCell(COLOR_GREY, "expandArrows", "cyan");
@@ -249,6 +278,10 @@ export class CellRuleCanvas extends CellLayout implements IUpdateGrid
             // border and surrounding dots as well
             (cellArea.gu_cellsWide - 4) as GU,
             (cellArea.gu_cellsHigh - 4) as GU);
+    }
+
+    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void): void {
+        iteratorCallback(this)
     }
 
 }

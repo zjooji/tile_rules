@@ -176,3 +176,39 @@ export function findMatches(grid: Grid, ruleSubgrids: Subgrid[], applyBoundary: 
     }
     return matches;
 }
+
+export class TileEvent<T>
+{
+    private callbacks: ((arg0: T) => any)[] = [];
+
+    constructor()
+    {
+    }
+
+    addEventListener(listener: (arg0: T) => any) {
+        for (let callback of this.callbacks)
+        {
+            if (callback === listener)
+            {
+                return
+            }
+        }
+        this.callbacks.push(listener)
+    }
+
+    removeEventListener(listener: (arg0: T) => any)
+    {
+        let callbackIndex = this.callbacks.indexOf(listener)
+        if (callbackIndex >= 0)
+        {
+            this.callbacks.splice(callbackIndex, 1)
+        }
+    }
+
+    dispatchEvent = function(arg0: T){
+        for (let callback of this.callbacks)
+        {
+            callback(arg0)
+        }
+    }
+}

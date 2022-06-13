@@ -303,10 +303,11 @@ function runApp() {
             paintGrid.applyRules([]);
         }
         // Setup the background search for matches if it's time
-        if (! searchingForMatches && frameNumber % 30 === 0 && (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
+        if (! searchingForMatches && frameNumber % 1 === 0 && (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
             searchingForMatches = true;
             setTimeout(() => {
-                let rules = readRules(screenGrid, screenGrid.activeGridLayouts);
+                let frameStart = t0;
+                let rules = readRules(editorGrid, editorGrid.activeGridLayouts);
                 // PERF: prevent this dynamic array creation
                 let ruleSubgrids: Subgrid[] = new Array(rules.length);
                 for (let i = 0; i < rules.length; i++)
@@ -331,6 +332,8 @@ function runApp() {
                     (<IconCell>debugSubgrid.cellFrom(editorGrid, DebugOptions.Pause as GU, 0 as GU)).borderColour = "green";
                 }
                 searchingForMatches = false;
+                var t1 = performance.now();
+                //console.log(t1 - frameStart);
             });
         }
         editorGrid.applyRules([])

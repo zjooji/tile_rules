@@ -7,7 +7,12 @@ import { CellLayout } from "./CellLayout";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { Grid } from "../grid/Grid";
 
-export type CellFlexElement = IUpdateGrid & CellLayout;
+export interface IFlexElementSearchable
+{
+    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void ): void;
+}
+
+export type CellFlexElement = IUpdateGrid & CellLayout & IFlexElementSearchable;
 
 export enum CellFlexDirection
 {
@@ -17,14 +22,14 @@ export enum CellFlexDirection
 //    ColumnReverse = 3
 }
 
-export class CellFlexContainer extends CellLayout implements IUpdateGrid
+export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexElementSearchable
 {
     // TODO: change this to have a list of box sizes or something instead as it should be
     //       a collection of elements which know how to read their current values from the grid
     //       and know how to write them to the new grid. 
-    protected elements: Array<CellFlexElement> =  [];
+    private elements: Array<CellFlexElement> =  [];
     public name: string;
-    public defaultCell: Cell = new RectCell("white", "white")
+    private defaultCell: Cell = new RectCell("white", "white")
 
     // properties for height and width
 
@@ -57,16 +62,18 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid
         return this;
     }
 
+    public insertElement(index: number, element: CellFlexElement)
+    {
+        this.elements.splice(index, 0, element)
+    }
+
     public forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void )
     {
         for (let element of this.elements)
         {
-            iteratorCallback(element);
-            if (element instanceof CellFlexContainer)
-            {
-                (element as CellFlexContainer).forElementsDepthFirst(iteratorCallback);
-            }
+            element.forElementsDepthFirst(iteratorCallback);
         }
+        iteratorCallback(this);
     }
 
     updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},

@@ -37,4 +37,7 @@ export class SubgridContainer extends CellLayout implements CellFlexElement
         return layoutSubgrid;
     }
 
+    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void): void {
+        iteratorCallback(this)
+    }
 }

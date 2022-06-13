@@ -5,6 +5,7 @@ import { CellLayout } from "./CellLayout";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { Grid } from "../grid/Grid";
 import { GU } from "../common";
+import { CellFlexElement } from "./CellFlexContainer";
 
 
 
@@ -62,4 +63,7 @@ export class SingleCell extends CellLayout implements IUpdateGrid {
         return layoutSubgrid;
     }
 
+    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void): void {
+        iteratorCallback(this)
+    }
 }

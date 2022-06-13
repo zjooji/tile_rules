@@ -11,10 +11,16 @@ import { GridModifer } from "../engine/GridModifier";
 import { Cell, LayoutBinding } from "../cell/Cell";
 import { SubgridContainer } from "../layout/SubgridContainer";
 import { MouseMoveGrid } from "./MouseMoveGrid";
+import { RuleSet } from "../layout/RuleSet";
 
 export let editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor");
 let topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
 editorContainer.addElement(topRowContainer);
+
+let addGridContainer = new CellFlexContainer(CellFlexDirection.Row, "addGrid");
+addGridContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "plusBox", "white")));
+topRowContainer.addElement(addGridContainer)
+topRowContainer.addElement(new SingleCell(new RectCell("white", "white")));
 
 let mouseMapContainer = new CellFlexContainer(CellFlexDirection.Row, "mouseMappings");
 mouseMapContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, 'pencilTool')))
@@ -101,15 +107,13 @@ rulePanel.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 let ruleContainer = new CellFlexContainer(CellFlexDirection.Column, 'rules');
 for (let i: number = 0; i < 5; i++)
 {
-    let ruleRow = new CellFlexContainer(CellFlexDirection.Row, 'ruleContainer' + i);
-    ruleRow.addElement(new CellRuleCanvas(7 as GU, 7 as GU, "ruleCanvasBefore" + i));
-    ruleRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "rightArrow")));
-    ruleRow.addElement(new CellRuleCanvas(7 as GU, 7 as GU, 'ruleCanvasAfter' + i));
-    ruleContainer.addElement(ruleRow);
-    ruleContainer.addElement(new SingleCell(new RectCell("white", "white")));
+    let newRuleSet = new RuleSet();
+    newRuleSet.addBeforeCanvas(new CellRuleCanvas());
+    newRuleSet.addAfterCanvas(new CellRuleCanvas());
+    ruleContainer.addElement(newRuleSet)
+    ruleContainer.addElement(new SingleCell(new RectCell("white", "white")))
 }
-rulePanel.addElement(ruleContainer);
-
+rulePanel.addElement(ruleContainer)
 contentContainer.addElement(rulePanel);
 
 export class EditorGrid extends ArrayGrid
