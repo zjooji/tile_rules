@@ -14,7 +14,7 @@ import { DragAndDropGrid } from "../grid/DragAndDropGrid";
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
 
-type MouseDownStatus = 'painting' | 'resizing' | 'addButtonDown' | 'na';
+type MouseDownStatus = 'painting' | 'resizing' | 'addButtonDown' | 'closeButtonDown' | 'na';
 
 export const DEFAULT_CANVAS_WIDTH = 6 as GU;
 export const DEFAULT_CANVAS_HEIGHT = 6 as GU;
@@ -26,6 +26,7 @@ export class CellRuleCanvas implements IUpdateGrid
     mouseDownStatus: MouseDownStatus = 'na';
     paintInterpolater:  PaintInterpolater;
     public onAddEvent = new TileEvent<CellRuleCanvas>()
+    public onCloseEvent = new TileEvent<CellRuleCanvas>()
     private static nextCanvasId = 0;
     constructor(
         public gu_width: GU = DEFAULT_CANVAS_WIDTH,
@@ -57,6 +58,7 @@ export class CellRuleCanvas implements IUpdateGrid
     public static readonly CELL_ID: IconCell = new IconCell(COLOR_GREY, "paintCanvas");
     private static readonly CELL_EXPAND_ARROWS: IconCell = new IconCell(COLOR_GREY, "expandArrows", "cyan");
     private static readonly CELL_RULE_ADD: IconCell = new IconCell(COLOR_GREY, "plusBox", "cyan");
+    private static readonly CELL_RULE_CLOSE: IconCell = new IconCell(COLOR_GREY, "crossBox", "cyan");
     private static readonly CELL_BORDER: RectCell = new RectCell(COLOR_GREY, "pink");
     private static readonly CELL_BSLASH_DOTS: IconCell = new IconCell("white", "bSlashDots");
     private static readonly CELL_FLSASH_DOTS: IconCell = new IconCell("white", "fSlashDots");
@@ -80,6 +82,11 @@ export class CellRuleCanvas implements IUpdateGrid
         {
             console.log("addButton down")
             this.mouseDownStatus = 'addButtonDown';
+        }
+        else if (gmEvent.cellAreaOffset.gY === this.topBorder && gmEvent.cellAreaOffset.gX === this.farBorder)
+        {
+            console.log("closeButton down")
+            this.mouseDownStatus = 'closeButtonDown'
         }
         else if (gmEvent.cellAreaOffset.gX >= this.nearData && gmEvent.cellAreaOffset.gX <= this.farData &&
                  gmEvent.cellAreaOffset.gY >= this.topData && gmEvent.cellAreaOffset.gY <= this.bottomData)
@@ -122,6 +129,14 @@ export class CellRuleCanvas implements IUpdateGrid
         {
             console.log("addButton clicked")
             this.onAddEvent.dispatchEvent(this);
+        }
+        else if (this.mouseDownStatus === 'closeButtonDown' &&
+                 !DragAndDropGrid.getInstance().is_dragging() &&
+                 gu_offset.gY === this.topBorder &&
+                 gu_offset.gX === this.farBorder)
+        {
+            console.log("closeButton clicked");
+            this.onCloseEvent.dispatchEvent(this);
         }
         this.mouseDownStatus = null;
         document.removeEventListener("mouseup", mouseupHandler);
@@ -215,6 +230,10 @@ export class CellRuleCanvas implements IUpdateGrid
                     {
                         grid[gridX][gridY] = CellRuleCanvas.CELL_BORDER;
                     }
+                }
+                else if (gu_y === this.topBorder && gu_x === this.farBorder)
+                {
+                    grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_CLOSE.clone();
                 }
                 else if (gu_y === this.bottomBorder && gu_x === this.nearBorder)
                 {
