@@ -38,8 +38,8 @@ export class DragAndDropGrid implements Grid
         throw new Error("Method not implemented.");
     }
 
-    applyRules(ruleSubgrids: GridModifer[]): void {
-        if (ruleSubgrids)
+    applyRules(gridModifier: GridModifer): void {
+        if (gridModifier)
         {
             throw new Error("Method not implemented.");
         }

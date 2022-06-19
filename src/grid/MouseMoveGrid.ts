@@ -80,21 +80,36 @@ export class MouseMoveGrid implements Grid
             });
             if (matchesPossible)
             {
-                if (mouseOnlyPoint !== undefined)
+                if (mouseOnlyPoint !== undefined && this.currentPosition)
                 {
-                    matches.push({index: i, gX: mouseOnlyPoint.gX, gY:  mouseOnlyPoint.gY});
+                    matches.push({
+                        index: i,
+                        gX: (this.currentPosition.gX - mouseOnlyPoint.gX) as GU,
+                        gY: (this.currentPosition.gY - mouseOnlyPoint.gY) as GU});
                 }
-                else
+                else if (mouseOnlyPoint === undefined)
                 {
                     let applyBoundary = new CellRectBoundary(0 as GU, 0 as GU, editorGrid.gu_width, editorGrid.gu_height);
                     matches = findMatches(this, ruleSubgrids, applyBoundary, undefined)
                 }
             }
+            // HACK: make the output of matches align
+            //       with the placement of the canvas for now
+            for (let i = 0; i < matches.length; i++)
+            {
+                matches[i].gY = (matches[i].gY - 3) as GU;
+            }
             return matches;
         }
     }
-    applyRules(ruleSubgrids: GridModifer[]): void {
-        if (ruleSubgrids.length > 0)
+
+    matchCost(ruleSubgrid: Subgrid)
+    {
+        return ruleSubgrid.boundary.gu_cellsHigh * ruleSubgrid.boundary.gu_cellsWide;
+    }
+
+    applyRules(gridModifier: GridModifer): void {
+        if (gridModifier.applyPosition.length > 0)
         {
             throw new Error("Unable to update MouseMoveGrid");
         }

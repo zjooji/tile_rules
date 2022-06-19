@@ -9,7 +9,7 @@ export interface Grid
 {
     id: string;
     matches(ruleSubgrids: Subgrid[]): MatchResult[];
-    applyRules(ruleSubgrids: GridModifer[]): void;
+    applyRules(gridModifier: GridModifer): void;
     cancelStep(): void;
     //forEach(handler: (gX: number, gY: number, cell: Cell) => void|false, boundingBox: CellRectBoundary|undefined): void;
     forEachInBox(boundingBox: CellRectBoundary|null, handler: (gu_x: GU, gu_y: GU, cell: Cell) => void|false): void;

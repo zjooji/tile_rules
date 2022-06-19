@@ -63,28 +63,28 @@ export class ArrayGrid implements Grid
         }
     }
 
-    applyRules(ruleSubgrids: GridModifer[]): void
+    applyRules(gridModifier: GridModifer): void
     {
         this.copyActiveToInactive()
         // TODO: prevent application of rules which go outside the 
-        for (let i = 0; i < ruleSubgrids.length; i++)
+        for (let i = 0; i < gridModifier.applyPosition.length; i++)
         {
-            let ruleSubgrid = ruleSubgrids[i];
+            let modifyPosition = gridModifier.applyPosition[i]
             // TODO: Check for conflicts with other rules
-            if (ruleSubgrid.applyPosition.gX + ruleSubgrid.toApply.boundary.gu_cellsWide > this.gu_width ||
-                ruleSubgrid.applyPosition.gY + ruleSubgrid.toApply.boundary.gu_cellsHigh > this.gu_height)
+            if (modifyPosition.gX + gridModifier.toApply.boundary.gu_cellsWide > this.gu_width ||
+                modifyPosition.gY + gridModifier.toApply.boundary.gu_cellsHigh > this.gu_height)
             {
                 console.warn("Attempt to apply rule which would require changing data outside the ArrayGrid");
                 continue;
             }
-            for (let gu_x = 0 as GU; gu_x < ruleSubgrid.toApply.boundary.gu_cellsWide ; gu_x = (gu_x + 1) as GU) {
-                for (let gu_y = 0 as GU; gu_y < ruleSubgrid.toApply.boundary.gu_cellsHigh; gu_y = (gu_y + 1) as GU) {
-                    let newCellValue = ruleSubgrid.toApply.cellAtOffset(gu_x, gu_y);
+            for (let gu_x = 0 as GU; gu_x < gridModifier.toApply.boundary.gu_cellsWide ; gu_x = (gu_x + 1) as GU) {
+                for (let gu_y = 0 as GU; gu_y < gridModifier.toApply.boundary.gu_cellsHigh; gu_y = (gu_y + 1) as GU) {
+                    let newCellValue = gridModifier.toApply.cellAtOffset(gu_x, gu_y);
                     // Don't write the wildcards out to the grid as they are meant to just
                     // keep the values intact for now
                     if (! WILDCARD_CELL.contentEquals(newCellValue))
                     {
-                        this.inactiveGrid[ruleSubgrid.applyPosition.gX + gu_x][ruleSubgrid.applyPosition.gY + gu_y] = newCellValue.clone();
+                        this.inactiveGrid[modifyPosition.gX + gu_x][modifyPosition.gY + gu_y] = newCellValue.clone();
                     }
                 }
             }

@@ -10,6 +10,7 @@ import { CellFlexContainer, CellFlexDirection, CellFlexElement } from "./CellFle
 import { CellRectBoundary } from "../CellRectBoundary";
 import { PaintInterpolater } from "../PaintInterpolater";
 import { DragAndDropGrid } from "../grid/DragAndDropGrid";
+import { Grid } from "../grid/Grid";
 
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
@@ -288,15 +289,35 @@ export class CellRuleCanvas implements IUpdateGrid
         return layoutSubgrid
     }
 
-    dataSubgridFor(cellArea: CellRectBoundary)
+    dataBoundaryFor(canvasBoundary: CellRectBoundary)
     {
         return new CellRectBoundary(
-            (cellArea.gu_x + this.nearData) as GU,
-            (cellArea.gu_y + this.topData) as GU,
+            (canvasBoundary.gu_x + this.nearData) as GU,
+            (canvasBoundary.gu_y + this.topData) as GU,
             // Assuming bottom and right has
             // border and surrounding dots as well
-            (cellArea.gu_cellsWide - 4) as GU,
-            (cellArea.gu_cellsHigh - 4) as GU);
+            (canvasBoundary.gu_cellsWide - 4) as GU,
+            (canvasBoundary.gu_cellsHigh - 4) as GU);
+    }
+
+    gridId(beforeGrid: Grid, layoutBinding: LayoutBinding)
+    {
+        if (! layoutBinding)
+        {
+            return CellRuleCanvas.CELL_ID.imageId;
+        }
+        let cell = beforeGrid.cellAt(
+            layoutBinding.bindingBoundary.gu_x + this.topBorder as GU,
+            layoutBinding.bindingBoundary.gu_y + this.nearBorder as GU
+        )
+        if (cell instanceof IconCell)
+        {
+            return cell.imageId;
+        }
+        else
+        {
+            return undefined;
+        }
     }
 
     forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void): void {

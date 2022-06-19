@@ -7,13 +7,16 @@ import {RectCell} from './cell/RectCell';
 import { CellFlexContainer, CellFlexElement } from './layout/CellFlexContainer';
 import { CellRectBoundary } from './CellRectBoundary';
 import { CellRuleCanvas } from './layout/CellRuleCanvas';
-import { Rule } from './engine/Rule';
 import { Grid } from './grid/Grid';
-import { DebugOptions, paintGrid, EditorGrid } from './grid/EditorGrid';
+import { DebugOptions, paintGrid, EditorGrid, getSubgridByName } from './grid/EditorGrid';
 import { Subgrid } from './grid/Subgrid';
 import { GridModifer } from './engine/GridModifier';
 import { PaintInterpolater } from './PaintInterpolater';
 import { DragAndDropGrid } from './grid/DragAndDropGrid';
+import { RuleElement, RULE_ELEMENT_PREFIX } from './layout/RuleElement';
+import { MouseMoveGrid } from './grid/MouseMoveGrid';
+import { KeydownGrid } from './grid/KeydownGrid';
+import { MatchResult } from './engine/MatchResult';
 
 export { icons } from './icons';
 // Cell areas
@@ -61,39 +64,49 @@ export function getEditorGridCoordinate(e: MouseEvent)
 
 // TODO: PERF: cache the rules so they don't have to be loaded completely on each frame
 //let ruleCache: {[ruleName: string]: Rule} = {};
-function readRules(beforeGrid: Grid, beforeLayoutLookup: {[name: string]: LayoutBinding}): Array<Rule>
+function getRuleElements(beforeGrid: Grid, beforeLayoutLookup: {[name: string]: LayoutBinding}): Array<RuleElement>
 {
-    let rules: Array<Rule> = [];
-    let beforeGrids: {[ruleId: string]: CellRectBoundary} = {};
-    let afterGrids: {[ruleId: string]: CellRectBoundary} = {};
-    let rulesBefore = beforeLayoutLookup["rules"].layout as CellFlexContainer;
-    rulesBefore.forElementsDepthFirst((element: CellFlexElement) => {
-        let beforeCanvas = element.name.match(/^ruleCanvasBefore(\d+)$/)
-        if (beforeCanvas && beforeCanvas[1])
+    let ruleContainer = beforeLayoutLookup["rules"].layout as CellFlexContainer;
+    let ruleElementRegex = RegExp(`^${RULE_ELEMENT_PREFIX}\#([0-9])+$`)
+    let ruleElements: Array<RuleElement> = [];
+    ruleContainer.forElementsDepthFirst((element: CellFlexElement) => {
+        let ruleElement = element.name.match(ruleElementRegex);
+        if (ruleElement && ruleElement[1] && element instanceof RuleElement)
         {
-            let layout = beforeLayoutLookup[element.name];
-            beforeGrids[beforeCanvas[1]] = (layout.layout as CellRuleCanvas).dataSubgridFor(layout.bindingBoundary);
-        }
-    })
-    let rulesAfter = beforeLayoutLookup["rules"].layout as CellFlexContainer;
-    rulesAfter.forElementsDepthFirst((element: CellFlexElement) => {
-        let afterCanvas = element.name.match(/^ruleCanvasAfter(\d+)$/)
-        if (afterCanvas && afterCanvas[1])
-        {
-            let layout = beforeLayoutLookup[element.name];
-            afterGrids[afterCanvas[1]] = (layout.layout as CellRuleCanvas).dataSubgridFor(layout.bindingBoundary);
+            ruleElements.push(element);
         }
     });
+    return ruleElements;
+}
 
-    for (let ruleId in beforeGrids)
+function andMatchResults(matchset1: MatchResult[], matchset2: MatchResult[]): MatchResult[]
+{
+    let matches: MatchResult[] = [];
+    let index1 = 0, index2 = 0;
+    while (index1 < matchset1.length && index2 < matchset2.length)
     {
-        rules.push(
-            new Rule(
-                new Subgrid(beforeGrid, beforeGrids[ruleId]),
-                new Subgrid(beforeGrid, afterGrids[ruleId]))
-        );
+        if (matchset1[index1].gX > matchset2[index2].gX)
+        {
+            index2 += 1;
+        }
+        else if (matchset1[index1].gX === matchset2[index2].gX &&
+                 matchset1[index1].gY > matchset2[index2].gY)
+        {
+            index2 += 1
+        }
+        else if (matchset1[index1].gX === matchset2[index2].gX &&
+                 matchset1[index1].gY === matchset2[index2].gY)
+        {
+            matches.push(matchset1[index1]);
+            index1 += 1;
+            index2 += 1;
+        }
+        else
+        {
+            index1 += 1
+        }
     }
-    return rules;
+    return matches;
 }
 
 function runApp() {
@@ -269,16 +282,23 @@ function runApp() {
     let frameNumber = 0;
     let searchingForMatches = false;
     let lastSearchTime = performance.now();
-    let gridModifiers: GridModifer[];
+    let gridModifiers: {[id: string]: GridModifer} = {};
+    // A grid modifier for applying no changes so that
+    // we can ensure applyRules can be called on grids
+    // which have outside influence that needs processing
+    let dummyGridModifier: GridModifer = {
+        applyPosition: [],
+        toApply: new Subgrid(
+            editorGrid,
+            new CellRectBoundary(0 as GU, 0 as GU, 0 as GU, 0 as GU)
+        )
+    }
     function doFrame() {
         var t0 = performance.now();
         domCanvas.width  = domCanvas.offsetWidth;
         domCanvas.height = domCanvas.offsetHeight;
         //console.debug("doFrame")
         ctxt.clearRect(0, 0, 2000, 2000);
-
-        // TODO: Clear out all the cells and reset them to just be white cell, white border
-        //       This is so that anytime that a grid container resizes you don't get left with overhanging mess
 
         // Run update for the editorContainer >
         editorGrid.forEachInBox(undefined, (gX: number, gY: number, cell: Cell) =>{
@@ -293,35 +313,68 @@ function runApp() {
         );
         frameNumber += 1;
         ///*
-        if (!searchingForMatches && gridModifiers)
+        for (let gridId in gridModifiers)
         {
-            paintGrid.applyRules(gridModifiers);
-            gridModifiers = [];
+            if (gridModifiers.hasOwnProperty(gridId))
+            {
+                let gridModifier = gridModifiers[gridId];
+                let grid = getSubgridByName(gridId);
+                grid.grid.applyRules(gridModifier);
+            }
         }
-        else
+        if (gridModifiers[paintGrid.id] === undefined)
         {
-            paintGrid.applyRules([]);
+            //It's important we do this so that any manual painting
+            //we do through direct writes is applied properly
+            paintGrid.applyRules(dummyGridModifier);
         }
+        gridModifiers = {};
         // Setup the background search for matches if it's time
-        if (! searchingForMatches && frameNumber % 1 === 0 && (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
+        if (! searchingForMatches && frameNumber % 1 === 0 &&
+              (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
             searchingForMatches = true;
             setTimeout(() => {
                 let frameStart = t0;
-                let rules = readRules(editorGrid, editorGrid.activeGridLayouts);
-                // PERF: prevent this dynamic array creation
-                let ruleSubgrids: Subgrid[] = new Array(rules.length);
-                for (let i = 0; i < rules.length; i++)
+                let ruleElements = getRuleElements(editorGrid, editorGrid.activeGridLayouts);
+                gridModifiers = {};
+                for (let i = 0; i < ruleElements.length; i++)
                 {
-                    ruleSubgrids[i] = rules[i].before;
-                }
-                let matches = paintGrid.matches(ruleSubgrids)
-                gridModifiers = Array(matches.length);
-                for (let i = 0; i < matches.length; i++)
-                {
-                    let match = matches[i];
-                    gridModifiers[i] = {
-                        applyPosition: {gX: match.gX, gY: match.gY},
-                        toApply: rules[match.index].after
+                    let ruleElement = ruleElements[i]
+                    let ruleMatches: MatchResult[]|null = null;
+                    // Push canvas searches to last as they are likely ore
+                    ruleElements.sort(
+                        (a, b) => ((a instanceof MouseMoveGrid || a instanceof KeydownGrid) ? 1 : 2) - 
+                                  ((b instanceof MouseMoveGrid || b instanceof KeydownGrid) ? 1 : 2));
+                    ruleElement.forEachBeforeCanvas((canvas: CellRuleCanvas) => {
+                        let canvasLayout = editorGrid.activeGridLayouts[canvas.name]
+                        let searchSubgrid = getSubgridByName(canvas.gridId(editorGrid, canvasLayout));
+                        let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary)
+                        let matchResults = searchSubgrid.grid.matches(
+                            [new Subgrid(editorGrid, dataBoundary)]);
+                        if (ruleMatches !== null)
+                        {
+                            ruleMatches = andMatchResults(ruleMatches, matchResults)
+                        }
+                        else
+                        {
+                            ruleMatches = matchResults;
+                        }
+                        if (ruleMatches.length === 0)
+                        {
+                            return false;
+                        }
+                    });
+                    if (ruleMatches && ruleMatches.length > 0)
+                    {
+                        ruleElement.forEachAfterCanvas((canvas: CellRuleCanvas) => {
+                            let canvasLayout = editorGrid.activeGridLayouts[canvas.name];
+                            let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary);
+                            let gridModifier = {
+                                applyPosition: ruleMatches,
+                                toApply: new Subgrid(editorGrid, dataBoundary)
+                            }
+                            gridModifiers[canvas.gridId(editorGrid, canvasLayout)] = gridModifier;
+                        });
                     }
                 }
 
@@ -336,7 +389,10 @@ function runApp() {
                 //console.log(t1 - frameStart);
             });
         }
-        editorGrid.applyRules([])
+        // The order here is important for now as we are allowing some code
+        // to directly write to grid values like our flexible layouts
+        // and painting direct to grids
+        editorGrid.applyRules(dummyGridModifier)
         paintGrid.step();
         editorGrid.step();
         window.requestAnimationFrame(doFrame);

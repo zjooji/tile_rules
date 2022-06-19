@@ -11,7 +11,7 @@ import { GridModifer } from "../engine/GridModifier";
 import { Cell, LayoutBinding } from "../cell/Cell";
 import { SubgridContainer } from "../layout/SubgridContainer";
 import { MouseMoveGrid } from "./MouseMoveGrid";
-import { RuleSet } from "../layout/RuleSet";
+import { RuleElement } from "../layout/RuleElement";
 
 export let editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor");
 let topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -107,14 +107,19 @@ rulePanel.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 let ruleContainer = new CellFlexContainer(CellFlexDirection.Column, 'rules');
 for (let i: number = 0; i < 5; i++)
 {
-    let newRuleSet = new RuleSet();
-    newRuleSet.addBeforeCanvas(new CellRuleCanvas());
-    newRuleSet.addAfterCanvas(new CellRuleCanvas());
-    ruleContainer.addElement(newRuleSet)
+    let newRuleLayout = new RuleElement();
+    newRuleLayout.addBeforeCanvas(new CellRuleCanvas());
+    newRuleLayout.addAfterCanvas(new CellRuleCanvas());
+    ruleContainer.addElement(newRuleLayout)
     ruleContainer.addElement(new SingleCell(new RectCell("white", "white")))
 }
 rulePanel.addElement(ruleContainer)
 contentContainer.addElement(rulePanel);
+
+export function getSubgridByName(name: string)
+{
+    return subgridLookup[name];
+}
 
 export class EditorGrid extends ArrayGrid
 {
@@ -173,7 +178,7 @@ export class EditorGrid extends ArrayGrid
         }
     }
 
-    applyRules(ruleSubgrids: GridModifer[]): void {
+    applyRules(gridModifier: GridModifer): void {
         for (let x = 0; x < this.gu_width; x++)
         {
             for (let y = 0; y < this.gu_height; y++)
@@ -209,7 +214,7 @@ export class EditorGrid extends ArrayGrid
         });
         // Clear the cells outside the bounds of the layed out components
         // on the editor (dirty data can remain after resizing)
-        super.applyRules(ruleSubgrids)
+        super.applyRules(gridModifier)
     }
 
     public cancelStep(): void {
