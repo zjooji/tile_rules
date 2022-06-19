@@ -63,33 +63,37 @@ export class ArrayGrid implements Grid
         }
     }
 
-    applyRules(gridModifier: GridModifer): void
+    applyRules(gridModifiers: GridModifer[]): void
     {
         this.copyActiveToInactive()
-        // TODO: prevent application of rules which go outside the 
-        for (let i = 0; i < gridModifier.applyPosition.length; i++)
+        for (let j = 0; j < gridModifiers.length; j++)
         {
-            let modifyPosition = gridModifier.applyPosition[i]
-            // TODO: Check for conflicts with other rules
-            if (modifyPosition.gX + gridModifier.toApply.boundary.gu_cellsWide > this.gu_width ||
-                modifyPosition.gY + gridModifier.toApply.boundary.gu_cellsHigh > this.gu_height)
+            let gridModifier = gridModifiers[j]
+            // TODO: prevent application of rules which go outside the bounds
+            //       of the surface being applied to
+            for (let i = 0; i < gridModifier.applyPosition.length; i++)
             {
-                console.warn("Attempt to apply rule which would require changing data outside the ArrayGrid");
-                continue;
-            }
-            for (let gu_x = 0 as GU; gu_x < gridModifier.toApply.boundary.gu_cellsWide ; gu_x = (gu_x + 1) as GU) {
-                for (let gu_y = 0 as GU; gu_y < gridModifier.toApply.boundary.gu_cellsHigh; gu_y = (gu_y + 1) as GU) {
-                    let newCellValue = gridModifier.toApply.cellAtOffset(gu_x, gu_y);
-                    // Don't write the wildcards out to the grid as they are meant to just
-                    // keep the values intact for now
-                    if (! WILDCARD_CELL.contentEquals(newCellValue))
-                    {
-                        this.inactiveGrid[modifyPosition.gX + gu_x][modifyPosition.gY + gu_y] = newCellValue.clone();
+                let modifyPosition = gridModifier.applyPosition[i]
+                // TODO: Check for conflicts with other rules
+                if (modifyPosition.gX + gridModifier.toApply.boundary.gu_cellsWide > this.gu_width ||
+                    modifyPosition.gY + gridModifier.toApply.boundary.gu_cellsHigh > this.gu_height)
+                {
+                    console.warn("Attempt to apply rule which would require changing data outside the ArrayGrid");
+                    continue;
+                }
+                for (let gu_x = 0 as GU; gu_x < gridModifier.toApply.boundary.gu_cellsWide ; gu_x = (gu_x + 1) as GU) {
+                    for (let gu_y = 0 as GU; gu_y < gridModifier.toApply.boundary.gu_cellsHigh; gu_y = (gu_y + 1) as GU) {
+                        let newCellValue = gridModifier.toApply.cellAtOffset(gu_x, gu_y);
+                        // Don't write the wildcards out to the grid as they are meant to just
+                        // keep the values intact for now
+                        if (! WILDCARD_CELL.contentEquals(newCellValue))
+                        {
+                            this.inactiveGrid[modifyPosition.gX + gu_x][modifyPosition.gY + gu_y] = newCellValue.clone();
+                        }
                     }
                 }
             }
         }
-
     }
 
     throwIfOutOfBounds(gX: GU, gY: GU)

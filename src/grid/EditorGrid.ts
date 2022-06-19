@@ -178,7 +178,7 @@ export class EditorGrid extends ArrayGrid
         }
     }
 
-    applyRules(gridModifier: GridModifer): void {
+    applyRules(gridModifiers: GridModifer[]): void {
         for (let x = 0; x < this.gu_width; x++)
         {
             for (let y = 0; y < this.gu_height; y++)
@@ -214,7 +214,7 @@ export class EditorGrid extends ArrayGrid
         });
         // Clear the cells outside the bounds of the layed out components
         // on the editor (dirty data can remain after resizing)
-        super.applyRules(gridModifier)
+        super.applyRules(gridModifiers)
     }
 
     public cancelStep(): void {

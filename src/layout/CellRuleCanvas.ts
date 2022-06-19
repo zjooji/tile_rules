@@ -55,7 +55,6 @@ export class CellRuleCanvas implements IUpdateGrid
     get topData() { return 2; };
     get bottomData() { return this.gu_height - 3; };
 
-
     public static readonly CELL_ID: IconCell = new IconCell(COLOR_GREY, "paintCanvas");
     private static readonly CELL_EXPAND_ARROWS: IconCell = new IconCell(COLOR_GREY, "expandArrows", "cyan");
     private static readonly CELL_RULE_ADD: IconCell = new IconCell(COLOR_GREY, "plusBox", "cyan");

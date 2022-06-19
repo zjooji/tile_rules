@@ -282,17 +282,7 @@ function runApp() {
     let frameNumber = 0;
     let searchingForMatches = false;
     let lastSearchTime = performance.now();
-    let gridModifiers: {[id: string]: GridModifer} = {};
-    // A grid modifier for applying no changes so that
-    // we can ensure applyRules can be called on grids
-    // which have outside influence that needs processing
-    let dummyGridModifier: GridModifer = {
-        applyPosition: [],
-        toApply: new Subgrid(
-            editorGrid,
-            new CellRectBoundary(0 as GU, 0 as GU, 0 as GU, 0 as GU)
-        )
-    }
+    let gridModifiers: {[id: string]: GridModifer[]} = {};
     function doFrame() {
         var t0 = performance.now();
         domCanvas.width  = domCanvas.offsetWidth;
@@ -317,16 +307,16 @@ function runApp() {
         {
             if (gridModifiers.hasOwnProperty(gridId))
             {
-                let gridModifier = gridModifiers[gridId];
+                let gridModifierList = gridModifiers[gridId];
                 let grid = getSubgridByName(gridId);
-                grid.grid.applyRules(gridModifier);
+                grid.grid.applyRules(gridModifierList);
             }
         }
         if (gridModifiers[paintGrid.id] === undefined)
         {
             //It's important we do this so that any manual painting
             //we do through direct writes is applied properly
-            paintGrid.applyRules(dummyGridModifier);
+            paintGrid.applyRules([]);
         }
         gridModifiers = {};
         // Setup the background search for matches if it's time
@@ -373,7 +363,12 @@ function runApp() {
                                 applyPosition: ruleMatches,
                                 toApply: new Subgrid(editorGrid, dataBoundary)
                             }
-                            gridModifiers[canvas.gridId(editorGrid, canvasLayout)] = gridModifier;
+                            let canvasGridId = canvas.gridId(editorGrid, canvasLayout);
+                            if (gridModifiers[canvasGridId] === undefined)
+                            {
+                                gridModifiers[canvasGridId] = [];
+                            }
+                            gridModifiers[canvasGridId].push(gridModifier)
                         });
                     }
                 }
@@ -392,7 +387,7 @@ function runApp() {
         // The order here is important for now as we are allowing some code
         // to directly write to grid values like our flexible layouts
         // and painting direct to grids
-        editorGrid.applyRules(dummyGridModifier)
+        editorGrid.applyRules([])
         paintGrid.step();
         editorGrid.step();
         window.requestAnimationFrame(doFrame);

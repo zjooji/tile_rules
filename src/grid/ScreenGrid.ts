@@ -15,7 +15,7 @@ export class ScreenGrid extends ArrayGrid
         super("screen", gu_width, gu_height, (gX, gY) => new RectCell("white", "white"))
     }
 
-    applyRules(gridModifier: GridModifer): void
+    applyRules(gridModifiers: GridModifer[]): void
     {
         // The intention here is to create a code replacement for the
         // key idea of a layered list of grids
@@ -24,7 +24,7 @@ export class ScreenGrid extends ArrayGrid
         // Once the final grid has copied it's content to the screen
         // The screen itself would draw its contents and set the flag
         // back in a state ready to start the copying process again
-        if (gridModifier.applyPosition.length > 0)
+        if (gridModifiers.length > 0)
         {
             throw "Applying GridModifers to the screen is currently not allowed"
         }

@@ -108,8 +108,8 @@ export class MouseMoveGrid implements Grid
         return ruleSubgrid.boundary.gu_cellsHigh * ruleSubgrid.boundary.gu_cellsWide;
     }
 
-    applyRules(gridModifier: GridModifer): void {
-        if (gridModifier.applyPosition.length > 0)
+    applyRules(gridModifiers: GridModifer[]): void {
+        if (gridModifiers.length > 0)
         {
             throw new Error("Unable to update MouseMoveGrid");
         }
