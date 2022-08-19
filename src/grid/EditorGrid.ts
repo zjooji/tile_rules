@@ -12,6 +12,7 @@ import { Cell, LayoutBinding } from "../cell/Cell";
 import { SubgridContainer } from "../layout/SubgridContainer";
 import { MouseMoveGrid } from "./MouseMoveGrid";
 import { RuleElement } from "../layout/RuleElement";
+import { MatchIterator } from "./utils";
 
 export let editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor");
 let topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -138,7 +139,7 @@ export class EditorGrid extends ArrayGrid
         this.backupGrid = createGrid(gu_width, gu_height, (gX, gY) => new RectCell("white", "white"))
     }
 
-    matches(ruleSubgrids: Subgrid[]): MatchResult[] {
+    matches(ruleSubgrids: Subgrid[]): (() => MatchIterator)[] {
         // Currently only allow rules to apply to the main area
         // because the co
         let mainLayout = this.activeGridLayouts["main"]

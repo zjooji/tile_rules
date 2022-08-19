@@ -474,6 +474,42 @@ export let icons = {
         ["#FFFFFF00","black","black","black","black","black","black","black","black","black","black","black","black","black","black","#FFFFFF00"],
         ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"]
     ],
+    tick: [
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","black","black","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","black","black","black","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","black","black","black","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","black","black","black","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","black","black","black","white"],
+        ["white","white","white","white","white","white","white","white","white","white","black","black","black","black","white","white"],
+        ["white","white","white","white","white","white","white","white","black","black","black","black","black","white","white","white"],
+        ["white","white","white","white","white","white","black","black","black","black","black","white","white","white","white","white"],
+        ["white","white","white","white","black","black","black","black","black","white","white","white","white","white","white","white"],
+        ["white","white","black","black","black","black","black","white","white","white","white","white","white","white","white","white"],
+        ["white","black","black","black","black","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","black","black","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],
+        ["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]
+    ],
+    cross: [
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"],
+        ["#FFFFFF00","white","white","white","white","white","white","white","white","white","white","white","white","white","white","#FFFFFF00"],
+        ["#FFFFFF00","white","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","white","#FFFFFF00"],
+        ["#FFFFFF00","white","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","white","#FFFFFF00"],
+        ["#FFFFFF00","white","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","white","white","#FFFFFF00"],
+        ["#FFFFFF00","white","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","white","#FFFFFF00"],
+        ["#FFFFFF00","white","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","white","#FFFFFF00"],
+        ["#FFFFFF00","white","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","white","white","#FFFFFF00"],
+        ["#FFFFFF00","white","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","white","white","#FFFFFF00"],
+        ["#FFFFFF00","white","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","white","white","#FFFFFF00"],
+        ["#FFFFFF00","white","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","#FFFFFF00","white","white","#FFFFFF00"],
+        ["white","white","#FFFFFF00","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","white","white","#FFFFFF00"],
+        ["#FFFFFF00","white","black","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","black","white","#FFFFFF00"],
+        ["#FFFFFF00","white","black","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","black","white","#FFFFFF00"],
+        ["#FFFFFF00","white","white","white","white","white","white","white","white","white","white","white","white","white","white","#FFFFFF00"],
+        ["#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00","#FFFFFF00"]
+    ],
     makeIconCanvas(width:number = 16, height:number = 16): HTMLCanvasElement {
         let canvasElement: HTMLCanvasElement = null;
         if (document.querySelector('#icon-canvas')) {

@@ -17,6 +17,7 @@ import { RuleElement, RULE_ELEMENT_PREFIX } from './layout/RuleElement';
 import { MouseMoveGrid } from './grid/MouseMoveGrid';
 import { KeydownGrid } from './grid/KeydownGrid';
 import { MatchResult } from './engine/MatchResult';
+import { MatchIterator } from './grid/utils';
 
 export { icons } from './icons';
 // Cell areas
@@ -79,27 +80,28 @@ function getRuleElements(beforeGrid: Grid, beforeLayoutLookup: {[name: string]: 
     return ruleElements;
 }
 
-function andMatchResults(matchset1: MatchResult[], matchset2: MatchResult[]): MatchResult[]
+function andMatchResults(matchset1: MatchResult[], matchset2: MatchIterator): MatchResult[]
 {
     let matches: MatchResult[] = [];
-    let index1 = 0, index2 = 0;
-    while (index1 < matchset1.length && index2 < matchset2.length)
+    let index1 = 0;
+    let currentValue2 = matchset2.next()
+    while (index1 < matchset1.length && ! currentValue2.done)
     {
-        if (matchset1[index1].gX > matchset2[index2].gX)
+        if (matchset1[index1].gX > currentValue2.value.gX)
         {
-            index2 += 1;
+            currentValue2 = matchset2.next();
         }
-        else if (matchset1[index1].gX === matchset2[index2].gX &&
-                 matchset1[index1].gY > matchset2[index2].gY)
+        else if (matchset1[index1].gX === currentValue2.value.gX &&
+                 matchset1[index1].gY > currentValue2.value.gY)
         {
-            index2 += 1
+            currentValue2 = matchset2.next();
         }
-        else if (matchset1[index1].gX === matchset2[index2].gX &&
-                 matchset1[index1].gY === matchset2[index2].gY)
+        else if (matchset1[index1].gX === currentValue2.value.gX &&
+                 matchset1[index1].gY === currentValue2.value.gY)
         {
             matches.push(matchset1[index1]);
             index1 += 1;
-            index2 += 1;
+            currentValue2 = matchset2.next();
         }
         else
         {
@@ -330,30 +332,27 @@ function runApp() {
                 for (let i = 0; i < ruleElements.length; i++)
                 {
                     let ruleElement = ruleElements[i]
-                    let ruleMatches: MatchResult[]|null = null;
-                    // Push canvas searches to last as they are likely ore
-                    ruleElements.sort(
-                        (a, b) => ((a instanceof MouseMoveGrid || a instanceof KeydownGrid) ? 1 : 2) - 
-                                  ((b instanceof MouseMoveGrid || b instanceof KeydownGrid) ? 1 : 2));
+                    let ruleMatches: MatchResult[] = [];
+                    let matchIterators: MatchIterator[] = [];
+
                     ruleElement.forEachBeforeCanvas((canvas: CellRuleCanvas) => {
                         let canvasLayout = editorGrid.activeGridLayouts[canvas.name]
                         let searchSubgrid = getSubgridByName(canvas.gridId(editorGrid, canvasLayout));
                         let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary)
-                        let matchResults = searchSubgrid.grid.matches(
+                        let matchIteratorSource = searchSubgrid.grid.matches(
                             [new Subgrid(editorGrid, dataBoundary)]);
-                        if (ruleMatches !== null)
-                        {
-                            ruleMatches = andMatchResults(ruleMatches, matchResults)
-                        }
-                        else
-                        {
-                            ruleMatches = matchResults;
-                        }
-                        if (ruleMatches.length === 0)
-                        {
-                            return false;
-                        }
+                        matchIterators.push(matchIteratorSource[0]());
                     });
+
+                    matchIterators.sort(
+                        (a, b) => {
+                            return a.expectedMatches() - b.expectedMatches()
+                        }
+                    )
+                    for (let i = 1; i < matchIterators.length && ruleMatches.length > 0; i++)
+                    {
+                        ruleMatches = andMatchResults(ruleMatches, matchIterators[i]);
+                    }
                     if (ruleMatches && ruleMatches.length > 0)
                     {
                         ruleElement.forEachAfterCanvas((canvas: CellRuleCanvas) => {

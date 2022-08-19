@@ -6,6 +6,10 @@ import { MatchResult } from "../engine/MatchResult";
 import { Grid } from "./Grid";
 import { Subgrid } from "./Subgrid";
 import { getEditorGridCoordinate, editorGrid } from "../tile_rules";
+import { GridCell, gridCellIterator, MatchIterator, matchResultArrayIterator, wrapIteratorSource } from "./utils";
+
+let next: () => MatchResult|undefined;
+
 export class MouseMoveGrid implements Grid
 {
 
@@ -24,6 +28,10 @@ export class MouseMoveGrid implements Grid
         document.addEventListener("mousemove", this.mouseMoveHandler);
     }
 
+    cellIterator(boundingBox: CellRectBoundary): Iterator<GridCell, GridCell, undefined> {
+        return gridCellIterator(this, boundingBox);
+    }
+
     public static getInstance(): MouseMoveGrid
     {
         if (! MouseMoveGrid.instance)
@@ -33,8 +41,9 @@ export class MouseMoveGrid implements Grid
         return MouseMoveGrid.instance;
     }
 
-    matches(ruleSubgrids: Subgrid[]): MatchResult[] {
+    matches(ruleSubgrids: Subgrid[]): (() => MatchIterator)[] {
         let matches: MatchResult[] = [];
+        let matchIterators: (() => MatchIterator)[] = Array(ruleSubgrids.length);
         // PERF: Might be worth it to record rules
         //       that are known to match only a single
         //       black square to save on checking this
@@ -82,30 +91,29 @@ export class MouseMoveGrid implements Grid
             {
                 if (mouseOnlyPoint !== undefined && this.currentPosition)
                 {
-                    matches.push({
-                        index: i,
-                        gX: (this.currentPosition.gX - mouseOnlyPoint.gX) as GU,
-                        gY: (this.currentPosition.gY - mouseOnlyPoint.gY) as GU});
+                    matchIterators[i] = matchResultArrayIterator([{
+                                index: i,
+                                gX: (this.currentPosition.gX - mouseOnlyPoint.gX) as GU,
+                                gY: (this.currentPosition.gY - mouseOnlyPoint.gY) as GU
+                        }]);
                 }
                 else if (mouseOnlyPoint === undefined)
                 {
                     let applyBoundary = new CellRectBoundary(0 as GU, 0 as GU, editorGrid.gu_width, editorGrid.gu_height);
-                    matches = findMatches(this, ruleSubgrids, applyBoundary, undefined)
+                    matchIterators[i] = findMatches(this, [ruleSubgrid], applyBoundary, undefined)[0]
                 }
             }
             // HACK: make the output of matches align
             //       with the placement of the canvas for now
-            for (let i = 0; i < matches.length; i++)
+            for (let i = 0; i < matchIterators.length; i++)
             {
-                matches[i].gY = (matches[i].gY - 3) as GU;
+                wrapIteratorSource(matchIterators[i], (matchResult) => {
+                    matchResult.gY = matchResult.gY - 3 as GU;
+                    return matchResult;
+                });
             }
-            return matches;
         }
-    }
-
-    matchCost(ruleSubgrid: Subgrid)
-    {
-        return ruleSubgrid.boundary.gu_cellsHigh * ruleSubgrid.boundary.gu_cellsWide;
+        return matchIterators;
     }
 
     applyRules(gridModifiers: GridModifer[]): void {

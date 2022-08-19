@@ -41,6 +41,17 @@ export class CellRectBoundary {
             (this.gu_y + yOffset) as GU)
     }
 
+    forEachGU(handler: (gX: GU, gY: GU) => boolean|void)
+    {
+        for (let offsetX = 0 as GU; offsetX < this.gu_cellsWide; offsetX = offsetX + 1 as GU)
+        {
+            for (let offsetY = 0 as GU; offsetY < this.gu_cellsHigh; offsetY = offsetY + 1 as GU)
+            {
+                handler(offsetX + this.gu_x as GU, offsetY + this.gu_y as GU)
+            }
+        }
+    }
+
     //TODO: change to updateOffset or somethign
     update(grid: Grid, xOffset: GU, yOffset: GU, cell: Cell)
     {

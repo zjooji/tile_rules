@@ -9,6 +9,7 @@ import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 import { editorGrid } from "../tile_rules";
 import { Grid } from "./Grid";
 import { Subgrid } from "./Subgrid";
+import { GridCell, gridCellIterator, MatchIterator } from "./utils";
 
 export class DragAndDropGrid implements Grid
 {
@@ -34,7 +35,7 @@ export class DragAndDropGrid implements Grid
         return DragAndDropGrid.instance;
     }
 
-    matches(ruleSubgrids: Subgrid[]): MatchResult[] {
+    matches(ruleSubgrids: Subgrid[]): Array<() => MatchIterator> {
         throw new Error("Method not implemented.");
     }
 
@@ -88,6 +89,10 @@ export class DragAndDropGrid implements Grid
 
     cancelStep(): void {
         throw new Error("Method not implemented.");
+    }
+
+    cellIterator(boundingBox: CellRectBoundary|null): Iterator<GridCell, GridCell|undefined> {
+        return gridCellIterator(this, boundingBox);
     }
 
     forEachInBox(boundingBox: CellRectBoundary, handler: (gu_x: GU, gu_y: GU, cell: Cell) => false | void): void {
