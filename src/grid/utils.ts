@@ -29,17 +29,17 @@ export function horizontalGridCellIterator(grid: Grid, boundingBox: CellRectBoun
         gu_y: gu_y,
         next: function(): {value: undefined, done: true} | {value: GridCell, done: false}
         {
+            if (iterator.gu_y >= cellsHigh)
+            {
+                return {
+                    value: undefined,
+                    done: true
+                }
+            }
             iterator.gu_x = (iterator.gu_x + 1) % cellsWide as GU
             if (iterator.gu_x === 0)
             {
                 iterator.gu_y = (iterator.gu_y + 1) as GU
-                if (iterator.gu_y >= cellsHigh)
-                {
-                    return {
-                        value: undefined,
-                        done: true
-                    }
-                }
             }
             return {
                 value: {
