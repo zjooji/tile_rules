@@ -18,7 +18,7 @@ export interface MatchIterator
 
 export type GridCell = GridCoordinate & {cell: Cell};
 
-export function gridCellIterator(grid: Grid, boundingBox: CellRectBoundary=undefined): Iterator<GridCell, undefined>
+export function horizontalGridCellIterator(grid: Grid, boundingBox: CellRectBoundary=undefined): Iterator<GridCell, undefined>
 {
     let gu_x = boundingBox ? boundingBox.gu_x : 0 as GU,
         gu_y = boundingBox ? boundingBox.gu_y : 0 as GU,
@@ -66,19 +66,14 @@ export function verticalGridCellIterator(grid: Grid, boundingBox: CellRectBounda
         gu_y: gu_y,
         next: function(): {value: undefined, done: true} | {value: GridCell, done: false}
         {
-            iterator.gu_y = (iterator.gu_y + 1) % cellsHigh as GU
-            if (iterator.gu_y === 0)
+            if (iterator.gu_x >= cellsWide)
             {
-                iterator.gu_x = (iterator.gu_x + 1) as GU
-                if (iterator.gu_x >= cellsWide)
-                {
-                    return {
-                        value: undefined,
-                        done: true
-                    }
+                return {
+                    value: undefined,
+                    done: true
                 }
             }
-            return {
+            let currentMatch: {value: GridCell, done: false} = {
                 value: {
                     gX: iterator.gu_x,
                     gY: iterator.gu_y,
@@ -86,6 +81,12 @@ export function verticalGridCellIterator(grid: Grid, boundingBox: CellRectBounda
                 },
                 done: false
             };
+            iterator.gu_y = (iterator.gu_y + 1) % cellsHigh as GU;
+            if (iterator.gu_y === 0)
+            {
+                iterator.gu_x = (iterator.gu_x + 1) as GU
+            }
+            return currentMatch;
         }
     }
     return iterator;
