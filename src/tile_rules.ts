@@ -14,8 +14,6 @@ import { GridModifer } from './engine/GridModifier';
 import { PaintInterpolater } from './PaintInterpolater';
 import { DragAndDropGrid } from './grid/DragAndDropGrid';
 import { RuleElement, RULE_ELEMENT_PREFIX } from './layout/RuleElement';
-import { MouseMoveGrid } from './grid/MouseMoveGrid';
-import { KeydownGrid } from './grid/KeydownGrid';
 import { MatchResult } from './engine/MatchResult';
 import { MatchIterator } from './grid/utils';
 
@@ -32,6 +30,8 @@ export let domCanvas: HTMLCanvasElement = document.querySelector('#glCanvas');
 
 const dummyCell = new RectCell("white", "white");
 export let editorGrid = new EditorGrid(GRID_WIDTH, GRID_HEIGHT);
+
+export let framesPerRuleApplication = 5;
 
 // Pixel coordinates relative to the canvas which everything
 // is drawn on
@@ -85,19 +85,19 @@ function andMatchResults(matchset1: MatchResult[], matchset2: MatchIterator): Ma
     let matches: MatchResult[] = [];
     let index1 = 0;
     let currentValue2 = matchset2.next()
-    while (index1 < matchset1.length && ! currentValue2.done)
+    while (index1 < matchset1.length && !currentValue2.done)
     {
-        if (matchset1[index1].gX > currentValue2.value.gX)
+        if (matchset1[index1].gY > currentValue2.value.gY)
         {
             currentValue2 = matchset2.next();
         }
-        else if (matchset1[index1].gX === currentValue2.value.gX &&
-                 matchset1[index1].gY > currentValue2.value.gY)
+        else if (matchset1[index1].gY <= currentValue2.value.gY &&
+                 matchset1[index1].gX > currentValue2.value.gX)
         {
             currentValue2 = matchset2.next();
         }
-        else if (matchset1[index1].gX === currentValue2.value.gX &&
-                 matchset1[index1].gY === currentValue2.value.gY)
+        else if (matchset1[index1].gY === currentValue2.value.gY &&
+                 matchset1[index1].gX === currentValue2.value.gX)
         {
             matches.push(matchset1[index1]);
             index1 += 1;
@@ -322,7 +322,7 @@ function runApp() {
         }
         gridModifiers = {};
         // Setup the background search for matches if it's time
-        if (! searchingForMatches && frameNumber % 1 === 0 &&
+        if (! searchingForMatches && (frameNumber % framesPerRuleApplication === 0) &&
               (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
             searchingForMatches = true;
             setTimeout(() => {
@@ -337,11 +337,15 @@ function runApp() {
 
                     ruleElement.forEachBeforeCanvas((canvas: CellRuleCanvas) => {
                         let canvasLayout = editorGrid.activeGridLayouts[canvas.name]
-                        let searchSubgrid = getSubgridByName(canvas.gridId(editorGrid, canvasLayout));
-                        let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary)
-                        let matchIteratorSource = searchSubgrid.grid.matches(
-                            [new Subgrid(editorGrid, dataBoundary)]);
-                        matchIterators.push(matchIteratorSource[0]());
+                        if (canvasLayout !== undefined)
+                        {
+                            let searchSubgrid = getSubgridByName(canvas.gridId(editorGrid, canvasLayout));
+                            // console.log("searchSubgrid", searchSubgrid)
+                            let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary)
+                            let matchIteratorSource = searchSubgrid.grid.matches(
+                                [new Subgrid(editorGrid, dataBoundary)]);
+                            matchIterators.push(matchIteratorSource[0]());
+                        }
                     });
 
                     matchIterators.sort(
@@ -349,11 +353,25 @@ function runApp() {
                             return a.expectedMatches() - b.expectedMatches()
                         }
                     )
+                    if (matchIterators.length > 0)
+                    {
+                        let nextMatch = matchIterators[0].next();
+                        // if (i == 0)
+                        // {
+                        //     console.log(nextMatch)
+                        // }
+                        while (! nextMatch.done)
+                        {
+                            ruleMatches.push(nextMatch.value);
+                            nextMatch = matchIterators[0].next();
+                        }
+                    }
                     for (let i = 1; i < matchIterators.length && ruleMatches.length > 0; i++)
                     {
                         ruleMatches = andMatchResults(ruleMatches, matchIterators[i]);
                     }
-                    if (ruleMatches && ruleMatches.length > 0)
+                    // console.log("ruleMatches", ruleMatches)
+                    if (ruleMatches.length > 0)
                     {
                         ruleElement.forEachAfterCanvas((canvas: CellRuleCanvas) => {
                             let canvasLayout = editorGrid.activeGridLayouts[canvas.name];

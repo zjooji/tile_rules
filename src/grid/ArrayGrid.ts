@@ -6,7 +6,7 @@ import { MatchResult } from "../engine/MatchResult";
 import { Subgrid } from "./Subgrid";
 import { GridModifer } from "../engine/GridModifier";
 import { RectCell } from "../cell/RectCell";
-import { GridCell, gridCellIterator, MatchIterator } from "./utils";
+import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
 
 export class ArrayGrid implements Grid
 {
@@ -47,7 +47,7 @@ export class ArrayGrid implements Grid
     }
 
     cellIterator(boundingBox: CellRectBoundary|null): Iterator<GridCell, GridCell|undefined> {
-        return gridCellIterator(this, boundingBox);
+        return verticalGridCellIterator(this, boundingBox);
     }
 
     matches(ruleSubgrids: Subgrid[]): Array<() => MatchIterator> {
@@ -118,7 +118,7 @@ export class ArrayGrid implements Grid
         this.throwIfOutOfBounds(gX, gY);
         return this.activeGrid[gX][gY];
     }
-    
+
     update(gX: GU, gY: GU, cell: Cell)
     {
         this.throwIfOutOfBounds(gX, gY);

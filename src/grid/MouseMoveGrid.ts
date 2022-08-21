@@ -6,7 +6,7 @@ import { MatchResult } from "../engine/MatchResult";
 import { Grid } from "./Grid";
 import { Subgrid } from "./Subgrid";
 import { getEditorGridCoordinate, editorGrid } from "../tile_rules";
-import { GridCell, gridCellIterator, MatchIterator, matchResultArrayIterator, wrapIteratorSource } from "./utils";
+import { GridCell, MatchIterator, matchResultArrayIterator, verticalGridCellIterator, wrapIteratorSource } from "./utils";
 
 let next: () => MatchResult|undefined;
 
@@ -29,7 +29,7 @@ export class MouseMoveGrid implements Grid
     }
 
     cellIterator(boundingBox: CellRectBoundary): Iterator<GridCell, GridCell, undefined> {
-        return gridCellIterator(this, boundingBox);
+        return verticalGridCellIterator(this, boundingBox);
     }
 
     public static getInstance(): MouseMoveGrid

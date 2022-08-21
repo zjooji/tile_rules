@@ -82,7 +82,7 @@ export function findMatches(grid: Grid, ruleSubgrids: Subgrid[], applyBoundary: 
     let matchIterators: Array<() => MatchIterator> = Array(ruleSubgrids.length);
     //
     applyBoundary = applyBoundary || boundingBox;
-    let markFoundCandidate = (candidates: {[index: string]: GridCoordinate[]}, ruleSubgrid: Subgrid, subgridIndex: number, gX: GU, gY: GU, patX: GU, patY: GU): MatchResult|undefined => {
+    let markFoundCandidate = (matches: Array<MatchResult>, candidates: {[index: string]: GridCoordinate[]}, ruleSubgrid: Subgrid, subgridIndex: number, gX: GU, gY: GU, patX: GU, patY: GU) => {
         let ruleBoundary: CellRectBoundary = ruleSubgrid.boundary;
         let nextGx = gX,
             nextGy = gY;
@@ -121,10 +121,10 @@ export function findMatches(grid: Grid, ruleSubgrids: Subgrid[], applyBoundary: 
                 match.gX = (match.gX + boundingBox.gu_x) as GU
                 match.gY = (match.gY + boundingBox.gu_y) as GU
             }
-            return match;
+            matches.push(match);
+            return;
         }
         candidates[nextKey].push({gX: nextPatX, gY: nextPatY});
-        return undefined;
     }
     let whiteCell = new RectCell()
     for (var i = 0; i < ruleSubgrids.length; i++) {
@@ -166,16 +166,17 @@ export function findMatches(grid: Grid, ruleSubgrids: Subgrid[], applyBoundary: 
             let matches: Array<MatchResult> = [];
             matchIterators[i] = () => {
                 let matchIterator = {
-                    cellIterator: subgrid.grid.cellIterator(boundingBox),
+                    cellIterator: grid.cellIterator(boundingBox),
                     candidates: candidates,
                     matches: matches,
+                    ruleSubgrid: subgrid,
                     next: function(): {value: MatchResult, done: false} | {value: undefined, done: true} {
                         while (true)
                         {
-                            if (matches.length > 0)
+                            if (matchIterator.matches.length > 0)
                             {
                                 return {
-                                    value: matches.pop(),
+                                    value: matchIterator.matches.pop(),
                                     done: false
                                 }
                             }
@@ -197,23 +198,19 @@ export function findMatches(grid: Grid, ruleSubgrids: Subgrid[], applyBoundary: 
                                 )
                             )
                             {
-                                markFoundCandidate(matchIterator.candidates, subgrid, i, gX, gY, 0 as GU, 0 as GU);
+                                markFoundCandidate(matchIterator.matches, matchIterator.candidates, subgrid, i, gX, gY, 0 as GU, 0 as GU);
                             }
-                            if (candidates[thisKey] !== undefined) {
-                                let candidateList = candidates[thisKey];
+                            if (matchIterator.candidates[thisKey] !== undefined) {
+                                let candidateList = matchIterator.candidates[thisKey];
                                 for (let j = 0; j < candidateList.length; j++) {
                                     const candidate = candidateList[j];
                                     if (WILDCARD_CELL.contentEquals(subgrid.cellAtOffset(candidate.gX, candidate.gY))
                                         || currentRect.contentEquals(subgrid.cellAtOffset(candidate.gX, candidate.gY))) {
-                                        markFoundCandidate(matchIterator.candidates, subgrid, i, gX, gY, candidate.gX, candidate.gY);
+                                        markFoundCandidate(matchIterator.matches, matchIterator.candidates, subgrid, i, gX, gY, candidate.gX, candidate.gY);
                                     }
                                 }
-                                candidates[thisKey] = undefined;
+                                matchIterator.candidates[thisKey] = undefined;
                             }
-                            return {
-                                value: undefined,
-                                done: true
-                            };
                         }
                     },
                     expectedMatches() {

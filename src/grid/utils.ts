@@ -9,7 +9,7 @@ export interface MatchIterator
 {
     next(): {value: MatchResult|undefined, done: boolean}
     expectedMatches(): number
-    // This is a shortcut useful for things like binary grids where you 
+    // This is a shortcut useful for things like binary grids where you
     // always match or dont match at all this can be used to tell the matching
     // algorithm to not bother anding the result because you know it won't exclude
     // any results
@@ -53,6 +53,45 @@ export function gridCellIterator(grid: Grid, boundingBox: CellRectBoundary=undef
     }
     return iterator;
 }
+
+
+export function verticalGridCellIterator(grid: Grid, boundingBox: CellRectBoundary=undefined): Iterator<GridCell, undefined>
+{
+    let gu_x = boundingBox ? boundingBox.gu_x : 0 as GU,
+        gu_y = boundingBox ? boundingBox.gu_y : 0 as GU,
+        cellsWide = boundingBox ? boundingBox.gu_cellsWide : this.gu_width,
+        cellsHigh = boundingBox ? boundingBox.gu_cellsHigh : this.gu_height;
+    let iterator = {
+        gu_x: gu_x,
+        gu_y: gu_y,
+        next: function(): {value: undefined, done: true} | {value: GridCell, done: false}
+        {
+            iterator.gu_y = (iterator.gu_y + 1) % cellsHigh as GU
+            if (iterator.gu_y === 0)
+            {
+                iterator.gu_x = (iterator.gu_x + 1) as GU
+                if (iterator.gu_x >= cellsWide)
+                {
+                    return {
+                        value: undefined,
+                        done: true
+                    }
+                }
+            }
+            return {
+                value: {
+                    gX: iterator.gu_x,
+                    gY: iterator.gu_y,
+                    cell: grid.cellAt(iterator.gu_x, iterator.gu_y),
+                },
+                done: false
+            };
+        }
+    }
+    return iterator;
+}
+
+
 
 // A hacky little function for treating lists like an iterator generator
 export function matchResultArrayIterator(matchResults: MatchResult[]): () => MatchIterator

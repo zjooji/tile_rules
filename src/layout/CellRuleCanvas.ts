@@ -177,7 +177,7 @@ export class CellRuleCanvas implements IUpdateGrid
                     this.paintInterpolater.paintTo(e, editorGrid, editorGrid.activeGridLayouts["editor"].bindingBoundary)
                 }
             }
-            else
+            else if (this.mouseDownStatus !== 'addButtonDown' &&  this.mouseDownStatus !== 'closeButtonDown')
             {
                 throw "Unexpected mouseDownStatus encountered " + this.mouseDownStatus;
             }

@@ -13,6 +13,7 @@ import { SubgridContainer } from "../layout/SubgridContainer";
 import { MouseMoveGrid } from "./MouseMoveGrid";
 import { RuleElement } from "../layout/RuleElement";
 import { MatchIterator } from "./utils";
+import { SingleKeyDownGrid } from "./SingleKeyDownGrid";
 
 export let editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor");
 let topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -61,6 +62,14 @@ let gridTabsRow = new CellFlexContainer(CellFlexDirection.Row, "gridTabsRow");
 gridTabsRow.addElement(new SingleCell(new IconCell("green", "paintCanvas"), "mainGridTab"));
 gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
 gridTabsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "mouseMove"), "mouseMoveTab"));
+gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
+gridTabsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "wKey"), "wKeyTab"));
+gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
+gridTabsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "sKey"), "sKeyTab"));
+gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
+gridTabsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "aKey"), "aKeyTab"));
+gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
+gridTabsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "dKey"), "dKeyTab"));
 editorContainer.addElement(gridTabsRow);
 
 let contentContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -68,8 +77,8 @@ editorContainer.addElement(contentContainer);
 
 let subgridLookup: {[index: string]: Subgrid} = {}
 
-const MAIN_GRID_HEIGHT: GU = 39 as GU;
-const MAIN_GRID_WIDTH: GU = 35 as GU;
+export const MAIN_GRID_HEIGHT: GU = 39 as GU;
+export const MAIN_GRID_WIDTH: GU = 35 as GU;
 export let paintGrid = new ArrayGrid(
     'paintCanvas',
     MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT,
@@ -82,6 +91,22 @@ subgridLookup[paintGrid.id] = paintSubgrid;
 let mouseMoveGrid = MouseMoveGrid.getInstance();
 let mouseMoveSubgrid = new Subgrid(mouseMoveGrid, new CellRectBoundary(0 as GU, 3 as GU, MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT));
 subgridLookup[mouseMoveGrid.id] = mouseMoveSubgrid;
+
+let wKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("w");
+let wKeySubgrid = new Subgrid(wKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_height, paintGrid.gu_height))
+subgridLookup[wKeyGrid.id] = wKeySubgrid;
+
+let sKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("s");
+let sKeySubgrid = new Subgrid(sKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_height, paintGrid.gu_height))
+subgridLookup[sKeyGrid.id] = sKeySubgrid;
+
+let aKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("a");
+let aKeySubgrid = new Subgrid(aKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_height, paintGrid.gu_height))
+subgridLookup[aKeyGrid.id] = aKeySubgrid;
+
+let dKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("d");
+let dKeySubgrid = new Subgrid(dKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_height, paintGrid.gu_height))
+subgridLookup[dKeyGrid.id] = dKeySubgrid;
 
 let mainContainer = new SubgridContainer("main", paintSubgrid);
 
@@ -151,7 +176,7 @@ export class EditorGrid extends ArrayGrid
         // TODO: update the editorGrid using the containers
         this.backupGridLayouts = this.inactiveGridLayouts;
         let editorSubgrid = editorContainer.updateGrid(
-            this.activeGrid, this.activeGridLayouts, 
+            this.activeGrid, this.activeGridLayouts,
             this.inactiveGrid, 0 as GU, 0 as GU, this.inactiveGridLayouts)
         let bottomLeft = editorSubgrid.bottomLeft();
         let topRight = editorSubgrid.topRight();
@@ -231,6 +256,6 @@ export class EditorGrid extends ArrayGrid
         let temp = this.inactiveGridLayouts;
         this.inactiveGridLayouts = this.activeGridLayouts;
         this.activeGridLayouts = temp;
-        super.step();       
+        super.step();
     }
 }

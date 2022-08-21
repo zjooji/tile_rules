@@ -9,7 +9,7 @@ import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 import { editorGrid } from "../tile_rules";
 import { Grid } from "./Grid";
 import { Subgrid } from "./Subgrid";
-import { GridCell, gridCellIterator, MatchIterator } from "./utils";
+import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
 
 export class DragAndDropGrid implements Grid
 {
@@ -92,7 +92,7 @@ export class DragAndDropGrid implements Grid
     }
 
     cellIterator(boundingBox: CellRectBoundary|null): Iterator<GridCell, GridCell|undefined> {
-        return gridCellIterator(this, boundingBox);
+        return verticalGridCellIterator(this, boundingBox);
     }
 
     forEachInBox(boundingBox: CellRectBoundary, handler: (gu_x: GU, gu_y: GU, cell: Cell) => false | void): void {
