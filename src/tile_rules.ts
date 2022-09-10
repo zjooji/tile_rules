@@ -350,6 +350,12 @@ function runApp() {
 
                     matchIterators.sort(
                         (a, b) => {
+                            // We want matchesAllCells last so we don't waste time in
+                            // andMatchResults unnecessarily
+                            if (Boolean(a.matchesAllCells) !== Boolean(b.matchesAllCells))
+                            {
+                                return Boolean(a.matchesAllCells) ? 1 : -1;
+                            }
                             return a.expectedMatches() - b.expectedMatches()
                         }
                     )
@@ -368,6 +374,10 @@ function runApp() {
                     }
                     for (let i = 1; i < matchIterators.length && ruleMatches.length > 0; i++)
                     {
+                        if (matchIterators[i].matchesAllCells)
+                        {
+                            continue;
+                        }
                         ruleMatches = andMatchResults(ruleMatches, matchIterators[i]);
                     }
                     // console.log("ruleMatches", ruleMatches)

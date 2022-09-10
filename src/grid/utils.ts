@@ -128,14 +128,15 @@ export function matchResultArrayIterator(matchResults: MatchResult[]): () => Mat
 
 export function wrapIteratorSource(
     iteratorSource: () => MatchIterator,
-    resultWrapper: (result: MatchResult) => MatchResult )
+    resultWrapper: (result: MatchResult) => MatchResult ): () => MatchIterator
 {
-    let newSource = () => {
+    let newSource: () => MatchIterator = () => {
+        let wrappedIterator = iteratorSource()
         let iterator = {
-            wrappedIterator: iteratorSource(),
+            wrappedIterator: wrappedIterator,
             next: () => {
                 let result = iterator.wrappedIterator.next();
-                if (! result.done)
+                if (result.done)
                 {
                     return result;
                 }
@@ -144,8 +145,10 @@ export function wrapIteratorSource(
                     result.value = resultWrapper(result.value)
                 }
                 return result;
-            }
+            },
+            expectedMatches: wrappedIterator.expectedMatches
         }
+        return iterator;
     }
     Object.assign(newSource.prototype, iteratorSource)
     return newSource;

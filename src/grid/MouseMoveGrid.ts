@@ -103,15 +103,18 @@ export class MouseMoveGrid implements Grid
                     matchIterators[i] = findMatches(this, [ruleSubgrid], applyBoundary, undefined)[0]
                 }
             }
+
+            if (matchIterators[i] === undefined)
+            {
+                matchIterators[i] = matchResultArrayIterator([]);
+            }
             // HACK: make the output of matches align
             //       with the placement of the canvas for now
-            for (let i = 0; i < matchIterators.length; i++)
-            {
-                wrapIteratorSource(matchIterators[i], (matchResult) => {
-                    matchResult.gY = matchResult.gY - 3 as GU;
-                    return matchResult;
-                });
-            }
+            matchIterators[i] = wrapIteratorSource(matchIterators[i], (matchResult) => {
+                matchResult.gY = matchResult.gY - 3 as GU;
+                matchResult.gX = matchResult.gX - 1 as GU;
+                return matchResult;
+            });
         }
         return matchIterators;
     }

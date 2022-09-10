@@ -89,10 +89,21 @@ export class ArrayGrid implements Grid
                 for (let gu_x = 0 as GU; gu_x < gridModifier.toApply.boundary.gu_cellsWide ; gu_x = (gu_x + 1) as GU) {
                     for (let gu_y = 0 as GU; gu_y < gridModifier.toApply.boundary.gu_cellsHigh; gu_y = (gu_y + 1) as GU) {
                         let newCellValue = gridModifier.toApply.cellAtOffset(gu_x, gu_y);
+                        let xRef = modifyPosition.gX + gu_x,
+                            yRef = modifyPosition.gY + gu_y;
+                        if (xRef < 0 || xRef > this.inactiveGrid.length)
+                        {
+                            console.log(`Attempt made to apply rule modifying out of range x value for (x, y) point (${xRef}, ${yRef})`);
+                        }
+                        else if (yRef < 0 || yRef > this.inactiveGrid[xRef].length)
+                        {
+                            console.log(`Attempt made to apply rule modifying out of range y value for (x, y) point (${xRef}, ${yRef})`);
+                        }
                         // Don't write the wildcards out to the grid as they are meant to just
                         // keep the values intact for now
-                        if (! WILDCARD_CELL.contentEquals(newCellValue))
+                        else if (! WILDCARD_CELL.contentEquals(newCellValue))
                         {
+
                             this.inactiveGrid[modifyPosition.gX + gu_x][modifyPosition.gY + gu_y] = newCellValue.clone();
                         }
                     }

@@ -31,11 +31,11 @@ export class SingleCell extends CellLayout implements IUpdateGrid {
             newGridValue = ro_priorGrid[priorLayout.bindingBoundary.gu_x][priorLayout.bindingBoundary.gu_y];
         }
         // Do the grid update based on the cell type
-        let cell = grid[gu_cellX][gu_cellY]; 
+        let cell = grid[gu_cellX][gu_cellY];
         if (cell instanceof IconCell && newGridValue instanceof IconCell)
         {
             cell.borderColour = newGridValue.borderColour;
-            cell.backgroundColor = newGridValue.backgroundColor;
+            cell.backgroundColour = newGridValue.backgroundColour;
             cell.imageId = newGridValue.imageId;
             cell.image = newGridValue.image;
         }

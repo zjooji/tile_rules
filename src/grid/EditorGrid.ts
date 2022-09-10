@@ -89,7 +89,7 @@ let paintSubgrid = new Subgrid(paintGrid, new CellRectBoundary(0 as GU, 0 as GU,
 subgridLookup[paintGrid.id] = paintSubgrid;
 
 let mouseMoveGrid = MouseMoveGrid.getInstance();
-let mouseMoveSubgrid = new Subgrid(mouseMoveGrid, new CellRectBoundary(0 as GU, 3 as GU, MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT));
+let mouseMoveSubgrid = new Subgrid(mouseMoveGrid, new CellRectBoundary(1 as GU, 3 as GU, MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT));
 subgridLookup[mouseMoveGrid.id] = mouseMoveSubgrid;
 
 let wKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("w");
