@@ -152,6 +152,9 @@ export class RuleElement implements CellFlexElement
         {
             return;
         }
+        // HACK: Add some padding if we have rule cavases = it means they look nicer and it avoid having to clean up
+        //       padding when a rule is removed which is slightly tricky to do right in the current setup
+        this.flexContainer.addElement(new SingleCell(new RectCell("white", "white")));
         for (let i = 0; i < maximumLength; i++)
         {
             let row = new CellFlexContainer(CellFlexDirection.Row, `${this.name}_row#${i}`);

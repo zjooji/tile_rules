@@ -132,7 +132,6 @@ ruleToolsRow.addElement(debugContainer);
 ruleToolsRow.addElement(new SingleCell(new RectCell("white", "white")));
 ruleToolsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "plusBox", "cyan"), "addRuleButton"));
 rulePanel.addElement(ruleToolsRow);
-rulePanel.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
 let ruleContainer = new CellFlexContainer(CellFlexDirection.Column, 'rules');
 export function addRule()
@@ -141,7 +140,6 @@ export function addRule()
     newRuleLayout.addBeforeCanvas(new CellRuleCanvas());
     newRuleLayout.addAfterCanvas(new CellRuleCanvas());
     ruleContainer.addElement(newRuleLayout)
-    ruleContainer.addElement(new SingleCell(new RectCell("white", "white")))
 }
 for (let i: number = 0; i < 5; i++)
 {
