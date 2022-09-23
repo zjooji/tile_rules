@@ -115,6 +115,7 @@ contentContainer.addElement(new SingleCell(new RectCell("white", "white"))) // P
 
 let rulePanel = new CellFlexContainer(CellFlexDirection.Column, "rulePanel");
 
+let ruleToolsRow = new CellFlexContainer(CellFlexDirection.Row, "ruleToolsRow");
 let debugContainer = new CellFlexContainer(CellFlexDirection.Row, "debugTools");
 
 export enum DebugOptions
@@ -127,17 +128,24 @@ export enum DebugOptions
 debugContainer.addElement(new SingleCell(new IconCell("green", "play")))
 debugContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "pause")))
 debugContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "step")))
-rulePanel.addElement(debugContainer);
+ruleToolsRow.addElement(debugContainer);
+ruleToolsRow.addElement(new SingleCell(new RectCell("white", "white")));
+ruleToolsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "plusBox", "cyan"), "addRuleButton"));
+rulePanel.addElement(ruleToolsRow);
 rulePanel.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
 let ruleContainer = new CellFlexContainer(CellFlexDirection.Column, 'rules');
-for (let i: number = 0; i < 5; i++)
+export function addRule()
 {
     let newRuleLayout = new RuleElement();
     newRuleLayout.addBeforeCanvas(new CellRuleCanvas());
     newRuleLayout.addAfterCanvas(new CellRuleCanvas());
     ruleContainer.addElement(newRuleLayout)
     ruleContainer.addElement(new SingleCell(new RectCell("white", "white")))
+}
+for (let i: number = 0; i < 5; i++)
+{
+    addRule()
 }
 rulePanel.addElement(ruleContainer)
 contentContainer.addElement(rulePanel);

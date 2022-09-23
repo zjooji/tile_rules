@@ -8,7 +8,7 @@ import { CellFlexContainer, CellFlexElement } from './layout/CellFlexContainer';
 import { CellRectBoundary } from './CellRectBoundary';
 import { CellRuleCanvas } from './layout/CellRuleCanvas';
 import { Grid } from './grid/Grid';
-import { DebugOptions, paintGrid, EditorGrid, getSubgridByName } from './grid/EditorGrid';
+import { DebugOptions, paintGrid, EditorGrid, getSubgridByName, addRule } from './grid/EditorGrid';
 import { Subgrid } from './grid/Subgrid';
 import { GridModifer } from './engine/GridModifier';
 import { PaintInterpolater } from './PaintInterpolater';
@@ -207,6 +207,13 @@ function runApp() {
             editorGrid.forEachInBox(debugBoundary, (gX: number, gY: number, cell: Cell) => {(<IconCell>cell).borderColour = COLOR_GREY});
             (<IconCell>debugGridDown).borderColour = "green"
             return;
+        }
+
+        let addRuleButtonBoundary = editorGrid.activeGridLayouts["addRuleButton"].bindingBoundary;
+        let addRuleButtonDown = addRuleButtonBoundary.matchingCell(editorGrid, canvasCoordinate)
+        if (addRuleButtonDown && pressedButton === 1)
+        {
+            addRule()
         }
 
         let gridTabsBoundary = editorGrid.activeGridLayouts["gridTabsRow"].bindingBoundary;
