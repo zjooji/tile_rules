@@ -89,23 +89,23 @@ let paintSubgrid = new Subgrid(paintGrid, new CellRectBoundary(0 as GU, 0 as GU,
 subgridLookup[paintGrid.id] = paintSubgrid;
 
 let mouseMoveGrid = MouseMoveGrid.getInstance();
-let mouseMoveSubgrid = new Subgrid(mouseMoveGrid, new CellRectBoundary(1 as GU, 3 as GU, MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT));
+let mouseMoveSubgrid = new Subgrid(mouseMoveGrid, new CellRectBoundary(1 as GU, 3 as GU, paintGrid.gu_width, paintGrid.gu_height));
 subgridLookup[mouseMoveGrid.id] = mouseMoveSubgrid;
 
 let wKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("w");
-let wKeySubgrid = new Subgrid(wKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_height, paintGrid.gu_height))
+let wKeySubgrid = new Subgrid(wKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height))
 subgridLookup[wKeyGrid.id] = wKeySubgrid;
 
 let sKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("s");
-let sKeySubgrid = new Subgrid(sKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_height, paintGrid.gu_height))
+let sKeySubgrid = new Subgrid(sKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height))
 subgridLookup[sKeyGrid.id] = sKeySubgrid;
 
 let aKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("a");
-let aKeySubgrid = new Subgrid(aKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_height, paintGrid.gu_height))
+let aKeySubgrid = new Subgrid(aKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height))
 subgridLookup[aKeyGrid.id] = aKeySubgrid;
 
 let dKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("d");
-let dKeySubgrid = new Subgrid(dKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_height, paintGrid.gu_height))
+let dKeySubgrid = new Subgrid(dKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height))
 subgridLookup[dKeyGrid.id] = dKeySubgrid;
 
 let mainContainer = new SubgridContainer("main", paintSubgrid);
