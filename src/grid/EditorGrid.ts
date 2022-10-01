@@ -14,14 +14,14 @@ import { MouseMoveGrid } from "./MouseMoveGrid";
 import { RuleElement } from "../layout/RuleElement";
 import { MatchIterator } from "./utils";
 import { SingleKeyDownGrid } from "./SingleKeyDownGrid";
+import { DragAndDropGrid } from "./DragAndDropGrid";
+import { Grid } from "./Grid";
+import { CellLayout } from "../layout/CellLayout";
 
 export let editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor");
 let topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
 editorContainer.addElement(topRowContainer);
 
-let addGridContainer = new CellFlexContainer(CellFlexDirection.Row, "addGrid");
-addGridContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "plusBox", "white")));
-topRowContainer.addElement(addGridContainer)
 topRowContainer.addElement(new SingleCell(new RectCell("white", "white")));
 
 let mouseMapContainer = new CellFlexContainer(CellFlexDirection.Row, "mouseMappings");
@@ -56,26 +56,57 @@ let clearButtonContainer = new CellFlexContainer(CellFlexDirection.Row, "clearBu
 clearButtonContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "bin")));
 topRowContainer.addElement(clearButtonContainer)
 
+for (var i = 0; i < 13; i++)
+{
+    topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
+}
+let saveButtonContainer = new CellFlexContainer(CellFlexDirection.Row, "saveButton")
+saveButtonContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "saveIcon")));
+topRowContainer.addElement(saveButtonContainer);
+
 editorContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
+let aboveGridRow = new CellFlexContainer(CellFlexDirection.Row);
+editorContainer.addElement(aboveGridRow);
 let gridTabsRow = new CellFlexContainer(CellFlexDirection.Row, "gridTabsRow");
-gridTabsRow.addElement(new SingleCell(new IconCell("green", "paintCanvas"), "mainGridTab"));
-gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
-gridTabsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "mouseMove"), "mouseMoveTab"));
-gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
-gridTabsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "wKey"), "wKeyTab"));
-gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
-gridTabsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "sKey"), "sKeyTab"));
-gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
-gridTabsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "aKey"), "aKeyTab"));
-gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
-gridTabsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "dKey"), "dKeyTab"));
-editorContainer.addElement(gridTabsRow);
+aboveGridRow.addElement(gridTabsRow)
+
+export function addGridTab(iconCell: IconCell)
+{
+    gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
+    gridTabsRow.addElement(new SingleCell(iconCell, iconCell.imageId + "Tab"));
+}
+
+addGridTab(new IconCell("green", "paintCanvas"));
+addGridTab(new IconCell(COLOR_GREY, "mouseMove"));
+addGridTab(new IconCell(COLOR_GREY, "wKey"));
+addGridTab(new IconCell(COLOR_GREY, "sKey"));
+addGridTab(new IconCell(COLOR_GREY, "aKey"));
+addGridTab(new IconCell(COLOR_GREY, "dKey"))
+
+aboveGridRow.addElement(new SingleCell(new RectCell("white", "white")))
+aboveGridRow.addElement(new SingleCell(new IconCell("cyan", "plusBox", "cyan"), "addGridButton"))
 
 let contentContainer = new CellFlexContainer(CellFlexDirection.Row);
 editorContainer.addElement(contentContainer);
 
+let gridComponents = new CellFlexContainer(CellFlexDirection.Column);
+gridComponents.addElement(new SingleCell(new RectCell("white", "white")));
+gridComponents.addElement(new SingleCell(new IconCell("green", "coreData"), "coreDataDimension"));
+gridComponents.addElement(new SingleCell(new RectCell("white", "white")));
+gridComponents.addElement(new SingleCell(new IconCell(COLOR_GREY, "iconIcon"), "iconDimension"));
+contentContainer.addElement(gridComponents);
+
 let subgridLookup: {[index: string]: Subgrid} = {}
+
+export function addGrid(grid: Grid, subgrid: Subgrid | undefined = undefined)
+{
+    if (subgrid === undefined)
+    {
+        subgrid = new Subgrid(grid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height));
+    }
+    subgridLookup[grid.id] = subgrid;
+}
 
 export const MAIN_GRID_HEIGHT: GU = 39 as GU;
 export const MAIN_GRID_WIDTH: GU = 35 as GU;
@@ -86,27 +117,16 @@ export let paintGrid = new ArrayGrid(
 );
 
 let paintSubgrid = new Subgrid(paintGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height));
-subgridLookup[paintGrid.id] = paintSubgrid;
+addGrid(paintGrid, paintSubgrid);
 
 let mouseMoveGrid = MouseMoveGrid.getInstance();
 let mouseMoveSubgrid = new Subgrid(mouseMoveGrid, new CellRectBoundary(1 as GU, 3 as GU, paintGrid.gu_width, paintGrid.gu_height));
-subgridLookup[mouseMoveGrid.id] = mouseMoveSubgrid;
+addGrid(mouseMoveGrid, mouseMoveSubgrid);
 
-let wKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("w");
-let wKeySubgrid = new Subgrid(wKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height))
-subgridLookup[wKeyGrid.id] = wKeySubgrid;
-
-let sKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("s");
-let sKeySubgrid = new Subgrid(sKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height))
-subgridLookup[sKeyGrid.id] = sKeySubgrid;
-
-let aKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("a");
-let aKeySubgrid = new Subgrid(aKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height))
-subgridLookup[aKeyGrid.id] = aKeySubgrid;
-
-let dKeyGrid = SingleKeyDownGrid.getKeyDownGridFor("d");
-let dKeySubgrid = new Subgrid(dKeyGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height))
-subgridLookup[dKeyGrid.id] = dKeySubgrid;
+addGrid(SingleKeyDownGrid.getKeyDownGridFor("w"));
+addGrid(SingleKeyDownGrid.getKeyDownGridFor("s"));
+addGrid(SingleKeyDownGrid.getKeyDownGridFor("a"));
+addGrid(SingleKeyDownGrid.getKeyDownGridFor("d"));
 
 let mainContainer = new SubgridContainer("main", paintSubgrid);
 
@@ -210,6 +230,31 @@ export class EditorGrid extends ArrayGrid
         }
     }
 
+    selectedSubgrid(): Subgrid
+    {
+        let selectedGrid: Subgrid = undefined;
+        this.forEachInBox(this.activeGridLayouts["gridTabsRow"].bindingBoundary, (gx: GU, gY: GU, cell: Cell) =>
+        {
+            if (cell instanceof IconCell && cell.borderColour === "green")
+            {
+                if (selectedGrid !== undefined)
+                {
+                    console.warn("Two active grids found on editor");
+                }
+                else
+                {
+                    selectedGrid = subgridLookup[cell.imageId]
+                    if (! selectedGrid)
+                    {
+                        console.warn("Didn't find the selected subgrid defaulting to paintSubgrid")
+                        selectedGrid = paintSubgrid;
+                    }
+                }
+            }
+        });
+        return selectedGrid || paintSubgrid;
+    }
+
     applyRules(gridModifiers: GridModifer[]): void {
         for (let x = 0; x < this.gu_width; x++)
         {
@@ -218,32 +263,7 @@ export class EditorGrid extends ArrayGrid
                 this.backupGrid[x][y] = this.inactiveGrid[x][y].clone();
             }
         }
-        let selectedGridFound = false;
-        this.forEachInBox(this.activeGridLayouts["gridTabsRow"].bindingBoundary, (gx: GU, gY: GU, cell: Cell) =>
-        {
-            if (cell instanceof IconCell && cell.borderColour === "green")
-            {
-                if (selectedGridFound)
-                {
-                    console.warn("Two active grids found on editor");
-                }
-                else
-                {
-                    let chosenSubgrid = subgridLookup[cell.imageId]
-                    if (chosenSubgrid)
-                    {
-                        mainContainer.subgrid = chosenSubgrid;
-                    }
-                    else
-                    {
-                        console.warn("Didn't find the selected subgrid defaulting to paintSubgrid")
-                        mainContainer.subgrid = paintSubgrid;
-                    }
-                }
-                selectedGridFound = true;
-
-            }
-        });
+        mainContainer.subgrid = this.selectedSubgrid();
         // Clear the cells outside the bounds of the layed out components
         // on the editor (dirty data can remain after resizing)
         super.applyRules(gridModifiers)

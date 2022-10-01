@@ -8,7 +8,7 @@ import { CellFlexContainer, CellFlexElement } from './layout/CellFlexContainer';
 import { CellRectBoundary } from './CellRectBoundary';
 import { CellRuleCanvas } from './layout/CellRuleCanvas';
 import { Grid } from './grid/Grid';
-import { DebugOptions, paintGrid, EditorGrid, getSubgridByName, addRule } from './grid/EditorGrid';
+import { DebugOptions, paintGrid, EditorGrid, getSubgridByName, addRule, addGridTab, addGrid } from './grid/EditorGrid';
 import { Subgrid } from './grid/Subgrid';
 import { GridModifer } from './engine/GridModifier';
 import { PaintInterpolater } from './PaintInterpolater';
@@ -16,6 +16,8 @@ import { DragAndDropGrid } from './grid/DragAndDropGrid';
 import { RuleElement, RULE_ELEMENT_PREFIX } from './layout/RuleElement';
 import { MatchResult } from './engine/MatchResult';
 import { MatchIterator } from './grid/utils';
+import { icons } from './icons';
+import { ArrayGrid } from './grid/ArrayGrid';
 
 export { icons } from './icons';
 // Cell areas
@@ -130,7 +132,7 @@ function runApp() {
         let canvasCoordinate = getEventCanvasCoordinate(e)
         let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(canvasCoordinate)
         if (mainCoordinate !== null) {
-            paintInterpolater.paintTo(e, paintGrid, mainAreaBoundary)
+            paintInterpolater.paintTo(e, editorGrid.selectedSubgrid().grid, mainAreaBoundary)
             return;
         }
 
@@ -180,7 +182,7 @@ function runApp() {
 
         let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(canvasCoordinate)
         if (mainCoordinate !== null) {
-            paintInterpolater.paintTo(e, paintGrid, mainAreaBoundary)
+            paintInterpolater.paintTo(e, editorGrid.selectedSubgrid().grid, mainAreaBoundary)
             return;
         }
 
@@ -216,7 +218,28 @@ function runApp() {
             addRule()
         }
 
+        // Note: it's important we do this before processing gridTabsRow actions so we don't
+        //       treat the addGridButton like a viewable grid
         let gridTabsBoundary = editorGrid.activeGridLayouts["gridTabsRow"].bindingBoundary;
+        let addGridButtonBoundary = editorGrid.activeGridLayouts["addGridButton"].bindingBoundary;
+        if (addGridButtonBoundary.matchingCell(editorGrid, canvasCoordinate) && pressedButton=== 1)
+        {
+            let generatedImage = icons.generateId();
+            let imageGrid = new ArrayGrid(generatedImage, paintGrid.gu_width, paintGrid.gu_height, (x, y) => new RectCell(COLOR_GREY, "white"));
+
+            // Unselect the current grid
+            editorGrid.forEachInBox(gridTabsBoundary, (gX: number, gY: number, cell: Cell) => {
+                if (cell instanceof IconCell && cell.borderColour === "green")
+                {
+                    cell.borderColour = COLOR_GREY;
+                }
+            });
+            let imageGridIcon = new IconCell("green", imageGrid.id, "white")
+            addGrid(imageGrid)
+            addGridTab(imageGridIcon)
+        }
+
+
         let gridTabDown = gridTabsBoundary.matchingCell(editorGrid, canvasCoordinate);
         if (gridTabDown && pressedButton === 1 && gridTabDown instanceof IconCell)
         {

@@ -721,5 +721,62 @@ export let icons = {
             let rowCell = <RectCell>paintGrid.cellAt(i, 16 as GU);
             rowCell.fillColour = "red"
         }
+    },
+    lastGeneratedId: 0,
+    generateId()
+    {
+        let canvasElement: HTMLCanvasElement = this.makeIconCanvas(16, 16);
+        let ctxt = canvasElement.getContext('2d');
+        let imageData = ctxt.getImageData(0, 0 , 16, 16);
+        let data = imageData.data
+        let colourOptions = ['white', 'black', 'red', 'blue', 'green', 'yellow']
+        let colourCodes = Array<[r: number, g: number, b: number, a: number]>(colourOptions.length);
+        for (let i = 0; i < colourOptions.length; i++)
+        {
+            colourCodes[i] = hexToRGBA(colourNameToHex(colourOptions[i]))
+        }
+        this.lastGeneratedId += 1;
+        if (this.lastId > 1000)
+        {
+            console.warn("The dodgy id generation done by generateId has outgrown its usefulness, it will start repeating soon")
+        }
+        let currentId = this.lastGeneratedId;
+        let xOffset = 0, yOffset = 0;
+        for (let i = 0; i < 4; i++)
+        {
+            let chosenColour = colourCodes[currentId % 6];
+            console.log("chosenColour: ", chosenColour)
+            currentId = Math.floor(currentId / 6)
+            let baseImageIndex = xOffset * 4 + yOffset * 16 * 4
+            for (let j = 0; j < 8; j++)
+            {
+                let imageXIndex = baseImageIndex + j * 4;
+                for (let k = 0; k < 8; k++)
+                {
+                    let imageIndex = imageXIndex + k * 16 * 4;
+                    data[imageIndex] = chosenColour[0];
+                    data[imageIndex + 1] = chosenColour[1];
+                    data[imageIndex + 2] = chosenColour[2];
+                    data[imageIndex + 3] = chosenColour[3];
+                }
+            }
+            if (currentId === 0)
+            {
+                break
+            }
+            xOffset = (xOffset + 8) % 16
+            if (xOffset === 0)
+            {
+                yOffset = (yOffset + 8) % 16
+            }
+        }
+        ctxt.putImageData(imageData, 0, 0);
+        let image = new Image(16, 16)
+        image.setAttribute("src", canvasElement.toDataURL('image/png'))
+        let imageId = "generated" + this.lastGeneratedId;
+        image.setAttribute("id", imageId)
+        document.querySelector('#icons').append(image)
+        canvasElement.remove();
+        return imageId;
     }
 }
