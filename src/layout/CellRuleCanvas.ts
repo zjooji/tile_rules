@@ -15,7 +15,7 @@ import { Grid } from "../grid/Grid";
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
 
-type MouseDownStatus = 'painting' | 'resizing' | 'addButtonDown' | 'closeButtonDown' | 'na';
+type MouseDownStatus = 'painting' | 'resizing' | 'addButtonDown' | 'closeButtonDown' | 'memoryButtonDown' | 'na';
 
 export const DEFAULT_CANVAS_WIDTH = 6 as GU;
 export const DEFAULT_CANVAS_HEIGHT = 6 as GU;
@@ -26,6 +26,8 @@ export class CellRuleCanvas implements IUpdateGrid
     preResizeGrid: Cell[][] | undefined = undefined;
     mouseDownStatus: MouseDownStatus = 'na';
     paintInterpolater:  PaintInterpolater;
+    memoryState: number = 1;
+    public static readonly TOGGLED_MEMORY_STATES: number = 4
     public onAddEvent = new TileEvent<CellRuleCanvas>()
     public onCloseEvent = new TileEvent<CellRuleCanvas>()
     private static nextCanvasId = 0;
@@ -65,6 +67,13 @@ export class CellRuleCanvas implements IUpdateGrid
     private static readonly CELL_HORIZ_DOTS: IconCell = new IconCell("white", "horizontalDots");
     private static readonly CELL_VERT_DOTS: IconCell = new IconCell("white", "verticalDots");
     private static readonly CELL_BODY_DEFAULT: RectCell = new RectCell(COLOR_GREY, "white");
+    private static readonly CELL_RULE_GRID_POSITION: IconCell = new IconCell("white", "gridPosition");
+    private static readonly CELL_RULE_MEMORY_0: RectCell = new RectCell("white", "yellow")
+    private static readonly CELL_RULE_MEMORY_1: IconCell = new IconCell("white", "memory1", "yellow");
+    private static readonly CELL_RULE_MEMORY_2: IconCell = new IconCell("white", "memory2", "yellow");
+    private static readonly CELL_RULE_MEMORY_3: IconCell = new IconCell("white", "memory3", "yellow");
+    private static readonly CELL_RULE_MEMORY_4: IconCell = new IconCell("white", "memory4", "yellow");
+    private static readonly CELL_RULE_MEMORY_5: IconCell = new IconCell("white", "memory5", "yellow");
 
     mousedown(gmEvent: GridMouseEvent)
     {
@@ -87,6 +96,11 @@ export class CellRuleCanvas implements IUpdateGrid
         {
             console.log("closeButton down")
             this.mouseDownStatus = 'closeButtonDown'
+        }
+        else if (gmEvent.cellAreaOffset.gY === this.topDots && gmEvent.cellAreaOffset.gX === this.nearBorder)
+        {
+            console.log("memoryButton down");
+            this.mouseDownStatus = 'memoryButtonDown';
         }
         else if (gmEvent.cellAreaOffset.gX >= this.nearData && gmEvent.cellAreaOffset.gX <= this.farData &&
                  gmEvent.cellAreaOffset.gY >= this.topData && gmEvent.cellAreaOffset.gY <= this.bottomData)
@@ -138,6 +152,13 @@ export class CellRuleCanvas implements IUpdateGrid
             console.log("closeButton clicked");
             this.onCloseEvent.dispatchEvent(this);
         }
+        else if (this.mouseDownStatus === 'memoryButtonDown' &&
+                !DragAndDropGrid.getInstance().is_dragging() &&
+                gu_offset.gY === this.topDots &&
+                gu_offset.gX === this.nearBorder)
+        {
+            this.memoryState = (this.memoryState + 1) % CellRuleCanvas.TOGGLED_MEMORY_STATES;
+        }
         this.mouseDownStatus = null;
         document.removeEventListener("mouseup", mouseupHandler);
         mouseupHandler = undefined;
@@ -177,7 +198,7 @@ export class CellRuleCanvas implements IUpdateGrid
                     this.paintInterpolater.paintTo(e, editorGrid, editorGrid.activeGridLayouts["editor"].bindingBoundary)
                 }
             }
-            else if (this.mouseDownStatus !== 'addButtonDown' &&  this.mouseDownStatus !== 'closeButtonDown')
+            else if (this.mouseDownStatus !== 'addButtonDown' &&  this.mouseDownStatus !== 'closeButtonDown' && this.mouseDownStatus !== 'memoryButtonDown')
             {
                 throw "Unexpected mouseDownStatus encountered " + this.mouseDownStatus;
             }
@@ -228,12 +249,39 @@ export class CellRuleCanvas implements IUpdateGrid
                     }
                     else
                     {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_BORDER;
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_BORDER.clone();
                     }
                 }
                 else if (gu_y === this.topBorder && gu_x === this.farBorder)
                 {
                     grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_CLOSE.clone();
+                }
+                else if (gu_y === this.topDots && gu_x === this.nearBorder)
+                {
+                    if (this.memoryState === 0)
+                    {
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_0.clone();
+                    }
+                    else if (this.memoryState === 1)
+                    {
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_1.clone();
+                    }
+                    else if (this.memoryState === 2)
+                    {
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_2.clone();
+                    }
+                    else if (this.memoryState === 3)
+                    {
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_3.clone();
+                    }
+                    else if (this.memoryState === 4)
+                    {
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_4.clone()
+                    }
+                    else
+                    {
+                        console.warn("Unexpected memoryState encountered", this.memoryState);
+                    }
                 }
                 else if (gu_y === this.bottomBorder && gu_x === this.nearBorder)
                 {
