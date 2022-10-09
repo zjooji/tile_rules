@@ -146,8 +146,8 @@ export class RuleElement implements CellFlexElement
     {
         let maximumLength = (this.beforeGrids.length > this.afterGrids.length ?
                              this.beforeGrids.length : this.afterGrids.length)
-        let gapCell = new SingleCell(new IconCell(COLOR_GREY, "rightArrow"));
         this.flexContainer = new CellFlexContainer(CellFlexDirection.Column)
+
         if (! this.beforeGrids.length || ! this.afterGrids.length)
         {
             return;
@@ -155,31 +155,21 @@ export class RuleElement implements CellFlexElement
         // HACK: Add some padding if we have rule cavases = it means they look nicer and it avoid having to clean up
         //       padding when a rule is removed which is slightly tricky to do right in the current setup
         this.flexContainer.addElement(new SingleCell(new RectCell("white", "white")));
-        for (let i = 0; i < maximumLength; i++)
+        let gridGroups = new CellFlexContainer(CellFlexDirection.Row, `${this.name}_gridGroups`);
+        let beforeGrids = new CellFlexContainer(CellFlexDirection.Column, `${this.name}_beforeGrids`);
+        for (let i = 0; i < this.beforeGrids.length; i++)
         {
-            let row = new CellFlexContainer(CellFlexDirection.Row, `${this.name}_row#${i}`);
-            if (i < this.beforeGrids.length)
-            {
-                row.addElement(this.beforeGrids[i])
-            }
-            else
-            {
-                row.addElement(new SingleCell(new RectCell("white", "white")))
-                row.addElement(new SingleCell(new RectCell("white", "white")))
-            }
-            row.addElement(gapCell);
-            gapCell = new SingleCell(new RectCell("white", "white"));
-            if (i < this.afterGrids.length)
-            {
-                row.addElement(this.afterGrids[i]);
-            }
-            else
-            {
-                row.addElement(new SingleCell(new RectCell("white", "white")))
-                row.addElement(new SingleCell(new RectCell("white", "white")))
-            }
-            this.flexContainer.addElement(row)
+            beforeGrids.addElement(this.beforeGrids[i]);
         }
+        gridGroups.addElement(beforeGrids)
+        gridGroups.addElement(new SingleCell(new IconCell(COLOR_GREY, "rightArrow")));
+        let afterGrids = new CellFlexContainer(CellFlexDirection.Column, `${this.name}_afterGrids`);
+        for (let i = 0; i < this.afterGrids.length; i++)
+        {
+            afterGrids.addElement(this.afterGrids[i]);
+        }
+        gridGroups.addElement(afterGrids);
+        this.flexContainer.addElement(gridGroups);
     }
 
     updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: { [index: string]: LayoutBinding; }, grid: Cell[][], gu_cellX: GU, gu_cellY: GU, out_LayoutLookup: { [index: string]: LayoutBinding; }): CellRectBoundary {
