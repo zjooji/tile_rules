@@ -131,90 +131,61 @@ export function findMatches(grid: Grid, matchDefinitions: MatchDefinition[], app
         //       result in a rule being applied that is out of bounds
         let matchDefinition = matchDefinitions[i];
 
-        let allWhite = true;
-        matchDefinition.forEach((x: number, y: number, compareTo: MatchComparer) => {
-            if (! compareTo(whiteCell))
-            {
-                allWhite = false;
-                return false
-            }
-        });
-
-        if (allWhite)
-        {
-            // Processing these gives all kinds of strange anomalies
-            // best to ignore for now
-            matchIterators[i] = () => {
-                return {
-                    next: function() {
-                        return {
-                            value: undefined,
-                            done: true
-                        }
-                    },
-                    expectedMatches() {
-                        return 0
-                    }
-                }
-            }
-        }
-        else {
-            // TODO: PERF instead of just searching for cell 0, search for the cell value
-            //       that is least common in the destination grid
-            let candidates: {[index: string]: GridCoordinate[]} = {};
-            let matches: Array<MatchResult> = [];
-            matchIterators[i] = () => {
-                let matchIterator = {
-                    cellIterator: grid.cellIterator(boundingBox),
-                    candidates: candidates,
-                    matches: matches,
-                    matchDefinition: matchDefinition,
-                    next: function(): {value: MatchResult, done: false} | {value: undefined, done: true} {
-                        while (true)
+        // TODO: PERF instead of just searching for cell 0, search for the cell value
+        //       that is least common in the destination grid
+        let candidates: {[index: string]: GridCoordinate[]} = {};
+        let matches: Array<MatchResult> = [];
+        matchIterators[i] = () => {
+            let matchIterator = {
+                cellIterator: grid.cellIterator(boundingBox),
+                candidates: candidates,
+                matches: matches,
+                matchDefinition: matchDefinition,
+                next: function(): {value: MatchResult, done: false} | {value: undefined, done: true} {
+                    while (true)
+                    {
+                        if (matchIterator.matches.length > 0)
                         {
-                            if (matchIterator.matches.length > 0)
-                            {
-                                return {
-                                    value: matchIterator.matches.pop(),
-                                    done: false
-                                }
-                            }
-                            let gridCell = matchIterator.cellIterator.next();
-                            if (gridCell.done)
-                            {
-                                return {
-                                    value: undefined,
-                                    done: true
-                                };
-                            }
-                            let gX = gridCell.value.gX, gY = gridCell.value.gY, currentRect = gridCell.value.cell;
-                            let thisKey = gX + "," + gY;
-                            let matchesFirstCell = matchDefinition.definitionArray[0][0];
-                            if (gY <= applyBoundary.gu_cellsHigh - matchDefinition.gu_cellsHigh
-                                && gX <= applyBoundary.gu_cellsWide - matchDefinition.gu_cellsWide
-                                && matchesFirstCell(currentRect))
-                            {
-                                markFoundCandidate(matchIterator.matches, matchIterator.candidates, matchDefinition, i, gX, gY, 0 as GU, 0 as GU);
-                            }
-                            if (matchIterator.candidates[thisKey] !== undefined) {
-                                let candidateList = matchIterator.candidates[thisKey];
-                                for (let j = 0; j < candidateList.length; j++) {
-                                    const candidate = candidateList[j];
-                                    let matchesCurrentCandidate = matchDefinition.definitionArray[candidate.gX][candidate.gY];
-                                    if (matchesCurrentCandidate(currentRect)) {
-                                        markFoundCandidate(matchIterator.matches, matchIterator.candidates, matchDefinition, i, gX, gY, candidate.gX, candidate.gY);
-                                    }
-                                }
-                                matchIterator.candidates[thisKey] = undefined;
+                            return {
+                                value: matchIterator.matches.pop(),
+                                done: false
                             }
                         }
-                    },
-                    expectedMatches() {
-                        return applyBoundary.gu_cellsHigh * applyBoundary.gu_cellsWide;
+                        let gridCell = matchIterator.cellIterator.next();
+                        if (gridCell.done)
+                        {
+                            return {
+                                value: undefined,
+                                done: true
+                            };
+                        }
+                        let gX = gridCell.value.gX, gY = gridCell.value.gY, currentRect = gridCell.value.cell;
+                        let thisKey = gX + "," + gY;
+                        let matchesFirstCell = matchDefinition.definitionArray[0][0];
+                        if (gY <= applyBoundary.gu_cellsHigh - matchDefinition.gu_cellsHigh
+                            && gX <= applyBoundary.gu_cellsWide - matchDefinition.gu_cellsWide
+                            && matchesFirstCell(currentRect))
+                        {
+                            markFoundCandidate(matchIterator.matches, matchIterator.candidates, matchDefinition, i, gX, gY, 0 as GU, 0 as GU);
+                        }
+                        if (matchIterator.candidates[thisKey] !== undefined) {
+                            let candidateList = matchIterator.candidates[thisKey];
+                            for (let j = 0; j < candidateList.length; j++) {
+                                const candidate = candidateList[j];
+                                let matchesCurrentCandidate = matchDefinition.definitionArray[candidate.gX][candidate.gY];
+                                if (matchesCurrentCandidate(currentRect)) {
+                                    markFoundCandidate(matchIterator.matches, matchIterator.candidates, matchDefinition, i, gX, gY, candidate.gX, candidate.gY);
+                                }
+                            }
+                            matchIterator.candidates[thisKey] = undefined;
+                        }
                     }
+                },
+                expectedMatches() {
+                    return applyBoundary.gu_cellsHigh * applyBoundary.gu_cellsWide;
                 }
-                return matchIterator;
             }
+            return matchIterator;
         }
     }
     return matchIterators;

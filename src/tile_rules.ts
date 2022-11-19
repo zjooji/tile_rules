@@ -358,6 +358,7 @@ function runApp() {
             paintGrid.applyRules([]);
         }
         gridModifiers = {};
+        const WHITE_CELL = new RectCell(COLOR_GREY, "white");
         // Setup the background search for matches if it's time
         if (! searchingForMatches && (frameNumber % framesPerRuleApplication === 0) &&
               (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
@@ -383,6 +384,7 @@ function runApp() {
                         }
                     });
 
+                    let firstCanvasChecked = false;
                     ruleElement.forEachBeforeCanvas((canvas: CellRuleCanvas) => {
                         let canvasLayout = editorGrid.activeGridLayouts[canvas.name]
                         if (canvasLayout !== undefined)
@@ -390,7 +392,27 @@ function runApp() {
                             let searchSubgrid = getSubgridByName(canvas.gridId(editorGrid, canvasLayout));
                             // console.log("searchSubgrid", searchSubgrid)
                             let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary)
-                            let matchDefinition: MatchDefinition = MatchDefinition.createMatchDefinition(new Subgrid(editorGrid, dataBoundary))
+                            let matchingSubgrid = new Subgrid(editorGrid, dataBoundary)
+                            // TODO: replaceme
+                            // This currently disables a rule if the first before canvas is all white
+                            // It's hacky but has been working well enough so far, we it should be replaced at some point though
+                            if (! firstCanvasChecked)
+                            {
+                                let allWhite = true;
+                                matchingSubgrid.grid.forEachInBox(matchingSubgrid.boundary, (gu_x: GU, gu_y: GU, cell: Cell) => {
+                                    if (! cell.contentEquals(WHITE_CELL))
+                                    {
+                                        allWhite = false;
+                                        return false;
+                                    }
+                                })
+                                if (allWhite)
+                                {
+                                    return false;
+                                }
+                                firstCanvasChecked = true;
+                            }
+                            let matchDefinition: MatchDefinition = MatchDefinition.createMatchDefinition(matchingSubgrid)
                             let matchIteratorSource = searchSubgrid.grid.matches([matchDefinition]);
                             if (matchIterators[canvas.memoryState] === undefined)
                             {
@@ -413,7 +435,7 @@ function runApp() {
                             break;
                         }
                         let ruleMatches: MatchResult[] = [];
-                        // TODO: PERG - somehow we have to also figure out ordering that respects
+                        // TODO: PERF - somehow we have to also figure out ordering that respects
                         //       the fact that certain memory numbers and/or checks within
                         //       memory numbers will be more likely to quickly knock out data
                         //       than others

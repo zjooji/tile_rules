@@ -58,7 +58,7 @@ export class MatchDefinition
 
 function notEquals(value: Cell): MatchComparer
 {
-    if (value === WILDCARD_CELL)
+    if (value.contentEquals(WILDCARD_CELL))
     {
         return (other_value: Cell) => false;
     }
@@ -70,7 +70,7 @@ function notEquals(value: Cell): MatchComparer
 
 function equals(value: Cell): MatchComparer
 {
-    if (value === WILDCARD_CELL)
+    if (value.contentEquals(WILDCARD_CELL))
     {
         return (other_value: Cell) => true;
     }
