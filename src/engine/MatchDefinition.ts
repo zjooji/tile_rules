@@ -1,0 +1,81 @@
+import { Cell } from "../cell/Cell"
+import { CellRectBoundary } from "../CellRectBoundary";
+import { createGrid, GU, WILDCARD_CELL } from "../common";
+import { Subgrid } from "../grid/Subgrid";
+
+export type MatchComparer = (cellValue: Cell) => boolean
+
+export class MatchDefinition
+{
+    definitionArray: MatchComparer[][];
+
+    private constructor(public gu_cellsWide: GU, public gu_cellsHigh: GU, defaultEntry: (gX: GU, gY: GU) => MatchComparer)
+    {
+        this.definitionArray = MatchDefinition.createDefinitionArray(gu_cellsWide, gu_cellsHigh, defaultEntry)
+    }
+
+    private static createDefinitionArray(cellsWide: GU, cellsHigh: GU, defaultEntry: (gX: GU, gY: GU) => MatchComparer): MatchComparer[][] {
+        var arr = new Array<Array<MatchComparer>>(cellsWide)
+        for (let i = 0; i < arr.length; i++) {
+            arr[i] = new Array<MatchComparer>(cellsHigh);
+            for (let j = 0; j < cellsHigh; j++) {
+                arr[i][j] = defaultEntry(i as GU, j as GU);
+            }
+        }
+        return arr;
+    }
+
+    public forEach(handler: (gX: GU, gY: GU, compareTo: MatchComparer) => false | void): void {
+        for (let i = 0; i < this.gu_cellsWide; i++) {
+            for (let j = 0; j < this.gu_cellsHigh; j++) {
+                let compareTo: MatchComparer = this.definitionArray[i][j];
+                let result = handler(i as GU, j as GU, compareTo)
+                if (result === false)
+                {
+                    return;
+                }
+            }
+        }
+    }
+
+    public static createMatchDefinition(definitionSubgrid: Subgrid): MatchDefinition
+    {
+        return new MatchDefinition(
+            definitionSubgrid.boundary.gu_cellsWide, definitionSubgrid.boundary.gu_cellsHigh,
+            (gX: GU, gY: GU) => {
+                let subgridCell = definitionSubgrid.cellAtOffset(gX, gY) as any;
+                if (subgridCell.borderColour === 'red')
+                {
+                    return notEquals(subgridCell)
+                }
+                else
+                {
+                    return equals(subgridCell)
+                }
+            });
+    }
+}
+
+function notEquals(value: Cell): MatchComparer
+{
+    if (value === WILDCARD_CELL)
+    {
+        return (other_value: Cell) => false;
+    }
+    else
+    {
+        return (other_value: Cell) => ! value.contentEquals(other_value);
+    }
+}
+
+function equals(value: Cell): MatchComparer
+{
+    if (value === WILDCARD_CELL)
+    {
+        return (other_value: Cell) => true;
+    }
+    else
+    {
+        return (other_value: Cell) => value.contentEquals(other_value);
+    }
+}

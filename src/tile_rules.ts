@@ -390,8 +390,8 @@ function runApp() {
                             let searchSubgrid = getSubgridByName(canvas.gridId(editorGrid, canvasLayout));
                             // console.log("searchSubgrid", searchSubgrid)
                             let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary)
-                            let matchIteratorSource = searchSubgrid.grid.matches(
-                                [new Subgrid(editorGrid, dataBoundary)]);
+                            let matchDefinition: MatchDefinition = MatchDefinition.createMatchDefinition(new Subgrid(editorGrid, dataBoundary))
+                            let matchIteratorSource = searchSubgrid.grid.matches([matchDefinition]);
                             if (matchIterators[canvas.memoryState] === undefined)
                             {
                                 matchIterators[canvas.memoryState] = []

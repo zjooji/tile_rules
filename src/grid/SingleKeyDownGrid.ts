@@ -56,7 +56,10 @@ export class SingleKeyDownGrid extends BinaryGrid
     }
 
     applyRules(gridModifiers: GridModifer[]): void {
-        throw new Error("Method not implemented.");
+        if (gridModifiers.length > 0)
+        {
+            throw new Error("Unable to update single key grid.");
+        }
     }
 
     cancelStep(): void {

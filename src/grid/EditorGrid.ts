@@ -17,6 +17,7 @@ import { SingleKeyDownGrid } from "./SingleKeyDownGrid";
 import { DragAndDropGrid } from "./DragAndDropGrid";
 import { Grid } from "./Grid";
 import { CellLayout } from "../layout/CellLayout";
+import { MatchDefinition } from "../engine/MatchDefinition";
 
 export let editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor");
 let topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -202,12 +203,12 @@ export class EditorGrid extends ArrayGrid
         this.backupGrid = createGrid(gu_width, gu_height, (gX, gY) => new RectCell("white", "white"))
     }
 
-    matches(ruleSubgrids: Subgrid[]): (() => MatchIterator)[] {
+    matches(matchDefinitions: MatchDefinition[]): (() => MatchIterator)[] {
         // Currently only allow rules to apply to the main area
         // because the co
         let mainLayout = this.activeGridLayouts["main"]
         let mainAreaBoundary = mainLayout ? mainLayout.bindingBoundary: undefined;
-        return findMatches(this, ruleSubgrids, mainAreaBoundary, mainAreaBoundary);
+        return findMatches(this, matchDefinitions, mainAreaBoundary, mainAreaBoundary);
     }
 
     copyActiveToInactive(): void {

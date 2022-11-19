@@ -4,6 +4,7 @@ import { RectCell } from "../cell/RectCell";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { ACTIVE_CELL, DEFAULT_CELL, GridCoordinate, GRID_HEIGHT, GRID_WIDTH, GU } from "../common";
 import { GridModifer } from "../engine/GridModifier";
+import { MatchDefinition } from "../engine/MatchDefinition";
 import { MatchResult } from "../engine/MatchResult";
 import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 import { editorGrid } from "../tile_rules";
@@ -35,7 +36,7 @@ export class DragAndDropGrid implements Grid
         return DragAndDropGrid.instance;
     }
 
-    matches(ruleSubgrids: Subgrid[]): Array<() => MatchIterator> {
+    matches(matchDefinitions: MatchDefinition[]): Array<() => MatchIterator> {
         throw new Error("Method not implemented.");
     }
 

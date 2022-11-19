@@ -5,11 +5,12 @@ import { MatchResult } from "../engine/MatchResult";
 import { GridModifer } from "../engine/GridModifier";
 import { GU } from "../common";
 import { GridCell, MatchIterator } from "./utils";
+import { MatchDefinition } from "../engine/MatchDefinition";
 
 export interface Grid
 {
     id: string;
-    matches(ruleSubgrids: Subgrid[]): Array<() => MatchIterator>;
+    matches(ruleDefinitions: MatchDefinition[]): Array<() => MatchIterator>;
     applyRules(gridModifiers: GridModifer[]): void;
     cancelStep(): void;
     forEachInBox(boundingBox: CellRectBoundary|null, handler: (gu_x: GU, gu_y: GU, cell: Cell) => void|false): void;

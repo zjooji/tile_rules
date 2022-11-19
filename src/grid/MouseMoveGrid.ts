@@ -7,6 +7,7 @@ import { Grid } from "./Grid";
 import { Subgrid } from "./Subgrid";
 import { getEditorGridCoordinate, editorGrid } from "../tile_rules";
 import { GridCell, MatchIterator, matchResultArrayIterator, verticalGridCellIterator, wrapIteratorSource } from "./utils";
+import { MatchComparer, MatchDefinition } from "../engine/MatchDefinition";
 
 let next: () => MatchResult|undefined;
 
@@ -41,18 +42,18 @@ export class MouseMoveGrid implements Grid
         return MouseMoveGrid.instance;
     }
 
-    matches(ruleSubgrids: Subgrid[]): (() => MatchIterator)[] {
+    matches(matchDefinitions: MatchDefinition[]): (() => MatchIterator)[] {
         let matches: MatchResult[] = [];
-        let matchIterators: (() => MatchIterator)[] = Array(ruleSubgrids.length);
+        let matchIterators: (() => MatchIterator)[] = Array(matchDefinitions.length);
         // PERF: Might be worth it to record rules
         //       that are known to match only a single
         //       black square to save on checking this
         //       everytime
         let matchLocations = Array<MatchResult>()
-        for (let i = 0; i < ruleSubgrids.length; i++)
+        for (let i = 0; i < matchDefinitions.length; i++)
         {
             matchLocations[i] = undefined;
-            let ruleSubgrid = ruleSubgrids[i];
+            let matchDefinition = matchDefinitions[i];
             //  Note this method doesn't properly handle
             //  matching of all white cells or wilcards
             //  will need to adjust the approach here
@@ -60,8 +61,10 @@ export class MouseMoveGrid implements Grid
             let bgOnlyCount = 0
             let bothCount = 0
             let matchesPossible = true;
-            ruleSubgrid.grid.forEachInBox(ruleSubgrid.boundary, (gX: GU, gY: GU, cell: Cell) => {
-                if (cell.contentEquals(ACTIVE_CELL))
+            matchDefinition.forEach((gX: GU, gY: GU, compareTo: MatchComparer) => {
+                let matchesActive = compareTo(ACTIVE_CELL);
+                let matchesDefault = compareTo(DEFAULT_CELL);
+                if (matchesActive && ! matchesDefault)
                 {
                     if (mouseOnlyPoint === undefined)
                     {
@@ -73,11 +76,11 @@ export class MouseMoveGrid implements Grid
                         return false;
                     }
                 }
-                else if (cell.contentEquals(DEFAULT_CELL))
+                else if (! matchesActive && matchesDefault)
                 {
                     bgOnlyCount += 1;
                 }
-                else if (cell.contentEquals(WILDCARD_CELL))
+                else if (matchesActive && matchesDefault)
                 {
                     bothCount += 1;
                 }
@@ -100,7 +103,7 @@ export class MouseMoveGrid implements Grid
                 else if (mouseOnlyPoint === undefined)
                 {
                     let applyBoundary = new CellRectBoundary(0 as GU, 0 as GU, editorGrid.gu_width, editorGrid.gu_height);
-                    matchIterators[i] = findMatches(this, [ruleSubgrid], applyBoundary, undefined)[0]
+                    matchIterators[i] = findMatches(this, [matchDefinition], applyBoundary, undefined)[0]
                 }
             }
 

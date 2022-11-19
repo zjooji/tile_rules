@@ -8,7 +8,7 @@ import { GU } from "../common";
 export class SubgridContainer extends CellLayout implements CellFlexElement
 {
 
-    subgrid: Subgrid;
+    public subgrid: Subgrid;
 
     constructor(name: string, subgrid: Subgrid)
     {

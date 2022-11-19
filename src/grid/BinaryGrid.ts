@@ -8,6 +8,7 @@ import { Grid } from "./Grid";
 import { Subgrid } from "./Subgrid";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
 import { RectCell } from "../cell/RectCell";
+import { MatchComparer, MatchDefinition } from "../engine/MatchDefinition";
 
 export const BINARY_ON_CELL = new RectCell(COLOR_GREY, "black")//new IconCell(COLOR_GREY, "tick");
 export const BINARY_OFF_CELL = new RectCell(COLOR_GREY, "white")//new IconCell(COLOR_GREY, "cross");
@@ -98,44 +99,41 @@ export abstract class BinaryGrid implements Grid
 
     abstract gridValue: Cell;
 
-    private getBinaryMatchType(ruleSubgrid: Subgrid): BinaryMatchType
+    private getBinaryMatchType(matchDefinition: MatchDefinition): BinaryMatchType
     {
         let matchType: BinaryMatchType | undefined = undefined;
-        for (let xOffset = 0; xOffset < ruleSubgrid.boundary.gu_cellsWide; xOffset++)
-        {
-            for (let yOffset = 0; yOffset < ruleSubgrid.boundary.gu_cellsHigh; yOffset++)
+        matchDefinition.forEach((i: GU, j: GU, compareTo: MatchComparer) => {
+            let thisMatch: BinaryMatchType;
+            let matchesOffCell = compareTo(BINARY_OFF_CELL)
+            let matchesOnCell = compareTo(BINARY_ON_CELL)
+            if (matchesOffCell && ! matchesOnCell)
             {
-                let cell = ruleSubgrid.grid.cellAt(
-                    ruleSubgrid.boundary.gu_x + xOffset as GU,
-                    ruleSubgrid.boundary.gu_y + yOffset as GU)
-                let thisMatch: BinaryMatchType;
-                if (cell.contentEquals(BINARY_OFF_CELL))
-                {
-                    thisMatch = BinaryMatchType.MATCH_OFF
-                }
-                else if (cell.contentEquals(BINARY_ON_CELL))
-                {
-                    thisMatch = BinaryMatchType.MATCH_ON;
-                }
-                else if (cell.contentEquals(WILDCARD_CELL))
-                {
-                    thisMatch = BinaryMatchType.MATCH_ALL;
-                }
-                else
-                {
-                    return BinaryMatchType.NO_MATCH;
-                }
-
-                if (matchType == undefined || matchType === BinaryMatchType.MATCH_ALL)
-                {
-                    matchType = thisMatch;
-                }
-                else if (thisMatch !== matchType)
-                {
-                    return BinaryMatchType.NO_MATCH;
-                }
+                thisMatch = BinaryMatchType.MATCH_OFF
             }
-        }
+            else if (! matchesOffCell && matchesOnCell)
+            {
+                thisMatch = BinaryMatchType.MATCH_ON;
+            }
+            else if (matchesOffCell && matchesOnCell)
+            {
+                thisMatch = BinaryMatchType.MATCH_ALL;
+            }
+            else
+            {
+                thisMatch = BinaryMatchType.NO_MATCH
+                return false;
+            }
+
+            if (matchType === undefined || matchType === BinaryMatchType.MATCH_ALL)
+            {
+                matchType = thisMatch;
+            }
+            else if (thisMatch !== matchType)
+            {
+                thisMatch = BinaryMatchType.NO_MATCH
+                return false;
+            }
+        })
         if (matchType === undefined)
         {
             matchType = BinaryMatchType.NO_MATCH
@@ -143,13 +141,13 @@ export abstract class BinaryGrid implements Grid
         return matchType;
     }
 
-    matches(ruleSubgrids: Subgrid[]): Array<() => MatchIterator>
+    matches(matchDefinitions: MatchDefinition[]): Array<() => MatchIterator>
     {
-        let matchIterators: Array<() => MatchIterator> = Array<(() => MatchIterator)>(ruleSubgrids.length);
-        for (let i = 0; i < ruleSubgrids.length; i++)
+        let matchIterators: Array<() => MatchIterator> = Array<(() => MatchIterator)>(matchDefinitions.length);
+        for (let i = 0; i < matchDefinitions.length; i++)
         {
-            let ruleSubgrid = ruleSubgrids[i]
-            let matchType = this.getBinaryMatchType(ruleSubgrid);
+            let matchDefinition = matchDefinitions[i]
+            let matchType = this.getBinaryMatchType(matchDefinition);
             if (this.gridValue !== BINARY_ON_CELL && this.gridValue !== BINARY_OFF_CELL)
             {
                 throw "BinaryGrid should only return BINARY_ON_VALUE or BINARY_OFF_VALUE from gridValue"

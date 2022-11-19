@@ -7,6 +7,7 @@ import { Subgrid } from "./Subgrid";
 import { GridModifer } from "../engine/GridModifier";
 import { RectCell } from "../cell/RectCell";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
+import { MatchDefinition } from "../engine/MatchDefinition";
 
 export class ArrayGrid implements Grid
 {
@@ -50,11 +51,11 @@ export class ArrayGrid implements Grid
         return verticalGridCellIterator(this, boundingBox);
     }
 
-    matches(ruleSubgrids: Subgrid[]): Array<() => MatchIterator> {
+    matches(matchDefinitions: MatchDefinition[]): Array<() => MatchIterator> {
         // TODO: do a precheck for if the application of a rule will
         //       result in a rule being applied that is out of bounds
         let applyBoundary = new CellRectBoundary(0 as GU, 0 as GU, this.gu_width, this.gu_height);
-        return findMatches(this, ruleSubgrids, undefined, applyBoundary);
+        return findMatches(this, matchDefinitions, undefined, applyBoundary);
     }
 
     copyActiveToInactive()
