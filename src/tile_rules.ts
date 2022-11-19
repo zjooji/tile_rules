@@ -1,25 +1,23 @@
 "use strict";
-import {COLOR_GREY, GridMouseEvent, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, WILDCARD_CELL, PX, GU} from './common';
-// Cells
-import {Cell, LayoutBinding} from './cell/Cell';
-import {IconCell} from './cell/IconCell';
-import {RectCell} from './cell/RectCell';
-import { CellFlexContainer, CellFlexElement } from './layout/CellFlexContainer';
-import { CellRectBoundary } from './CellRectBoundary';
-import { CellRuleCanvas } from './layout/CellRuleCanvas';
-import { Grid } from './grid/Grid';
-import { DebugOptions, paintGrid, EditorGrid, getSubgridByName, addRule, addGridTab, addGrid, eachKnownSubgrid } from './grid/EditorGrid';
-import { Subgrid } from './grid/Subgrid';
+
+import { Cell, LayoutBinding } from './cell/Cell';
+import { IconCell } from './cell/IconCell';
+import { RectCell } from './cell/RectCell';
+import { COLOR_GREY, GridMouseEvent, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, WILDCARD_CELL, PX, GU} from './common';
 import { GridModifer } from './engine/GridModifier';
-import { PaintInterpolater } from './PaintInterpolater';
-import { DragAndDropGrid } from './grid/DragAndDropGrid';
-import { RuleElement, RULE_ELEMENT_PREFIX } from './layout/RuleElement';
 import { MatchResult } from './engine/MatchResult';
+import { ArrayGrid } from './grid/ArrayGrid';
+import { DragAndDropGrid } from './grid/DragAndDropGrid';
+import { DebugOptions, paintGrid, EditorGrid, getSubgridByName, addRule, addGridTab, addGrid, eachKnownSubgrid } from './grid/EditorGrid';
+import { Grid } from './grid/Grid';
+import { Subgrid } from './grid/Subgrid';
 import { MatchIterator } from './grid/utils';
 import { icons } from './icons';
-import { ArrayGrid } from './grid/ArrayGrid';
+import { CellFlexContainer, CellFlexElement } from './layout/CellFlexContainer';
+import { CellRuleCanvas } from './layout/CellRuleCanvas';
+import { RuleElement, RULE_ELEMENT_PREFIX } from './layout/RuleElement';
+import { PaintInterpolater } from './PaintInterpolater';
 
-export { icons } from './icons';
 // Cell areas
 
 // GETTING STARTED
@@ -27,7 +25,7 @@ export { icons } from './icons';
 // npx webpack watch
 // Then load the index.html file, changes made should automatically push to bundle.js
 
-let mouseButtonsDown: number = 0
+let mouseButtonsDown: number = 0;
 export let domCanvas: HTMLCanvasElement = document.querySelector('#glCanvas');
 
 const dummyCell = new RectCell("white", "white");
