@@ -108,7 +108,7 @@ export function addGrid(grid: Grid, subgrid: Subgrid | undefined = undefined)
     subgridLookup[grid.id] = subgrid;
 }
 
-export const MAIN_GRID_HEIGHT: GU = 39 as GU;
+export const MAIN_GRID_HEIGHT: GU = 37 as GU;
 export const MAIN_GRID_WIDTH: GU = 35 as GU;
 export let paintGrid = new ArrayGrid(
     'paintCanvas',
@@ -171,6 +171,18 @@ contentContainer.addElement(rulePanel);
 export function getSubgridByName(name: string)
 {
     return subgridLookup[name];
+}
+
+export function eachKnownSubgrid(processor_callback: (subgrid: Subgrid) => void)
+{
+    for (let name in subgridLookup)
+    {
+        if (! subgridLookup.hasOwnProperty(name))
+        {
+            continue;
+        }
+        processor_callback(subgridLookup[name]);
+    }
 }
 
 export class EditorGrid extends ArrayGrid
