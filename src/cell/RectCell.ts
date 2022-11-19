@@ -7,7 +7,7 @@ export class RectCell extends Cell implements IDrawable, ICloneable {
                 public fillColour: string = "white") {
         super();
     }
-    
+
     clone() {
         return new RectCell(this.borderColour, this.fillColour);
     }

@@ -1,11 +1,17 @@
 "use strict";
 
+// GETTING STARTED
+// Ok, so if you haven't looked at this in a while just run
+// npx webpack watch
+// Then load the index.html file, changes made should automatically push to bundle.js
+
+import { COLOR_GREY, GridMouseEvent, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, PX, GU} from './common';
 import { Cell, LayoutBinding } from './cell/Cell';
 import { IconCell } from './cell/IconCell';
 import { RectCell } from './cell/RectCell';
-import { COLOR_GREY, GridMouseEvent, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, WILDCARD_CELL, PX, GU} from './common';
 import { GridModifer } from './engine/GridModifier';
 import { MatchResult } from './engine/MatchResult';
+import { MatchDefinition } from './engine/MatchDefinition';
 import { ArrayGrid } from './grid/ArrayGrid';
 import { DragAndDropGrid } from './grid/DragAndDropGrid';
 import { DebugOptions, paintGrid, EditorGrid, getSubgridByName, addRule, addGridTab, addGrid, eachKnownSubgrid } from './grid/EditorGrid';
@@ -18,12 +24,7 @@ import { CellRuleCanvas } from './layout/CellRuleCanvas';
 import { RuleElement, RULE_ELEMENT_PREFIX } from './layout/RuleElement';
 import { PaintInterpolater } from './PaintInterpolater';
 
-// Cell areas
-
-// GETTING STARTED
-// Ok, so if you haven't looked at this in a while just run
-// npx webpack watch
-// Then load the index.html file, changes made should automatically push to bundle.js
+export { icons } from './icons';
 
 let mouseButtonsDown: number = 0;
 export let domCanvas: HTMLCanvasElement = document.querySelector('#glCanvas');

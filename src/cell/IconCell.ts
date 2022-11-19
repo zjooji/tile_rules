@@ -7,7 +7,7 @@ export class IconCell extends Cell implements ICloneable {
 
     image: HTMLImageElement;
 
-    constructor(public borderColour: string, public imageId: string, public backgroundColor: string = "purple") {
+    constructor(public borderColour: string, public imageId: string, public backgroundColour: string = "purple") {
         super();
         let element = document.querySelector('img#' + imageId)
         if (element === null || element === undefined)
@@ -25,13 +25,13 @@ export class IconCell extends Cell implements ICloneable {
     }
 
     clone() {
-        return new IconCell(this.borderColour, this.imageId, this.backgroundColor);
+        return new IconCell(this.borderColour, this.imageId, this.backgroundColour);
     }
 
     public draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number) {
         let pX = cellX * px_cellWidth;
         let pY = cellY * px_cellHeight;
-        ctxt.fillStyle = this.backgroundColor;
+        ctxt.fillStyle = this.backgroundColour;
         ctxt.fillRect(pX + 1, pY + 1, px_cellWidth - 2, px_cellHeight - 2);
 
         ctxt.lineCap = "butt";
