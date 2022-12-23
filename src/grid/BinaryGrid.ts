@@ -138,6 +138,26 @@ export abstract class BinaryGrid implements Grid
         {
             matchType = BinaryMatchType.NO_MATCH
         }
+
+        if (matchDefinition.inverseMatch)
+        {
+            if (matchType === BinaryMatchType.NO_MATCH)
+            {
+                matchType = BinaryMatchType.MATCH_ALL;
+            }
+            else if (matchType === BinaryMatchType.MATCH_ON)
+            {
+                matchType = BinaryMatchType.MATCH_OFF
+            }
+            else if (matchType === BinaryMatchType.MATCH_OFF)
+            {
+                matchType = BinaryMatchType.MATCH_ON;
+            }
+            else if (matchType == BinaryMatchType.MATCH_ALL)
+            {
+                matchType = BinaryMatchType.NO_MATCH;
+            }
+        }
         return matchType;
     }
 

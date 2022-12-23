@@ -15,7 +15,7 @@ import { Grid } from "../grid/Grid";
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
 
-type MouseDownStatus = 'painting' | 'resizing' | 'addButtonDown' | 'closeButtonDown' | 'memoryButtonDown' | 'na';
+type MouseDownStatus = 'painting' | 'resizing' | 'addButtonDown' | 'closeButtonDown' | 'memoryButtonDown' | 'matchButtonDown' | 'na';
 
 export const DEFAULT_CANVAS_WIDTH = 6 as GU;
 export const DEFAULT_CANVAS_HEIGHT = 6 as GU;
@@ -26,7 +26,9 @@ export class CellRuleCanvas implements IUpdateGrid
     preResizeGrid: Cell[][] | undefined = undefined;
     mouseDownStatus: MouseDownStatus = 'na';
     paintInterpolater:  PaintInterpolater;
+    // TODO: convert memoryState to something that can load itself from the current grid (for save / load)
     memoryState: number = 1;
+    toggleMatchButton: boolean = false;
     public static readonly TOGGLED_MEMORY_STATES: number = 4
     public onAddEvent = new TileEvent<CellRuleCanvas>()
     public onCloseEvent = new TileEvent<CellRuleCanvas>()
@@ -74,6 +76,8 @@ export class CellRuleCanvas implements IUpdateGrid
     private static readonly CELL_RULE_MEMORY_3: IconCell = new IconCell("white", "memory3", "yellow");
     private static readonly CELL_RULE_MEMORY_4: IconCell = new IconCell("white", "memory4", "yellow");
     private static readonly CELL_RULE_MEMORY_5: IconCell = new IconCell("white", "memory5", "yellow");
+    private static readonly MATCH_ICON = new IconCell(COLOR_GREY, "match")
+    private static readonly NO_MATCH_ICON = new IconCell(COLOR_GREY, "noMatch")
 
     mousedown(gmEvent: GridMouseEvent)
     {
@@ -101,6 +105,11 @@ export class CellRuleCanvas implements IUpdateGrid
         {
             console.log("memoryButton down");
             this.mouseDownStatus = 'memoryButtonDown';
+        }
+        else if (gmEvent.cellAreaOffset.gY === this.topData && gmEvent.cellAreaOffset.gX === this.nearBorder)
+        {
+            console.log("match button down");
+            this.mouseDownStatus = 'matchButtonDown';
         }
         else if (gmEvent.cellAreaOffset.gX >= this.nearData && gmEvent.cellAreaOffset.gX <= this.farData &&
                  gmEvent.cellAreaOffset.gY >= this.topData && gmEvent.cellAreaOffset.gY <= this.bottomData)
@@ -159,6 +168,13 @@ export class CellRuleCanvas implements IUpdateGrid
         {
             this.memoryState = (this.memoryState + 1) % CellRuleCanvas.TOGGLED_MEMORY_STATES;
         }
+        else if (this.mouseDownStatus === 'matchButtonDown' &&
+                 !DragAndDropGrid.getInstance().is_dragging() &&
+                 gu_offset.gY === this.topData &&
+                 gu_offset.gX === this.nearBorder)
+        {
+            this.toggleMatchButton = ! this.toggleMatchButton;
+        }
         this.mouseDownStatus = null;
         document.removeEventListener("mouseup", mouseupHandler);
         mouseupHandler = undefined;
@@ -198,7 +214,7 @@ export class CellRuleCanvas implements IUpdateGrid
                     this.paintInterpolater.paintTo(e, editorGrid, editorGrid.activeGridLayouts["editor"].bindingBoundary)
                 }
             }
-            else if (this.mouseDownStatus !== 'addButtonDown' &&  this.mouseDownStatus !== 'closeButtonDown' && this.mouseDownStatus !== 'memoryButtonDown')
+            else if (this.mouseDownStatus === null || this.mouseDownStatus === undefined || ! (this.mouseDownStatus.indexOf("ButtonDown") > 0))
             {
                 throw "Unexpected mouseDownStatus encountered " + this.mouseDownStatus;
             }
@@ -283,6 +299,33 @@ export class CellRuleCanvas implements IUpdateGrid
                         console.warn("Unexpected memoryState encountered", this.memoryState);
                     }
                 }
+                else if (gu_y === this.topData && gu_x === this.nearBorder)
+                {
+                    if (priorLayout === undefined)
+                    {
+                        grid[gridX][gridY] = CellRuleCanvas.MATCH_ICON.clone();
+                    }
+                    else
+                    {
+                        let priorX = priorLayout.bindingBoundary.gu_x + gu_x;
+                        let priorY = priorLayout.bindingBoundary.gu_y + gu_y;
+
+                        let matchState =  ro_priorGrid[priorX][priorY];
+                        if (this.toggleMatchButton)
+                        {
+                            if (matchState.contentEquals(CellRuleCanvas.MATCH_ICON))
+                            {
+                                matchState = CellRuleCanvas.NO_MATCH_ICON.clone();
+                            }
+                            else
+                            {
+                                matchState = CellRuleCanvas.MATCH_ICON.clone();
+                            }
+                            this.toggleMatchButton = false;
+                        }
+                        grid[gridX][gridY] = matchState;
+                    }
+                }
                 else if (gu_y === this.bottomBorder && gu_x === this.nearBorder)
                 {
                     grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_ADD.clone();
@@ -365,6 +408,27 @@ export class CellRuleCanvas implements IUpdateGrid
         {
             return undefined;
         }
+    }
+
+    inverseMatch(grid: Grid, layoutBoundary: CellRectBoundary): boolean
+    {
+        if (! layoutBoundary)
+        {
+            return false;
+        }
+        let cell = grid.cellAt(
+            layoutBoundary.gu_x + this.nearBorder as GU,
+            layoutBoundary.gu_y + this.topData as GU
+        )
+        if (cell.contentEquals(CellRuleCanvas.NO_MATCH_ICON))
+        {
+            return true;
+        }
+        else if (! cell.contentEquals(CellRuleCanvas.MATCH_ICON))
+        {
+            console.warn("Encountered unexpected inverseMatch cell", cell, grid, layoutBoundary)
+        }
+        return false;
     }
 
     forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void): void {

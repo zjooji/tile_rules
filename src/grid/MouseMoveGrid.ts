@@ -64,6 +64,13 @@ export class MouseMoveGrid implements Grid
             matchDefinition.forEach((gX: GU, gY: GU, compareTo: MatchComparer) => {
                 let matchesActive = compareTo(ACTIVE_CELL);
                 let matchesDefault = compareTo(DEFAULT_CELL);
+                if (matchDefinition.inverseMatch)
+                {
+                    let swapTemp = matchesActive;
+                    matchesActive = matchesDefault;
+                    matchesDefault = swapTemp
+                }
+
                 if (matchesActive && ! matchesDefault)
                 {
                     if (mouseOnlyPoint === undefined)

@@ -5,7 +5,7 @@ import { Grid } from './grid/Grid';
 import { IconCell } from './cell/IconCell';
 import { MatchResult } from './engine/MatchResult';
 import { RectCell } from './cell/RectCell';
-import { GridCell, MatchIterator } from './grid/utils';
+import { GridCell, MatchIterator, priorTo } from './grid/utils';
 import { MatchComparer, MatchDefinition } from './engine/MatchDefinition';
 
 export const GRID_WIDTH: GU = 90 as GU;
@@ -187,8 +187,59 @@ export function findMatches(grid: Grid, matchDefinitions: MatchDefinition[], app
             }
             return matchIterator;
         }
+        if (matchDefinition.inverseMatch)
+        {
+            matchIterators[i] = inverseMatches(grid, boundingBox, matchIterators[i], i);
+        }
     }
     return matchIterators;
+}
+
+function inverseMatches(grid: Grid, boundingBox: CellRectBoundary, matchIteratorFunc: () => MatchIterator, index: number): () => MatchIterator
+{
+    let inverseIteratorFunc: () => MatchIterator = () => {
+        let matchIterator = matchIteratorFunc()
+        let gridIterator = grid.cellIterator(boundingBox);
+        let matchCell = matchIterator.next();
+        let inverseIterator = {
+            next: function(): {value: MatchResult|undefined, done: boolean} {
+                let gridCell = gridIterator.next();
+                while (! gridCell.done && ! matchCell.done && matchCell.value.gX === gridCell.value.gX && matchCell.value.gY === gridCell.value.gY)
+                {
+                    matchCell = matchIterator.next()
+                    gridCell = gridIterator.next()
+                }
+                if (gridCell.done)
+                {
+                    return {
+                        value: undefined,
+                        done: true
+                    };
+                }
+                else if (matchCell.done || priorTo(gridCell.value, matchCell.value) )
+                {
+                    return {
+                        value: {
+                            index: index,
+                            gX: gridCell.value.gX,
+                            gY: gridCell.value.gY
+                        },
+                        done: false
+                    };
+                }
+                else
+                {
+                    console.error("Unexpected state in inverseMatches", gridCell, matchCell)
+                    throw "inverseMatches encountered unexpected state";
+                }
+            },
+            expectedMatches: function(): number {
+                return boundingBox.gu_cellsWide * boundingBox.gu_cellsHigh + matchIterator.expectedMatches()
+            }
+        }
+        return inverseIterator
+    }
+    return inverseIteratorFunc;
 }
 
 export class TileEvent<T>

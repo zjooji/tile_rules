@@ -389,13 +389,11 @@ function runApp() {
                         let canvasLayout = editorGrid.activeGridLayouts[canvas.name]
                         if (canvasLayout !== undefined)
                         {
-                            let searchSubgrid = getSubgridByName(canvas.gridId(editorGrid, canvasLayout));
-                            // console.log("searchSubgrid", searchSubgrid)
                             let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary)
                             let matchingSubgrid = new Subgrid(editorGrid, dataBoundary)
                             // TODO: replaceme
                             // This currently disables a rule if the first before canvas is all white
-                            // It's hacky but has been working well enough so far, we it should be replaced at some point though
+                            // It's hacky but has been working well enough so far, it should be replaced at some point
                             if (! firstCanvasChecked)
                             {
                                 let allWhite = true;
@@ -412,7 +410,12 @@ function runApp() {
                                 }
                                 firstCanvasChecked = true;
                             }
-                            let matchDefinition: MatchDefinition = MatchDefinition.createMatchDefinition(matchingSubgrid)
+                            // Get iterators for the matches in the grids we are searching, store those
+                            // results per memory state to make it easier to follow through to positionally "and" the
+                            // results for any memory states that have more than one related match definition
+                            let searchSubgrid = getSubgridByName(canvas.gridId(editorGrid, canvasLayout));
+                            let inverseMatch = canvas.inverseMatch(matchingSubgrid.grid, canvasLayout.bindingBoundary);
+                            let matchDefinition: MatchDefinition = MatchDefinition.createMatchDefinition(matchingSubgrid, inverseMatch);
                             let matchIteratorSource = searchSubgrid.grid.matches([matchDefinition]);
                             if (matchIterators[canvas.memoryState] === undefined)
                             {
@@ -422,7 +425,6 @@ function runApp() {
                         }
                     });
                     let potentialMatches = true;
-                    // for (let memoryNumber = 0; memoryNumber < CellRuleCanvas.TOGGLED_MEMORY_STATES; memoryNumber++)
                     for (let memoryKey in matchIterators)
                     {
                         let memoryNumber = parseInt(memoryKey);
@@ -453,16 +455,17 @@ function runApp() {
                         if (matchIterators[memoryNumber].length > 0)
                         {
                             let nextMatch = matchIterators[memoryNumber][0].next();
-                            // if (i == 0)
-                            // {
-                            //     console.log(nextMatch)
-                            // }
+
                             while (! nextMatch.done)
                             {
                                 ruleMatches.push(nextMatch.value);
                                 nextMatch = matchIterators[memoryNumber][0].next();
                             }
                         }
+                        //TODO: PERF have a deferred anding process (as opposed to this "Materialized" version)
+                        //           which we apply to memory states that don't have after canvases. Yhat way
+                        //           we can early exit and not compute the and results for entire grids
+                        //           when all we really need is proof of existence for at least one match
                         for (let i = 1; i < matchIterators[memoryNumber].length && ruleMatches.length > 0; i++)
                         {
                             if (matchIterators[memoryNumber][i].matchesAllCells)
@@ -487,7 +490,7 @@ function runApp() {
                             }
                         }
                     }
-                    // console.log("ruleMatches", ruleMatches)
+
                     if (potentialMatches)
                     {
                         for (let [canvasGridId, gridModifier] of potentialGridModifiers)

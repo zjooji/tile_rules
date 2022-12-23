@@ -18,6 +18,12 @@ export interface MatchIterator
 
 export type GridCell = GridCoordinate & {cell: Cell};
 
+export function priorTo(a: GridCoordinate, b: GridCoordinate)
+{
+    // Returns boolean indicating if a is prior to b in processsing order or not
+    return a.gX < b.gX || (a.gX === b.gX && a.gY < b.gY)
+}
+
 export function horizontalGridCellIterator(grid: Grid, boundingBox: CellRectBoundary=undefined): Iterator<GridCell, undefined>
 {
     let gu_x = boundingBox ? boundingBox.gu_x : 0 as GU,

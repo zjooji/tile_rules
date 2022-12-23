@@ -2,6 +2,7 @@ import { Cell } from "../cell/Cell"
 import { CellRectBoundary } from "../CellRectBoundary";
 import { createGrid, GU, WILDCARD_CELL } from "../common";
 import { Subgrid } from "../grid/Subgrid";
+import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 
 export type MatchComparer = (cellValue: Cell) => boolean
 
@@ -9,7 +10,7 @@ export class MatchDefinition
 {
     definitionArray: MatchComparer[][];
 
-    private constructor(public gu_cellsWide: GU, public gu_cellsHigh: GU, defaultEntry: (gX: GU, gY: GU) => MatchComparer)
+    private constructor(public gu_cellsWide: GU, public gu_cellsHigh: GU, defaultEntry: (gX: GU, gY: GU) => MatchComparer, public inverseMatch: boolean)
     {
         this.definitionArray = MatchDefinition.createDefinitionArray(gu_cellsWide, gu_cellsHigh, defaultEntry)
     }
@@ -38,12 +39,13 @@ export class MatchDefinition
         }
     }
 
-    public static createMatchDefinition(definitionSubgrid: Subgrid): MatchDefinition
+    public static createMatchDefinition(definitionSubgrid: Subgrid, inverseMatch: boolean): MatchDefinition
     {
         return new MatchDefinition(
             definitionSubgrid.boundary.gu_cellsWide, definitionSubgrid.boundary.gu_cellsHigh,
             (gX: GU, gY: GU) => {
                 let subgridCell = definitionSubgrid.cellAtOffset(gX, gY) as any;
+                // TODO: Remove this once you are confident it's unnecessary
                 if (subgridCell.borderColour === 'red')
                 {
                     return notEquals(subgridCell)
@@ -52,7 +54,7 @@ export class MatchDefinition
                 {
                     return equals(subgridCell)
                 }
-            });
+            }, inverseMatch);
     }
 }
 
