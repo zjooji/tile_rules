@@ -1,6 +1,6 @@
 "use strict"
 
-import { createGrid, COLOR_GREY, GridMouseEvent, GU, TileEvent } from "../common";
+import { createGrid, COLOR_GREY, GridMouseEvent, GU, TileEvent, GridCoordinate } from "../common";
 import { domCanvas, getEventCanvasCoordinate, editorGrid, getEditorGridCoordinate } from "../tile_rules";
 import { Cell, LayoutBinding, IUpdateGrid } from "../cell/Cell";
 import { IconCell } from "../cell/IconCell";
@@ -27,9 +27,9 @@ export class CellRuleCanvas implements IUpdateGrid
     mouseDownStatus: MouseDownStatus = 'na';
     paintInterpolater:  PaintInterpolater;
     // TODO: convert memoryState to something that can load itself from the current grid (for save / load)
-    memoryState: number = 1;
+    memoryState: number = 2;
     toggleMatchButton: boolean = false;
-    public static readonly TOGGLED_MEMORY_STATES: number = 4
+    public static readonly TOGGLED_MEMORY_STATES: number = 5
     public onAddEvent = new TileEvent<CellRuleCanvas>()
     public onCloseEvent = new TileEvent<CellRuleCanvas>()
     private static nextCanvasId = 0;
@@ -58,6 +58,7 @@ export class CellRuleCanvas implements IUpdateGrid
     get farData() { return this.gu_width - 3; };
     get topData() { return 2; };
     get bottomData() { return this.gu_height - 3; };
+    get memoryPosition(): GridCoordinate { return {gX: 0 as GU, gY: this.topDots as GU}};
 
     public static readonly CELL_ID: IconCell = new IconCell(COLOR_GREY, "paintCanvas");
     private static readonly CELL_EXPAND_ARROWS: IconCell = new IconCell(COLOR_GREY, "expandArrows", "cyan");
@@ -70,12 +71,15 @@ export class CellRuleCanvas implements IUpdateGrid
     private static readonly CELL_VERT_DOTS: IconCell = new IconCell("white", "verticalDots");
     private static readonly CELL_BODY_DEFAULT: RectCell = new RectCell(COLOR_GREY, "white");
     private static readonly CELL_RULE_GRID_POSITION: IconCell = new IconCell("white", "gridPosition");
-    private static readonly CELL_RULE_MEMORY_0: RectCell = new RectCell("white", "yellow")
-    private static readonly CELL_RULE_MEMORY_1: IconCell = new IconCell("white", "memory1", "yellow");
-    private static readonly CELL_RULE_MEMORY_2: IconCell = new IconCell("white", "memory2", "yellow");
-    private static readonly CELL_RULE_MEMORY_3: IconCell = new IconCell("white", "memory3", "yellow");
-    private static readonly CELL_RULE_MEMORY_4: IconCell = new IconCell("white", "memory4", "yellow");
-    private static readonly CELL_RULE_MEMORY_5: IconCell = new IconCell("white", "memory5", "yellow");
+    public static readonly MEMORY_STATE_NOT_EXISTS: number = 0;
+    public static readonly MEMORY_NONE: number = 1;
+    private static readonly CELL_RULE_NOT_EXISTS: IconCell = new IconCell("white", "cross", "yellow")
+    private static readonly CELL_RULE_MEMORY_1: RectCell = new RectCell("white", "yellow")
+    private static readonly CELL_RULE_MEMORY_2: IconCell = new IconCell("white", "memory1", "yellow");
+    private static readonly CELL_RULE_MEMORY_3: IconCell = new IconCell("white", "memory2", "yellow");
+    private static readonly CELL_RULE_MEMORY_4: IconCell = new IconCell("white", "memory3", "yellow");
+    private static readonly CELL_RULE_MEMORY_5: IconCell = new IconCell("white", "memory4", "yellow");
+    private static readonly CELL_RULE_MEMORY_6: IconCell = new IconCell("white", "memory5", "yellow");
     private static readonly MATCH_ICON = new IconCell(COLOR_GREY, "match")
     private static readonly NO_MATCH_ICON = new IconCell(COLOR_GREY, "noMatch")
 
@@ -276,7 +280,7 @@ export class CellRuleCanvas implements IUpdateGrid
                 {
                     if (this.memoryState === 0)
                     {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_0.clone();
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_NOT_EXISTS.clone();
                     }
                     else if (this.memoryState === 1)
                     {
@@ -293,6 +297,10 @@ export class CellRuleCanvas implements IUpdateGrid
                     else if (this.memoryState === 4)
                     {
                         grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_4.clone()
+                    }
+                    else if (this.memoryState === 5)
+                    {
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_5.clone();
                     }
                     else
                     {
@@ -410,7 +418,7 @@ export class CellRuleCanvas implements IUpdateGrid
         }
     }
 
-    inverseMatch(grid: Grid, layoutBoundary: CellRectBoundary): boolean
+    isMatchingInverse(grid: Grid, layoutBoundary: CellRectBoundary): boolean
     {
         if (! layoutBoundary)
         {

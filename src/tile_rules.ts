@@ -414,8 +414,8 @@ function runApp() {
                             // results per memory state to make it easier to follow through to positionally "and" the
                             // results for any memory states that have more than one related match definition
                             let searchSubgrid = getSubgridByName(canvas.gridId(editorGrid, canvasLayout));
-                            let inverseMatch = canvas.inverseMatch(matchingSubgrid.grid, canvasLayout.bindingBoundary);
-                            let matchDefinition: MatchDefinition = MatchDefinition.createMatchDefinition(matchingSubgrid, inverseMatch);
+                            let isMatchingInverse = canvas.isMatchingInverse(matchingSubgrid.grid, canvasLayout.bindingBoundary);
+                            let matchDefinition: MatchDefinition = MatchDefinition.createMatchDefinition(matchingSubgrid, isMatchingInverse);
                             let matchIteratorSource = searchSubgrid.grid.matches([matchDefinition]);
                             if (matchIterators[canvas.memoryState] === undefined)
                             {
@@ -459,6 +459,10 @@ function runApp() {
                             while (! nextMatch.done)
                             {
                                 ruleMatches.push(nextMatch.value);
+                                if (memoryNumber === CellRuleCanvas.MEMORY_NONE || memoryNumber === CellRuleCanvas.MEMORY_STATE_NOT_EXISTS)
+                                {
+                                    break;
+                                }
                                 nextMatch = matchIterators[memoryNumber][0].next();
                             }
                         }
@@ -466,27 +470,34 @@ function runApp() {
                         //           which we apply to memory states that don't have after canvases. Yhat way
                         //           we can early exit and not compute the and results for entire grids
                         //           when all we really need is proof of existence for at least one match
-                        for (let i = 1; i < matchIterators[memoryNumber].length && ruleMatches.length > 0; i++)
-                        {
-                            if (matchIterators[memoryNumber][i].matchesAllCells)
-                            {
-                                continue;
-                            }
-                            ruleMatches = andMatchResults(ruleMatches, matchIterators[memoryNumber][i]);
-                        }
                         potentialMatches = ruleMatches.length > 0;
-                        if (potentialMatches && afterCanvases[memoryNumber] && afterCanvases[memoryNumber].length > 0)
+                        if (memoryNumber === CellRuleCanvas.MEMORY_STATE_NOT_EXISTS)
                         {
-                            for (let canvas of afterCanvases[memoryNumber])
+                            potentialMatches = ruleMatches.length === 0;
+                        }
+                        else
+                        {
+                            for (let i = 1; i < matchIterators[memoryNumber].length && ruleMatches.length > 0; i++)
                             {
-                                let canvasLayout = editorGrid.activeGridLayouts[canvas.name];
-                                let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary);
-                                let gridModifier = {
-                                    applyPosition: ruleMatches,
-                                    toApply: new Subgrid(editorGrid, dataBoundary)
+                                if (matchIterators[memoryNumber][i].matchesAllCells)
+                                {
+                                    continue;
                                 }
-                                let canvasGridId = canvas.gridId(editorGrid, canvasLayout);
-                                potentialGridModifiers.push([canvasGridId, gridModifier])
+                                ruleMatches = andMatchResults(ruleMatches, matchIterators[memoryNumber][i]);
+                            }
+                            if (potentialMatches && afterCanvases[memoryNumber] && afterCanvases[memoryNumber].length > 0)
+                            {
+                                for (let canvas of afterCanvases[memoryNumber])
+                                {
+                                    let canvasLayout = editorGrid.activeGridLayouts[canvas.name];
+                                    let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary);
+                                    let gridModifier = {
+                                        applyPosition: ruleMatches,
+                                        toApply: new Subgrid(editorGrid, dataBoundary)
+                                    }
+                                    let canvasGridId = canvas.gridId(editorGrid, canvasLayout);
+                                    potentialGridModifiers.push([canvasGridId, gridModifier])
+                                }
                             }
                         }
                     }
