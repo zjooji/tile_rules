@@ -76,6 +76,7 @@ export abstract class BinaryGrid implements Grid
     {
     }
 
+
     abstract applyRules(gridModifiers: GridModifer[]): void
 
     abstract cancelStep(): void
@@ -191,8 +192,8 @@ export abstract class BinaryGrid implements Grid
         return matchIterators;
     }
 
-    abstract serialize(): string|null;
+    abstract toJson(): { id: string; state: any; };
 
-    abstract transform_to_serialized_state(serializedData: string): void;
+    abstract loadStateFromJson(version: number, serializedData: string): void;
 
 }

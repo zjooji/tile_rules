@@ -1,7 +1,7 @@
 "use strict"
-import {px_cellWidth, px_cellHeight, ICloneable} from '../common'
-import { CellRectBoundary } from '../CellRectBoundary';
-import {Cell, LayoutBinding} from './Cell'
+import {px_cellWidth, px_cellHeight} from '../common'
+import { ICloneable } from '../utils/ICloneable';
+import {Cell} from './Cell'
 
 export class IconCell extends Cell implements ICloneable {
 
@@ -46,6 +46,34 @@ export class IconCell extends Cell implements ICloneable {
     public contentEquals(anotherCell: any): boolean {
         // TODO: we should implement the pixel comparison instead?
         return this.imageId === anotherCell.imageId;
+    }
+
+    toJson(): {className: string, state: any} {
+        return {
+            className: "IconCell",
+            state: {
+                "borderColour": this.borderColour,
+                "imageId": this.imageId,
+                "backgroundColour": this.backgroundColour
+            }
+        };
+    }
+
+    static fromJson(version: number, input: any): Cell {
+        let iconDetails = JSON.parse(input);
+        if (! iconDetails.borderColour)
+        {
+            throw "IconCell.deserialize found missing borderColour"
+        }
+        if (! iconDetails.imageId)
+        {
+            throw "IconCell.deserialize found missing imageId"
+        }
+        if (! iconDetails.backgroundColour)
+        {
+            throw "IconCell.deserialize found missing backgroundColour"
+        }
+        return new IconCell(iconDetails.borderColour, iconDetails.imageId, iconDetails.backgroundColour);
     }
 
 }

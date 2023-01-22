@@ -1,25 +1,8 @@
 "use strict"
-import { IDrawable, ICloneable, GU } from "../common";
-import { CellLayout } from "../layout/CellLayout";
-import { CellRectBoundary } from "../CellRectBoundary";
-import { Grid } from "../grid/Grid";
 
+import { IDrawable } from "../engine/IDrawable";
+import { ICloneable } from "../utils/ICloneable";
 
-export interface IUpdateGrid
-{
-    updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},
-               grid: Cell[][], gu_cellX: GU, gu_cellY: GU,
-               out_LayoutLookup: {[index: string]: LayoutBinding}): CellRectBoundary;
-}
-
-export class LayoutBinding {
-    constructor(
-        public layout: CellLayout,
-        public bindingBoundary: CellRectBoundary,
-        public cellArray: Cell[][])
-    {
-    }
-}
 
 export abstract class Cell implements IDrawable, ICloneable {
 
@@ -41,4 +24,6 @@ export abstract class Cell implements IDrawable, ICloneable {
             throw "Pixel cell comparison not implemented yet"
         }
     }
+
+    public abstract toJson(): {className: string, state: any};
 };

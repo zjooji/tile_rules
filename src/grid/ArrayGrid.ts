@@ -2,12 +2,10 @@ import { CellRectBoundary } from "../CellRectBoundary";
 import { Cell } from "../cell/Cell";
 import { createGrid, findMatches, GridCoordinate, GU, WILDCARD_CELL } from "../common";
 import { Grid } from "./Grid";
-import { MatchResult } from "../engine/MatchResult";
-import { Subgrid } from "./Subgrid";
 import { GridModifer } from "../engine/GridModifier";
-import { RectCell } from "../cell/RectCell";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
 import { MatchDefinition } from "../engine/MatchDefinition";
+import { cellToJson } from "../cell/serialization";
 
 export class ArrayGrid implements Grid
 {
@@ -146,39 +144,77 @@ export class ArrayGrid implements Grid
     public cancelStep(): void {
     }
 
-    serialize(): any {
+    toJson(): { id: string; state: any; } | null {
+        let inactiveGridJson: any[][];
+        if (this.inactiveGrid.length === 0)
+        {
+            inactiveGridJson = []
+        }
+        else
+        {
+            inactiveGridJson = new Array<Array<any>>(this.inactiveGrid.length);
+            for (let i in this.inactiveGrid)
+            {
+                inactiveGridJson[i] = new Array<any>(this.inactiveGrid[i].length);
+                for (let j in this.inactiveGrid[i])
+                {
+                    inactiveGridJson[i][j] = cellToJson(this.inactiveGrid[i][j])
+                }
+            }
+        }
+
+        let activeGridJson: any[][];
+        if (this.activeGrid.length === 0)
+        {
+            activeGridJson = []
+        }
+        else
+        {
+            activeGridJson = new Array<Array<any>>(this.activeGrid.length);
+            for (let i in this.activeGrid)
+            {
+                activeGridJson[i] = new Array<any>(this.activeGrid[i].length);
+                for (let j in this.activeGrid[i])
+                {
+                    activeGridJson[i][j] = cellToJson(this.activeGrid[i][j])
+                }
+            }
+        }
+
         return {
-            inactiveGrid: this.inactiveGrid,
-            activeGrid: this.activeGrid
+            id: this.id,
+            state: {
+                inactiveGrid: inactiveGridJson,
+                activeGrid: activeGridJson
+            }
         };
     }
 
-    transform_to_serialized_state(serializedData: string): void {
+    loadStateFromJson(version: number, serializedData: string): void {
         let data = JSON.parse(serializedData);
         if (!data.activeGrid || !data.inactiveGrid)
         {
-            console.error("Unable to deserialize data", this.id, data);
+            console.error("Unable to loadStateFromJson for ArrayGrid ", this.id, data);
         }
 
         if (data.activeGrid.length !== this.activeGrid.length)
         {
-            console.warn("Deserialize data and activeGrid x dimension lengths don't match", this.id, data.length, this.activeGrid.length)
+            console.warn("loadStateFromJson data and activeGrid x dimension lengths don't match", this.id, data.length, this.activeGrid.length)
         }
         if (data.length > 0 && (this.activeGrid.length === 0 ||  data[0].length !== this.activeGrid[0].length))
         {
-            console.warn("Deserialize data and active grid y dimension lengths don't match", this.id, data.length, this.activeGrid.length)
+            console.warn("loadStateFromJson data and active grid y dimension lengths don't match", this.id, data.length, this.activeGrid.length)
         }
         if (this.activeGrid.length !== this.inactiveGrid.length || this.activeGrid.length === 0 || this.inactiveGrid.length == 0 || this.inactiveGrid[0].length !== this.activeGrid.length)
         {
             console.error("Mismatching inactive/active grid sizes, seems like a bug?", this.id, this.activeGrid, this.inactiveGrid)
-            throw "Can't deserialize when inactive and active grid lengths don't match"
+            throw "Can't loadStateFromJson when inactive and active grid lengths don't match"
         }
         for (let gX = 0; gX < this.activeGrid.length && gX < data.length; gX++)
         {
             for (let gY = 0; gY < this.activeGrid[gX].length && gY < data[gX].length; gY++)
             {
                 this.activeGrid[gX][gY] = data[gX][gY].clone();
-                // FIXME:we need to serialize / deserialize the history properly as well otherwise there will be weird bugs eventually
                 this.inactiveGrid[gX][gY] = data[gX][gY].clone();
             }
         }

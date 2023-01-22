@@ -5,8 +5,11 @@
 // npx webpack watch
 // Then load the index.html file, changes made should automatically push to bundle.js
 
+// Note: it's important we import from the editor grid early as currently there are lot of files referring back to data there
+//       which means you often end up with undefined imports if you don't do this first
+import { DebugOptions, paintGrid, EditorGrid, getSubgridById, addRule, addGridTab, addGrid, eachKnownSubgrid } from './grid/EditorGrid';
 import { COLOR_GREY, GridMouseEvent, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, PX, GU} from './common';
-import { Cell, LayoutBinding } from './cell/Cell';
+import { Cell } from './cell/Cell';
 import { IconCell } from './cell/IconCell';
 import { RectCell } from './cell/RectCell';
 import { GridModifer } from './engine/GridModifier';
@@ -14,15 +17,17 @@ import { MatchResult } from './engine/MatchResult';
 import { MatchDefinition } from './engine/MatchDefinition';
 import { ArrayGrid } from './grid/ArrayGrid';
 import { DragAndDropGrid } from './grid/DragAndDropGrid';
-import { DebugOptions, paintGrid, EditorGrid, getSubgridByName, addRule, addGridTab, addGrid, eachKnownSubgrid } from './grid/EditorGrid';
 import { Grid } from './grid/Grid';
 import { Subgrid } from './grid/Subgrid';
 import { MatchIterator } from './grid/utils';
 import { icons } from './icons';
-import { CellFlexContainer, CellFlexElement } from './layout/CellFlexContainer';
+import { CellFlexContainer } from './layout/CellFlexContainer';
 import { CellRuleCanvas } from './layout/CellRuleCanvas';
 import { RuleElement, RULE_ELEMENT_PREFIX } from './layout/RuleElement';
 import { PaintInterpolater } from './PaintInterpolater';
+import { CellFlexElement } from './layout/CellFlexTypes';
+import { LayoutBinding } from './layout/LayoutBinding';
+import { saveStateToStorage } from './serialization';
 
 export { icons } from './icons';
 
@@ -114,6 +119,7 @@ function andMatchResults(matchset1: MatchResult[], matchset2: MatchIterator): Ma
 
 function runApp() {
     let ctxt: CanvasRenderingContext2D = domCanvas.getContext('2d');
+    let saveCurrentState = false;
 
     let paintInterpolater = new PaintInterpolater();
     let mainAreaBoundary = editorGrid.activeGridLayouts["main"].bindingBoundary;
@@ -217,6 +223,13 @@ function runApp() {
             addRule()
         }
 
+        let saveButtonBoundary = editorGrid.activeGridLayouts["saveButton"].bindingBoundary
+        let saveButtonDown = saveButtonBoundary.matchingCell(editorGrid, canvasCoordinate)
+        if (saveButtonDown && pressedButton === 1)
+        {
+            saveCurrentState = true;
+        }
+
         // Note: it's important we do this before processing gridTabsRow actions so we don't
         //       treat the addGridButton like a viewable grid
         let gridTabsBoundary = editorGrid.activeGridLayouts["gridTabsRow"].bindingBoundary;
@@ -316,6 +329,11 @@ function runApp() {
     let gridModifiers: {[id: string]: GridModifer[]} = {};
     function doFrame() {
         var t0 = performance.now();
+        if (saveCurrentState)
+        {
+            saveStateToStorage()
+            saveCurrentState = false;
+        }
         domCanvas.width  = domCanvas.offsetWidth;
         domCanvas.height = domCanvas.offsetHeight;
         //console.debug("doFrame")
@@ -347,7 +365,7 @@ function runApp() {
             if (gridModifiers.hasOwnProperty(gridId))
             {
                 let gridModifierList = gridModifiers[gridId];
-                let grid = getSubgridByName(gridId);
+                let grid = getSubgridById(gridId);
                 grid.grid.applyRules(gridModifierList);
             }
         }
@@ -413,7 +431,7 @@ function runApp() {
                             // Get iterators for the matches in the grids we are searching, store those
                             // results per memory state to make it easier to follow through to positionally "and" the
                             // results for any memory states that have more than one related match definition
-                            let searchSubgrid = getSubgridByName(canvas.gridId(editorGrid, canvasLayout));
+                            let searchSubgrid = getSubgridById(canvas.gridId(editorGrid, canvasLayout));
                             let isMatchingInverse = canvas.isMatchingInverse(matchingSubgrid.grid, canvasLayout.bindingBoundary);
                             let matchDefinition: MatchDefinition = MatchDefinition.createMatchDefinition(matchingSubgrid, isMatchingInverse);
                             let matchIteratorSource = searchSubgrid.grid.matches([matchDefinition]);

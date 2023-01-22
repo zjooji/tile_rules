@@ -1,9 +1,10 @@
 import { CellLayout } from "../layout/CellLayout";
-import { Cell, LayoutBinding } from "../cell/Cell";
+import { Cell } from "../cell/Cell";
 import { CellRectBoundary } from "../CellRectBoundary";
+import { CellFlexElement } from "./CellFlexTypes";
 import { Subgrid } from "../grid/Subgrid";
-import { CellFlexElement } from "./CellFlexContainer";
 import { GU } from "../common";
+import { LayoutBinding } from "./LayoutBinding";
 
 export class SubgridContainer extends CellLayout implements CellFlexElement
 {
@@ -39,5 +40,20 @@ export class SubgridContainer extends CellLayout implements CellFlexElement
 
     forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void): void {
         iteratorCallback(this)
+    }
+
+    public toJson(): { name: string; className: string; state: any; } {
+        return {
+            name: this.name,
+            className: "SubgridContainer",
+            state: {
+                subgrid: this.subgrid.toJson()
+            }
+        }
+    }
+
+    public static createFromJson(version: number, name: string, jsonData: any): CellFlexElement
+    {
+        return new SubgridContainer(name, Subgrid.createFromJson(version, jsonData))
     }
 }

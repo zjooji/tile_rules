@@ -140,4 +140,13 @@ export class DragAndDropGrid implements Grid
         this.lastStepPosition = this.currentPosition;
     }
 
+    toJson(): { id: string; state: any; } | null {
+        return null;
+    }
+
+    loadStateFromJson(version: number, serializedData: string): void {
+        throw "DragAndDropGrid dows not support loadStateFromJson";
+    }
+
+
 }

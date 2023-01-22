@@ -2,15 +2,18 @@
 
 import { createGrid, COLOR_GREY, GridMouseEvent, GU, TileEvent, GridCoordinate } from "../common";
 import { domCanvas, getEventCanvasCoordinate, editorGrid, getEditorGridCoordinate } from "../tile_rules";
-import { Cell, LayoutBinding, IUpdateGrid } from "../cell/Cell";
+import { Cell } from "../cell/Cell";
 import { IconCell } from "../cell/IconCell";
 import { RectCell } from "../cell/RectCell";
 import { CellLayout } from "./CellLayout";
-import { CellFlexContainer, CellFlexDirection, CellFlexElement } from "./CellFlexContainer";
+import { CellFlexContainer } from "./CellFlexContainer";
+import { CellFlexDirection, CellFlexElement } from "./CellFlexTypes";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { PaintInterpolater } from "../PaintInterpolater";
 import { DragAndDropGrid } from "../grid/DragAndDropGrid";
 import { Grid } from "../grid/Grid";
+import { IUpdateGrid } from "../grid/IUpdateGrid";
+import { LayoutBinding } from "./LayoutBinding";
 
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
@@ -441,6 +444,20 @@ export class CellRuleCanvas implements IUpdateGrid
 
     forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void): void {
         iteratorCallback(this)
+    }
+
+    public toJson(): { name: string; className: string; state: any; }{
+        return {
+            name: this.name,
+            className: "CellRuleCanvas",
+            state: {
+                gu_width: this.gu_width,
+                gu_height: this.gu_height,
+                toggleMatchButton: this.toggleMatchButton,
+                memoryState: this.memoryState,
+                name: this.name
+            }
+        }
     }
 
 }

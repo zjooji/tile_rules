@@ -182,4 +182,12 @@ export class MouseMoveGrid implements Grid
     step(): void {
         this.lastStepPosition = this.currentPosition
     }
+
+    toJson(): { id: string; state: any; } | null {
+        return null;
+    }
+
+    loadStateFromJson(version: number, serializedData: string): void {
+        throw "MouseMoveGrid does not support loadStateFromJson"
+    }
 }

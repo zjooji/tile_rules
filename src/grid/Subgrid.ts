@@ -1,6 +1,7 @@
 import { Cell } from "../cell/Cell";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { GU } from "../common";
+import { getSubgridById } from "./EditorGrid";
 import { Grid } from "./Grid";
 
 export class Subgrid {
@@ -14,5 +15,22 @@ export class Subgrid {
     cellAtOffset(gu_offsetX: GU, gu_offsetY: GU): Cell
     {
         return this.boundary.cellFrom(this.grid, gu_offsetX, gu_offsetY);
+    }
+
+    public toJson(): any
+    {
+        return {
+            'gridId': this.grid.id,
+            'boundary': this.boundary.toJson()
+        }
+    }
+
+    public static createFromJson(version: number, jsonData: any): Subgrid
+    {
+        // This only works if all the grids are formed and loaded before this is called
+        // this should generally be ok as grids are Singletons so even if they haven't been moved into
+        // the correct state yet the reference should be correct if we get it from the EditorGrid
+        let subgrid = getSubgridById(jsonData.gridId)
+        return new Subgrid(subgrid.grid, CellRectBoundary.createFromJson(version, jsonData.boundary))
     }
 }

@@ -1,5 +1,7 @@
 "use strict"
-import {px_cellWidth, px_cellHeight, COLOR_GREY, IDrawable, ICloneable} from '../common';
+import {px_cellWidth, px_cellHeight, COLOR_GREY} from '../common';
+import { IDrawable } from '../engine/IDrawable';
+import { ICloneable } from '../utils/ICloneable';
 import {Cell} from './Cell'
 
 export class RectCell extends Cell implements IDrawable, ICloneable {
@@ -23,4 +25,23 @@ export class RectCell extends Cell implements IDrawable, ICloneable {
         ctxt.strokeRect(pX, pY, px_cellWidth - 1, px_cellHeight - 1);
         return {width: 1, height: 1};
     };
+
+    toJson(): any {
+        return {
+            "borderColour": this.borderColour,
+            "fillColour": this.fillColour
+        };
+    }
+
+    static fromJson(version: number, state: any): Cell {
+        if (! state.borderColour)
+        {
+            throw "RectCell.deserialize found missing borderColour"
+        }
+        if (! state.fillColour)
+        {
+            throw "RectCell.deserialize found missing fillColour"
+        }
+        return new RectCell(state.borderColour, state.fillColour);
+    }
 }

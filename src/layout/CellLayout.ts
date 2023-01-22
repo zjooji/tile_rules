@@ -1,6 +1,7 @@
-import { INamedLayout } from "../common";
+import { IToJson } from "../utils/IToJson";
+import { INamedLayout } from "./INamedLayout";
 
-export abstract class CellLayout implements INamedLayout
+export abstract class CellLayout implements INamedLayout, IToJson
 {
     private static auto_id: number = 0;
     public name: string;
@@ -17,5 +18,7 @@ export abstract class CellLayout implements INamedLayout
             this.name = name;
         }
     }
-}
 
+    abstract toJson(): { name: string; className: string; state: any; };
+
+}

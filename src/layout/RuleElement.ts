@@ -1,10 +1,12 @@
-import { Cell, LayoutBinding } from "../cell/Cell";
+import { Cell } from "../cell/Cell";
 import { IconCell } from "../cell/IconCell";
 import { RectCell } from "../cell/RectCell";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { COLOR_GREY, GridMouseEvent, GU } from "../common";
-import { CellFlexContainer, CellFlexDirection, CellFlexElement } from "./CellFlexContainer";
+import { CellFlexContainer } from "./CellFlexContainer";
+import { CellFlexDirection, CellFlexElement } from "./CellFlexTypes";
 import { CellRuleCanvas, DEFAULT_CANVAS_HEIGHT, DEFAULT_CANVAS_WIDTH } from "./CellRuleCanvas";
+import { LayoutBinding } from "./LayoutBinding";
 import { SingleCell } from "./SingleCell";
 
 export const RULE_ELEMENT_PREFIX = "ruleElement"
@@ -187,5 +189,27 @@ export class RuleElement implements CellFlexElement
             }
         })
         iteratorCallback(this);
+    }
+
+    public toJson(): { name: string; className: string; state: any; } {
+        let beforeGridsJson = Array<any>(this.beforeGrids.length);
+        for (let i in this.beforeGrids)
+        {
+            beforeGridsJson[i] = this.beforeGrids[i].toJson()
+        }
+        let afterGridsJson = Array<any>(this.afterGrids.length);
+        for (let i in this.afterGrids)
+        {
+            afterGridsJson[i] = this.afterGrids[i].toJson()
+        }
+        return {
+            name: this.name,
+            className: "RuleElement",
+            state: {
+                flexContainer: this.flexContainer.toJson(),
+                beforeGrids: beforeGridsJson,
+                afterGrids: afterGridsJson
+            }
+        }
     }
 }

@@ -1,11 +1,13 @@
-import { Cell, LayoutBinding, IUpdateGrid } from "../cell/Cell";
+import { Cell } from "../cell/Cell";
 import { IconCell } from "../cell/IconCell";
 import { RectCell } from "../cell/RectCell";
 import { CellLayout } from "./CellLayout";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { Grid } from "../grid/Grid";
 import { GU } from "../common";
-import { CellFlexElement } from "./CellFlexContainer";
+import { CellFlexElement } from "./CellFlexTypes";
+import { IUpdateGrid } from "../grid/IUpdateGrid";
+import { LayoutBinding } from "./LayoutBinding";
 
 
 
@@ -65,5 +67,21 @@ export class SingleCell extends CellLayout implements IUpdateGrid {
 
     forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void): void {
         iteratorCallback(this)
+    }
+
+    public toJson(): { name: string; className: string; state: any; }
+    {
+        return {
+            name: this.name,
+            className: "SingleCell",
+            state: {
+                initialValue: this.initialValue.toJson()
+            }
+        }
+    }
+
+    public static createFromJson(version: number, name: string, jsonData: any): CellFlexElement
+    {
+        return new SingleCell(jsonData.initialValue, name)
     }
 }

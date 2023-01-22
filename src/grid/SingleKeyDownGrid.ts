@@ -74,11 +74,16 @@ export class SingleKeyDownGrid extends BinaryGrid
         this.lastStepState = this.gridValue;
     }
 
-    serialize(): string|null {
+    serialized(): string|null {
         return null;
     }
 
-    transform_to_serialized_state(serializedData: string): void {
+    loadStateFromJson(version: number, serializedData: string): void {
+        throw "SingleKeyDownGrid state does not support loadStateFromJson"
+    }
+
+    toJson(): { id: string; state: any; } | null {
+        return null;
     }
 
 }

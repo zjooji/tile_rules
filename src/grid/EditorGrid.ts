@@ -1,23 +1,24 @@
-import { ArrayGrid } from "./ArrayGrid";import { IconCell } from "../cell/IconCell";
+import { ArrayGrid } from "./ArrayGrid";
+import { IconCell } from "../cell/IconCell";
 import { RectCell } from "../cell/RectCell";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { COLOR_GREY, GRID_WIDTH, GRID_HEIGHT, createGrid, GU, findMatches } from "../common";
-import { CellFlexContainer, CellFlexDirection } from "../layout/CellFlexContainer";
+import { CellFlexContainer } from "../layout/CellFlexContainer";
+import { CellFlexDirection } from "../layout/CellFlexTypes";
 import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 import { SingleCell } from "../layout/SingleCell";
-import { MatchResult } from "../engine/MatchResult";
 import { Subgrid } from "./Subgrid";
 import { GridModifer } from "../engine/GridModifier";
-import { Cell, LayoutBinding } from "../cell/Cell";
+import { Cell } from "../cell/Cell";
 import { SubgridContainer } from "../layout/SubgridContainer";
 import { MouseMoveGrid } from "./MouseMoveGrid";
 import { RuleElement } from "../layout/RuleElement";
 import { MatchIterator } from "./utils";
 import { SingleKeyDownGrid } from "./SingleKeyDownGrid";
-import { DragAndDropGrid } from "./DragAndDropGrid";
 import { Grid } from "./Grid";
-import { CellLayout } from "../layout/CellLayout";
 import { MatchDefinition } from "../engine/MatchDefinition";
+import { newCellLayoutFromJson } from "../layout/serialization";
+import { LayoutBinding } from "../layout/LayoutBinding";
 
 export let editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor");
 let topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -169,20 +170,20 @@ for (let i: number = 0; i < 5; i++)
 rulePanel.addElement(ruleContainer)
 contentContainer.addElement(rulePanel);
 
-export function getSubgridByName(name: string)
+export function getSubgridById(id: string): Subgrid
 {
-    return subgridLookup[name];
+    return subgridLookup[id];
 }
 
 export function eachKnownSubgrid(processor_callback: (subgrid: Subgrid) => void)
 {
-    for (let name in subgridLookup)
+    for (let id in subgridLookup)
     {
-        if (! subgridLookup.hasOwnProperty(name))
+        if (! subgridLookup.hasOwnProperty(id))
         {
             continue;
         }
-        processor_callback(subgridLookup[name]);
+        processor_callback(subgridLookup[id]);
     }
 }
 
@@ -296,5 +297,91 @@ export class EditorGrid extends ArrayGrid
         this.inactiveGridLayouts = this.activeGridLayouts;
         this.activeGridLayouts = temp;
         super.step();
+    }
+
+    public toJson(): {id: string, state: any}
+    {
+        let activeGridLayoutsJson: {[name: string]: any} = {};
+        for (let key in this.activeGridLayouts)
+        {
+            if (this.activeGridLayouts.hasOwnProperty(key))
+            {
+                let binding = this.activeGridLayouts[key]
+                activeGridLayoutsJson[key] = {
+                    layout: binding.layout.toJson(),
+                    bindingBoundary: binding.bindingBoundary.toJson()
+                }
+            }
+        }
+        let inactiveGridLayoutsJson: {[name: string]: any} = {};
+        for (let key in this.inactiveGridLayouts)
+        {
+            if (this.inactiveGridLayouts.hasOwnProperty(key))
+            {
+                let binding = this.inactiveGridLayouts[key]
+                inactiveGridLayoutsJson[key] = {
+                    layout: binding.layout.toJson(),
+                    bindingBoundary: binding.bindingBoundary.toJson()
+                }
+            }
+        }
+        return {
+            id: this.id,
+            state: {
+                inactiveGrid: this.inactiveGrid,
+                activeGrid: this.activeGrid,
+                activeGridLayouts: activeGridLayoutsJson,
+                inactiveGridLayouts: inactiveGridLayoutsJson
+            }
+        };
+    }
+
+    loadStateFromJson(version: number, jsonData: any): void {
+        if (!jsonData.activeGrid || !jsonData.inactiveGrid || !jsonData.activeGridLayouts || !jsonData.inactiveGridLayouts)
+        {
+            console.error("Expected fields not found in jsonData for EditorGrid.loadStateFromJson", this.id, jsonData);
+        }
+
+        if (jsonData.activeGrid.length !== this.activeGrid.length)
+        {
+            console.warn("State data and activeGrid x dimension lengths don't match", this.id, jsonData.length, this.activeGrid.length)
+        }
+        if (jsonData.length > 0 && (this.activeGrid.length === 0 ||  jsonData[0].length !== this.activeGrid[0].length))
+        {
+            console.warn("State data and active grid y dimension lengths don't match", this.id, jsonData.length, this.activeGrid.length)
+        }
+        if (this.activeGrid.length !== this.inactiveGrid.length || this.activeGrid.length === 0 || this.inactiveGrid.length == 0 || this.inactiveGrid[0].length !== this.activeGrid.length)
+        {
+            console.error("Mismatching inactive/active grid sizes, seems like a bug?", this.id, this.activeGrid, this.inactiveGrid)
+            throw "Can't loadStateFromJson when inactive and active grid lengths don't match"
+        }
+        if (! jsonData.activeGridLayouts)
+        {
+            console.error("No activeGridLayouts found")
+        }
+        for (let gX = 0; gX < this.activeGrid.length && gX < jsonData.length; gX++)
+        {
+            for (let gY = 0; gY < this.activeGrid[gX].length && gY < jsonData[gX].length; gY++)
+            {
+                this.activeGrid[gX][gY] = jsonData[gX][gY].clone();
+                this.inactiveGrid[gX][gY] = jsonData[gX][gY].clone();
+            }
+        }
+        this.activeGridLayouts = {}
+        for (let key in jsonData.activeGridLayouts)
+        {
+            this.activeGridLayouts[key] = new LayoutBinding(
+                newCellLayoutFromJson(version, jsonData.activeGridLayouts[key]),
+                CellRectBoundary.createFromJson(version, jsonData.bindingBoundary),
+                this.activeGrid)
+        }
+        this.activeGridLayouts = {}
+        for (let key in jsonData.inactiveGridLayouts)
+        {
+            this.inactiveGridLayouts[key] = new LayoutBinding(
+                newCellLayoutFromJson(version, jsonData.inactiveGridLayouts[key]),
+                CellRectBoundary.createFromJson(version, jsonData.bindingBoundary),
+                this.inactiveGrid)
+        }
     }
 }

@@ -1,12 +1,12 @@
 
 import { CellRectBoundary } from './CellRectBoundary';
-import {Cell} from './cell/Cell';
+import { Cell } from './cell/Cell';
 import { Grid } from './grid/Grid';
 import { IconCell } from './cell/IconCell';
 import { MatchResult } from './engine/MatchResult';
 import { RectCell } from './cell/RectCell';
-import { GridCell, MatchIterator, priorTo } from './grid/utils';
-import { MatchComparer, MatchDefinition } from './engine/MatchDefinition';
+import { MatchIterator, priorTo } from './grid/utils';
+import { MatchDefinition } from './engine/MatchDefinition';
 
 export const GRID_WIDTH: GU = 90 as GU;
 export const GRID_HEIGHT: GU = 200 as GU;
@@ -22,18 +22,6 @@ export const ACTIVE_CELL = new RectCell(COLOR_GREY, "black")
 export const px_cellWidth: PX = 18 as PX;
 export const px_cellHeight: PX = 18 as PX;
 
-export interface IDrawable {
-    draw(ctxt: CanvasRenderingContext2D, cellX: number, cellY: number): {width: number, height: number};
-}
-
-export interface ICloneable
-{
-    clone(): any
-}
-
-export interface INamedLayout {
-    name: string
-}
 
 // Short for pixels, so I can clearly separate use
 // of pixels vs grid units

@@ -1,32 +1,21 @@
 "use strict"
 
 import { GridMouseEvent, GU } from "../common";
-import { Cell, LayoutBinding, IUpdateGrid } from "../cell/Cell";
+import { CellFlexDirection, CellFlexElement, IFlexElementSearchable } from "./CellFlexTypes";
+import { Cell } from "../cell/Cell";
 import { RectCell } from "../cell/RectCell";
 import { CellLayout } from "./CellLayout";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { Grid } from "../grid/Grid";
+import { newCellLayoutFromJson } from "../layout/serialization";
+import { IUpdateGrid } from "../grid/IUpdateGrid";
+import { LayoutBinding } from "./LayoutBinding";
 
-export interface IFlexElementSearchable
-{
-    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void ): void;
-}
-
-export type CellFlexElement = IUpdateGrid & CellLayout & IFlexElementSearchable;
-
-export enum CellFlexDirection
-{
-    Row = 0,
-//    RowReverse = 1,
-    Column = 2,
-//    ColumnReverse = 3
-}
 
 export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexElementSearchable
 {
     // TODO: change this to have a list of box sizes or something instead as it should be
     //       a collection of elements which know how to read their current values from the grid
-    //       and know how to write them to the new grid. 
+    //       and know how to write them to the new grid.
     private elements: Array<CellFlexElement> =  [];
     public name: string;
     private defaultCell: Cell = new RectCell("white", "white")
@@ -74,6 +63,36 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexE
             element.forElementsDepthFirst(iteratorCallback);
         }
         iteratorCallback(this);
+    }
+
+    public toJson(): { name: string; className: string; state: any; } {
+        let elementsArray = Array<any>(this.elements.length);
+        for (let i in this.elements)
+        {
+            elementsArray[i] = this.elements[i].toJson()
+        }
+        return {
+            name: this.name,
+            className: "CellFlexContainer",
+            state: {
+                elements: elementsArray,
+                direction: this.direction
+            }
+        }
+    }
+
+    public static createFromJson(version: number, name: string, jsonData: any): CellFlexElement
+    {
+        if (jsonData.direction !== CellFlexDirection.Column && jsonData.direction !== CellFlexDirection.Row)
+        {
+            throw "Unexpected direction found in CellFlexContainer.createFromJson" + jsonData.direction
+        }
+        let newLayout = new CellFlexContainer(jsonData.diection, name)
+        for (let element of jsonData.elements)
+        {
+            newLayout.addElement(newCellLayoutFromJson(version, element))
+        }
+        return newLayout;
     }
 
     updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},

@@ -34,6 +34,11 @@ export class CellRectBoundary {
         }
     }
 
+    // IMPORT ISSUE?: This reference to grid is likely problematic and makes it more
+    //         difficult to understand some of the occasional circular import issues,
+    //         probably should replace this function with something that returns a
+    //         coordinate and then add a function to grid which means the result
+    //         can be passed through directly to cellAt
     cellFrom(grid: Grid, xOffset: GU, yOffset: GU): Cell {
         this.throwIfOutOfBounds(xOffset, yOffset)
         return grid.cellAt(
@@ -133,5 +138,27 @@ export class CellRectBoundary {
             gX: Math.floor((offset.cX - leftPx) / px_cellWidth) as GU,
             gY: Math.floor((offset.cY - topPx) / px_cellHeight) as GU
         };
+    }
+
+    public toJson(): any
+    {
+        return {
+            gu_x: this.gu_x,
+            gu_y: this.gu_y,
+            gu_cellsHigh: this.gu_cellsHigh,
+            gu_cellsWide: this.gu_cellsWide
+        }
+    }
+
+    public static createFromJson(version: number, jsonData: any): CellRectBoundary
+    {
+        if ((typeof jsonData.gu_x) !== "number" || (typeof jsonData.gu_y) !== "number" ||
+            (typeof jsonData.gu_cellsWide) !== "number" || (typeof jsonData.gu_cellsHigh) !== "number")
+        {
+            console.error("Unrecognised CellRectBoundary", jsonData);
+            throw "Unrecognised jsonData in CellRectBoundary.createFromJson";
+        }
+        Object.setPrototypeOf(jsonData, CellRectBoundary.prototype)
+        return jsonData;
     }
 };
