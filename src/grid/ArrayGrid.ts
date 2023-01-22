@@ -5,7 +5,7 @@ import { Grid } from "./Grid";
 import { GridModifer } from "../engine/GridModifier";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
 import { MatchDefinition } from "../engine/MatchDefinition";
-import { cellToJson } from "../cell/serialization";
+import { cellToJson, newCellFromJson } from "../cell/serialization";
 
 export class ArrayGrid implements Grid
 {
@@ -190,8 +190,7 @@ export class ArrayGrid implements Grid
         };
     }
 
-    loadStateFromJson(version: number, serializedData: string): void {
-        let data = JSON.parse(serializedData);
+    loadStateFromJson(version: number, data: any): void {
         if (!data.activeGrid || !data.inactiveGrid)
         {
             console.error("Unable to loadStateFromJson for ArrayGrid ", this.id, data);
@@ -205,18 +204,19 @@ export class ArrayGrid implements Grid
         {
             console.warn("loadStateFromJson data and active grid y dimension lengths don't match", this.id, data.length, this.activeGrid.length)
         }
-        if (this.activeGrid.length !== this.inactiveGrid.length || this.activeGrid.length === 0 || this.inactiveGrid.length == 0 || this.inactiveGrid[0].length !== this.activeGrid.length)
+        if (this.activeGrid.length !== this.inactiveGrid.length || this.activeGrid.length === 0 || this.inactiveGrid.length == 0 || this.inactiveGrid[0].length !== this.activeGrid[0].length)
         {
             console.error("Mismatching inactive/active grid sizes, seems like a bug?", this.id, this.activeGrid, this.inactiveGrid)
             throw "Can't loadStateFromJson when inactive and active grid lengths don't match"
         }
-        for (let gX = 0; gX < this.activeGrid.length && gX < data.length; gX++)
+        for (let gX = 0; gX < this.activeGrid.length && gX < data.activeGrid.length; gX++)
         {
-            for (let gY = 0; gY < this.activeGrid[gX].length && gY < data[gX].length; gY++)
+            for (let gY = 0; gY < this.activeGrid[gX].length && gY < data.activeGrid[gX].length; gY++)
             {
-                this.activeGrid[gX][gY] = data[gX][gY].clone();
-                this.inactiveGrid[gX][gY] = data[gX][gY].clone();
+                this.activeGrid[gX][gY] = newCellFromJson(version, data.activeGrid[gX][gY]);
+                this.inactiveGrid[gX][gY] = newCellFromJson(version, data.inactiveGrid[gX][gY]);
             }
         }
+        console.log("finished loading ArrayGrid", data.id);
     }
 }

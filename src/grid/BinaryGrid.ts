@@ -194,6 +194,6 @@ export abstract class BinaryGrid implements Grid
 
     abstract toJson(): { id: string; state: any; };
 
-    abstract loadStateFromJson(version: number, serializedData: string): void;
+    abstract loadStateFromJson(version: number, jsonData: any): void;
 
 }

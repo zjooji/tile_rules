@@ -42,8 +42,8 @@ export function loadStateFromStorage()
     let storedState = deserializeState(localStorage.getItem(LOCAL_STATE_STORAGE_KEY))
     for (let gridId in storedState.grids)
     {
-        let gridState = storedState.grids[gridId]
-        if (gridId !== null)
+        let gridJson = storedState.grids[gridId]
+        if (gridJson !== null)
         {
             let subgrid = getSubgridById(gridId)
             if (subgrid === undefined)
@@ -52,7 +52,7 @@ export function loadStateFromStorage()
             }
             else
             {
-                subgrid.grid.loadStateFromJson(storedState.version, gridState)
+                subgrid.grid.loadStateFromJson(storedState.version, gridJson.state)
             }
         }
         else

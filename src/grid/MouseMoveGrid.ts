@@ -187,7 +187,7 @@ export class MouseMoveGrid implements Grid
         return null;
     }
 
-    loadStateFromJson(version: number, serializedData: string): void {
+    loadStateFromJson(version: number, jsonData: any): void {
         throw "MouseMoveGrid does not support loadStateFromJson"
     }
 }

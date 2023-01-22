@@ -27,7 +27,7 @@ import { RuleElement, RULE_ELEMENT_PREFIX } from './layout/RuleElement';
 import { PaintInterpolater } from './PaintInterpolater';
 import { CellFlexElement } from './layout/CellFlexTypes';
 import { LayoutBinding } from './layout/LayoutBinding';
-import { saveStateToStorage } from './serialization';
+import { loadStateFromStorage, saveStateToStorage } from './serialization';
 
 export { icons } from './icons';
 
@@ -120,6 +120,7 @@ function andMatchResults(matchset1: MatchResult[], matchset2: MatchIterator): Ma
 function runApp() {
     let ctxt: CanvasRenderingContext2D = domCanvas.getContext('2d');
     let saveCurrentState = false;
+    let loadSaveState = false;
 
     let paintInterpolater = new PaintInterpolater();
     let mainAreaBoundary = editorGrid.activeGridLayouts["main"].bindingBoundary;
@@ -230,6 +231,13 @@ function runApp() {
             saveCurrentState = true;
         }
 
+        let openSaveStateBoundary = editorGrid.activeGridLayouts["openSaveStateButton"].bindingBoundary
+        let openSaveStateDown = openSaveStateBoundary.matchingCell(editorGrid, canvasCoordinate)
+        if (openSaveStateDown && pressedButton === 1)
+        {
+            loadSaveState = true;
+        }
+
         // Note: it's important we do this before processing gridTabsRow actions so we don't
         //       treat the addGridButton like a viewable grid
         let gridTabsBoundary = editorGrid.activeGridLayouts["gridTabsRow"].bindingBoundary;
@@ -334,6 +342,16 @@ function runApp() {
             saveStateToStorage()
             saveCurrentState = false;
         }
+        let debugSubgrid = editorGrid.activeGridLayouts["debugTools"].bindingBoundary;
+        if (loadSaveState && !searchingForMatches)
+        {
+            loadSaveState = false
+            loadStateFromStorage()
+            editorGrid.forEachInBox(
+                editorGrid.activeGridLayouts["debugTools"].bindingBoundary,
+                (gX: number, gY: number, cell: Cell) => {(<IconCell>cell).borderColour = COLOR_GREY});
+            (<IconCell>debugSubgrid.cellFrom(editorGrid, DebugOptions.Pause as GU, 0 as GU)).borderColour = "green";
+        }
         domCanvas.width  = domCanvas.offsetWidth;
         domCanvas.height = domCanvas.offsetHeight;
         //console.debug("doFrame")
@@ -344,12 +362,12 @@ function runApp() {
             cell.draw(ctxt, gX, gY);
         })
 
-        let debugSubgrid = editorGrid.activeGridLayouts["debugTools"].bindingBoundary;
         let debugState: DebugOptions = (
             (<IconCell>debugSubgrid.cellFrom(editorGrid, DebugOptions.Play as GU, 0 as GU)).borderColour === "green" ? DebugOptions.Play:
             (<IconCell>debugSubgrid.cellFrom(editorGrid, DebugOptions.Step as GU, 0 as GU)).borderColour === "green" ? DebugOptions.Step:
             DebugOptions.Pause
         );
+
         frameNumber += 1;
         ///*
         let gridsApplied: {[index: string]: boolean} = {};

@@ -14,11 +14,11 @@ export function cellToJson(cell: Cell): any
 export function newCellFromJson(version: number, jsonCell: any): Cell
 {
     let cellClass: {fromJson: (version: number, data: any) => Cell};
-    if (jsonCell.class_name == 'RectCell')
+    if (jsonCell.className == 'RectCell')
     {
         cellClass = RectCell;
     }
-    else if (jsonCell.class_name == 'IconCell')
+    else if (jsonCell.className == 'IconCell')
     {
         cellClass = IconCell;
     }

@@ -58,13 +58,20 @@ let clearButtonContainer = new CellFlexContainer(CellFlexDirection.Row, "clearBu
 clearButtonContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "bin")));
 topRowContainer.addElement(clearButtonContainer)
 
-for (var i = 0; i < 13; i++)
+for (var i = 0; i < 12; i++)
 {
     topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 }
 let saveButtonContainer = new CellFlexContainer(CellFlexDirection.Row, "saveButton")
 saveButtonContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "saveIcon")));
 topRowContainer.addElement(saveButtonContainer);
+topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
+
+let openSaveStateContainer = new CellFlexContainer(CellFlexDirection.Row, "openSaveStateButton")
+openSaveStateContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "openFileIcon")));
+topRowContainer.addElement(openSaveStateContainer)
+topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
+
 
 editorContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
