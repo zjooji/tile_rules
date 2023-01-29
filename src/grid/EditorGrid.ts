@@ -141,9 +141,9 @@ addGrid(SingleKeyDownGrid.getKeyDownGridFor("s"));
 addGrid(SingleKeyDownGrid.getKeyDownGridFor("a"));
 addGrid(SingleKeyDownGrid.getKeyDownGridFor("d"));
 
-let mainContainer = new SubgridContainer("main", paintSubgrid);
+let _mainContainer = new SubgridContainer("main", paintSubgrid);
 
-contentContainer.addElement(mainContainer);
+contentContainer.addElement(_mainContainer);
 contentContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
 
 let rulePanel = new CellFlexContainer(CellFlexDirection.Column, "rulePanel");
@@ -294,6 +294,7 @@ export class EditorGrid extends ArrayGrid
                 this.backupGrid[x][y] = this.inactiveGrid[x][y].clone();
             }
         }
+        let mainContainer = getLayout("main") as SubgridContainer
         mainContainer.subgrid = this.selectedSubgrid();
         // Clear the cells outside the bounds of the layed out components
         // on the editor (dirty data can remain after resizing)

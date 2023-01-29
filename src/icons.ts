@@ -1,7 +1,7 @@
 //# sourceMappingURL=icons.js.map
 import {RectCell} from './cell/RectCell';
 import { COLOR_GREY, GU } from './common';
-import { paintGrid } from './grid/EditorGrid';
+import { getSubgridById, paintGrid } from './grid/EditorGrid';
 
 const hashColourRegex = /^\#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/;
 
@@ -865,6 +865,14 @@ export let icons = {
             colourCodes[i] = hexToRGBA(colourNameToHex(colourOptions[i]))
         }
         this.lastGeneratedId += 1;
+        let imageId = "generated" + this.lastGeneratedId;
+        let existingSubgrid = getSubgridById(imageId)
+        while (existingSubgrid)
+        {
+            this.lastGeneratedId += 1;
+            imageId = "generated" + this.lastGeneratedId
+            existingSubgrid = getSubgridById(imageId);
+        }
         if (this.lastId > 1000)
         {
             console.warn("The dodgy id generation done by generateId has outgrown its usefulness, it will start repeating soon")
@@ -902,7 +910,6 @@ export let icons = {
         ctxt.putImageData(imageData, 0, 0);
         let image = new Image(16, 16)
         image.setAttribute("src", canvasElement.toDataURL('image/png'))
-        let imageId = "generated" + this.lastGeneratedId;
         image.setAttribute("id", imageId)
         image.setAttribute(IMAGE_SAVE_ATTRIBUTE, 'true')
         document.querySelector('#icons').append(image)
