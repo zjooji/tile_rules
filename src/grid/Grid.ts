@@ -23,7 +23,7 @@ export interface Grid
     // network packets you wouldn't want the send to have occurred so the send would happen
     // here after we know everything worked
     step(): void;
-    toJson(): {id: string, state: any} | null;
+    toJson(): {id: string, className: string, state: any} | null;
     // Note: the return void is because all actual grids are effectively singletons
     // so loading a grid doesn't create an instance it loads the existing grid into one
     loadStateFromJson(version: number, jsonState: any): void;

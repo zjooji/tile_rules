@@ -30,6 +30,7 @@ import { LayoutBinding } from './layout/LayoutBinding';
 import { loadStateFromStorage, saveStateToStorage } from './serialization';
 
 export { icons } from './icons';
+export { getLayout, logRegistry } from "./layout/layout_registry"
 
 let mouseButtonsDown: number = 0;
 export let domCanvas: HTMLCanvasElement = document.querySelector('#glCanvas');

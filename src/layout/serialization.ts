@@ -1,5 +1,7 @@
 import { CellFlexContainer } from "./CellFlexContainer"
 import { CellFlexElement } from "./CellFlexTypes"
+import { CellRuleCanvas } from "./CellRuleCanvas"
+import { RuleElement } from "./RuleElement"
 import { SingleCell } from "./SingleCell"
 import { SubgridContainer } from "./SubgridContainer"
 
@@ -20,6 +22,14 @@ export function newCellLayoutFromJson(version: number, jsonLayout: any)
     else if (jsonLayout.className === 'SubgridContainer')
     {
         cellClass = SubgridContainer
+    }
+    else if (jsonLayout.className === 'CellRuleCanvas')
+    {
+        cellClass = CellRuleCanvas
+    }
+    else if (jsonLayout.className === 'RuleElement')
+    {
+        cellClass = RuleElement
     }
     else
     {

@@ -2,15 +2,6 @@ import { Cell } from "./Cell";
 import { IconCell } from "./IconCell";
 import { RectCell } from "./RectCell";
 
-
-export function cellToJson(cell: Cell): any
-{
-    return {
-        'className': cell.constructor.name,
-        'state': cell.toJson()
-    };
-}
-
 export function newCellFromJson(version: number, jsonCell: any): Cell
 {
     let cellClass: {fromJson: (version: number, data: any) => Cell};

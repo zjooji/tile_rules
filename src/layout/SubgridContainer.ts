@@ -54,6 +54,6 @@ export class SubgridContainer extends CellLayout implements CellFlexElement
 
     public static createFromJson(version: number, name: string, jsonData: any): CellFlexElement
     {
-        return new SubgridContainer(name, Subgrid.createFromJson(version, jsonData))
+        return new SubgridContainer(name, Subgrid.createFromJson(version, jsonData.subgrid))
     }
 }

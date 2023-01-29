@@ -82,7 +82,7 @@ export class SingleKeyDownGrid extends BinaryGrid
         throw "SingleKeyDownGrid state does not support loadStateFromJson"
     }
 
-    toJson(): { id: string; state: any; } | null {
+    toJson(): { id: string, className: string, state: any; } | null {
         return null;
     }
 

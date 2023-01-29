@@ -57,6 +57,8 @@ function hexToRGBA(hexString: string): [number, number, number, number] {
     ];
 }
 
+export let IMAGE_SAVE_ATTRIBUTE = 'data-save'
+
 export let icons = {
     //TODO: We should probably just store proper image data instead of the current junk
     norasPicture: [
@@ -902,6 +904,7 @@ export let icons = {
         image.setAttribute("src", canvasElement.toDataURL('image/png'))
         let imageId = "generated" + this.lastGeneratedId;
         image.setAttribute("id", imageId)
+        image.setAttribute(IMAGE_SAVE_ATTRIBUTE, 'true')
         document.querySelector('#icons').append(image)
         canvasElement.remove();
         return imageId;

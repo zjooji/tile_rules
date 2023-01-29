@@ -59,21 +59,20 @@ export class IconCell extends Cell implements ICloneable {
         };
     }
 
-    static fromJson(version: number, input: any): Cell {
-        let iconDetails = JSON.parse(input);
-        if (! iconDetails.borderColour)
+    static fromJson(version: number, iconJson: any): Cell {
+        if (! iconJson.borderColour)
         {
-            throw "IconCell.deserialize found missing borderColour"
+            throw ["IconCell.fromJson found missing borderColour", iconJson]
         }
-        if (! iconDetails.imageId)
+        if (! iconJson.imageId)
         {
-            throw "IconCell.deserialize found missing imageId"
+            throw "IconCell.fromJson found missing imageId"
         }
-        if (! iconDetails.backgroundColour)
+        if (! iconJson.backgroundColour)
         {
-            throw "IconCell.deserialize found missing backgroundColour"
+            throw "IconCell.fromJson found missing backgroundColour"
         }
-        return new IconCell(iconDetails.borderColour, iconDetails.imageId, iconDetails.backgroundColour);
+        return new IconCell(iconJson.borderColour, iconJson.imageId, iconJson.backgroundColour);
     }
 
 }

@@ -8,6 +8,8 @@ import { GU } from "../common";
 import { CellFlexElement } from "./CellFlexTypes";
 import { IUpdateGrid } from "../grid/IUpdateGrid";
 import { LayoutBinding } from "./LayoutBinding";
+import { register } from "./layout_registry";
+import { newCellFromJson } from "../cell/serialization";
 
 
 
@@ -82,6 +84,6 @@ export class SingleCell extends CellLayout implements IUpdateGrid {
 
     public static createFromJson(version: number, name: string, jsonData: any): CellFlexElement
     {
-        return new SingleCell(jsonData.initialValue, name)
+        return new SingleCell(newCellFromJson(version, jsonData.initialValue), name)
     }
 }

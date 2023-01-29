@@ -26,10 +26,13 @@ export class RectCell extends Cell implements IDrawable, ICloneable {
         return {width: 1, height: 1};
     };
 
-    toJson(): any {
+    toJson(): {className: string, state: any} {
         return {
-            "borderColour": this.borderColour,
-            "fillColour": this.fillColour
+            className: "RectCell",
+            state: {
+                "borderColour": this.borderColour,
+                "fillColour": this.fillColour
+            }
         };
     }
 

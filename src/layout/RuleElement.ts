@@ -7,6 +7,8 @@ import { CellFlexContainer } from "./CellFlexContainer";
 import { CellFlexDirection, CellFlexElement } from "./CellFlexTypes";
 import { CellRuleCanvas, DEFAULT_CANVAS_HEIGHT, DEFAULT_CANVAS_WIDTH } from "./CellRuleCanvas";
 import { LayoutBinding } from "./LayoutBinding";
+import { register } from "./layout_registry";
+import { newCellLayoutFromJson } from "./serialization";
 import { SingleCell } from "./SingleCell";
 
 export const RULE_ELEMENT_PREFIX = "ruleElement"
@@ -27,6 +29,7 @@ export class RuleElement implements CellFlexElement
         this.name = `${RULE_ELEMENT_PREFIX}#${RuleElement.nextId}`;
         RuleElement.nextId += 1;
         this.flexContainer = new CellFlexContainer(CellFlexDirection.Column, this.name);
+        register(this)
     }
     protected elements: CellFlexElement[];
     public defaultCell: Cell;
@@ -212,4 +215,22 @@ export class RuleElement implements CellFlexElement
             }
         }
     }
+
+    public static createFromJson(version: number, name: string, jsonData: any): RuleElement
+    {
+        let ruleElement = new RuleElement()
+        ruleElement.flexContainer = newCellLayoutFromJson(version, jsonData.flexContainer) as CellFlexContainer
+        for (let beforeGrid of jsonData.beforeGrids)
+        {
+            let beforeCanvas = newCellLayoutFromJson(version, beforeGrid) as CellRuleCanvas;
+            ruleElement.addBeforeCanvas(beforeCanvas)
+        }
+        for (let afterGrid of jsonData.afterGrids)
+        {
+            let afterCanvas = newCellLayoutFromJson(version, afterGrid) as CellRuleCanvas;
+            ruleElement.addAfterCanvas(afterCanvas)
+        }
+        return ruleElement;
+    }
+
 }

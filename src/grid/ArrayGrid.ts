@@ -5,7 +5,7 @@ import { Grid } from "./Grid";
 import { GridModifer } from "../engine/GridModifier";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
 import { MatchDefinition } from "../engine/MatchDefinition";
-import { cellToJson, newCellFromJson } from "../cell/serialization";
+import { newCellFromJson } from "../cell/serialization";
 
 export class ArrayGrid implements Grid
 {
@@ -144,7 +144,7 @@ export class ArrayGrid implements Grid
     public cancelStep(): void {
     }
 
-    toJson(): { id: string; state: any; } | null {
+    toJson(): { id: string, className: string, state: any } | null {
         let inactiveGridJson: any[][];
         if (this.inactiveGrid.length === 0)
         {
@@ -158,7 +158,7 @@ export class ArrayGrid implements Grid
                 inactiveGridJson[i] = new Array<any>(this.inactiveGrid[i].length);
                 for (let j in this.inactiveGrid[i])
                 {
-                    inactiveGridJson[i][j] = cellToJson(this.inactiveGrid[i][j])
+                    inactiveGridJson[i][j] = this.inactiveGrid[i][j].toJson()
                 }
             }
         }
@@ -176,14 +176,17 @@ export class ArrayGrid implements Grid
                 activeGridJson[i] = new Array<any>(this.activeGrid[i].length);
                 for (let j in this.activeGrid[i])
                 {
-                    activeGridJson[i][j] = cellToJson(this.activeGrid[i][j])
+                    activeGridJson[i][j] = this.activeGrid[i][j].toJson()
                 }
             }
         }
 
         return {
             id: this.id,
+            className: "ArrayGrid",
             state: {
+                gu_width: this.gu_width,
+                gu_height: this.gu_height,
                 inactiveGrid: inactiveGridJson,
                 activeGrid: activeGridJson
             }
@@ -217,6 +220,6 @@ export class ArrayGrid implements Grid
                 this.inactiveGrid[gX][gY] = newCellFromJson(version, data.inactiveGrid[gX][gY]);
             }
         }
-        console.log("finished loading ArrayGrid", data.id);
+        console.log("finished loading ArrayGrid", this.id);
     }
 }

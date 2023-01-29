@@ -140,7 +140,7 @@ export class DragAndDropGrid implements Grid
         this.lastStepPosition = this.currentPosition;
     }
 
-    toJson(): { id: string; state: any; } | null {
+    toJson(): { id: string, className: string, state: any } | null {
         return null;
     }
 

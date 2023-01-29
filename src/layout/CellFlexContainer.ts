@@ -9,6 +9,7 @@ import { CellRectBoundary } from "../CellRectBoundary";
 import { newCellLayoutFromJson } from "../layout/serialization";
 import { IUpdateGrid } from "../grid/IUpdateGrid";
 import { LayoutBinding } from "./LayoutBinding";
+import { register } from "./layout_registry";
 
 
 export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexElementSearchable
@@ -87,7 +88,7 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexE
         {
             throw "Unexpected direction found in CellFlexContainer.createFromJson" + jsonData.direction
         }
-        let newLayout = new CellFlexContainer(jsonData.diection, name)
+        let newLayout = new CellFlexContainer(jsonData.direction, name);
         for (let element of jsonData.elements)
         {
             newLayout.addElement(newCellLayoutFromJson(version, element))

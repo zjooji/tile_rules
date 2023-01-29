@@ -192,7 +192,7 @@ export abstract class BinaryGrid implements Grid
         return matchIterators;
     }
 
-    abstract toJson(): { id: string; state: any; };
+    abstract toJson(): { id: string, className: string, state: any };
 
     abstract loadStateFromJson(version: number, jsonData: any): void;
 

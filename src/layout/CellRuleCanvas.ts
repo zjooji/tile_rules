@@ -14,6 +14,7 @@ import { DragAndDropGrid } from "../grid/DragAndDropGrid";
 import { Grid } from "../grid/Grid";
 import { IUpdateGrid } from "../grid/IUpdateGrid";
 import { LayoutBinding } from "./LayoutBinding";
+import { register } from "./layout_registry";
 
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
@@ -47,6 +48,7 @@ export class CellRuleCanvas implements IUpdateGrid
             CellRuleCanvas.nextCanvasId += 1;
         }
         this.paintInterpolater = new PaintInterpolater();
+        register(this)
     }
 
     get nearBorder() { return 0; };
@@ -281,6 +283,7 @@ export class CellRuleCanvas implements IUpdateGrid
                 }
                 else if (gu_y === this.topDots && gu_x === this.nearBorder)
                 {
+
                     if (this.memoryState === 0)
                     {
                         grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_NOT_EXISTS.clone();
@@ -458,6 +461,13 @@ export class CellRuleCanvas implements IUpdateGrid
                 name: this.name
             }
         }
+    }
+
+    public static createFromJson(version: number, name: string, jsonData: any): CellRuleCanvas
+    {
+        let cellRule = new CellRuleCanvas(jsonData.gu_width, jsonData.gu_height, jsonData.name)
+        cellRule.memoryState = jsonData.memoryState;
+        return cellRule;
     }
 
 }
