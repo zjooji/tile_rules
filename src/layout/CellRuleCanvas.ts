@@ -126,6 +126,10 @@ export class CellRuleCanvas implements IUpdateGrid
             this.mouseDownStatus = 'painting';
             this.paintInterpolater.paintTo(gmEvent.domEvent, editorGrid, editorGrid.activeGridLayouts["editor"].bindingBoundary)
         }
+        else
+        {
+            this.mouseDownStatus = 'painting'
+        }
 
         if (mouseupHandler)
         {
