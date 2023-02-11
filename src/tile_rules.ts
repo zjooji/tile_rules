@@ -137,6 +137,16 @@ function runApp() {
         }
 
         let canvasCoordinate = getEventCanvasCoordinate(e)
+        let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
+        // Handle the dropper
+        if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(new IconCell(COLOR_GREY, "dropper")))
+        {
+            let editorGridCoordinate = getEditorGridCoordinate(e);
+            let cellUnderMouse = editorGrid.cellAt(editorGridCoordinate.gX, editorGridCoordinate.gY);
+            // Set the draw cell to be whatever was under the mouse
+            editorGrid.update(mouseMappings.gu_x + pressedButton as GU, mouseMappings.gu_y, cellUnderMouse.clone())
+            return;
+        }
         let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(canvasCoordinate)
         if (mainCoordinate !== null) {
             paintInterpolater.paintTo(e, editorGrid.selectedSubgrid().grid, mainAreaBoundary)
@@ -202,9 +212,16 @@ function runApp() {
         let clearButtonDown = editorGrid.activeGridLayouts["clearButton"].bindingBoundary.matchingCell(editorGrid, canvasCoordinate);
         if (clearButtonDown && pressedButton === 1)
         {
-            editorGrid.selectedSubgrid().grid.forEachInBox(undefined, (gx: number, gy: number, cell: Cell) => {
-                (<RectCell>cell).borderColour = COLOR_GREY;
-                (<RectCell>cell).fillColour = "white"
+            editorGrid.selectedSubgrid().grid.forEachInBox(undefined, (gx: GU, gy: GU, cell: Cell) => {
+                if (cell instanceof RectCell)
+                {
+                    cell.borderColour = COLOR_GREY;
+                    cell.fillColour = "white"
+                }
+                else
+                {
+                    editorGrid.selectedSubgrid().grid.update(gx, gy, new RectCell(COLOR_GREY, "white"))
+                }
             });
             return;
         }
@@ -287,24 +304,45 @@ function runApp() {
         processMouseEvents(e);
     }
     document.onmouseup = function(e: MouseEvent) {
-        let downCoordinate = downEvents[e.button] && getEditorGridCoordinate(downEvents[e.button]);
-        let upCoordinate = getEditorGridCoordinate(e);
-        if (isDragging)
+        let pressedButton = (
+            mouseButtonsDown === 1 ? 1 as GU:
+            mouseButtonsDown === 2 ? 3 as GU:
+            mouseButtonsDown === 4 ? 2 as GU:
+            null
+        );
+        let toolOptions = editorGrid.activeGridLayouts["toolOptions"].bindingBoundary;
+        let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
+        // If the dropper is activated just set the value and swap back to the drawing tool
+        if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(new IconCell(COLOR_GREY, "dropper")))
         {
-            DragAndDropGrid.getInstance().doDrop(upCoordinate);
+            let editorGridCoordinate = getEditorGridCoordinate(e);
+            let cellUnderMouse = editorGrid.cellAt(editorGridCoordinate.gX, editorGridCoordinate.gY);
+            // Set the draw cell to be whatever was under the mouse
+            editorGrid.update(mouseMappings.gu_x + pressedButton as GU, mouseMappings.gu_y, cellUnderMouse.clone())
+            // Reset back to the pen again after the dropper has chosen something
+            editorGrid.update(mouseMappings.gu_x, mouseMappings.gu_y, new IconCell(COLOR_GREY, "pencilTool"))
         }
-        else if (downCoordinate && upCoordinate &&
-                 downCoordinate.gX === upCoordinate.gX &&
-                 downCoordinate.gY === upCoordinate.gY)
+        else
         {
-            // The down event is the click event because it knows if it
-            // was clicked in the canvas or not
-            processClickEvents(downEvents[e.button]);
-        }
+            let downCoordinate = downEvents[e.button] && getEditorGridCoordinate(downEvents[e.button]);
+            let upCoordinate = getEditorGridCoordinate(e);
+            if (isDragging)
+            {
+                DragAndDropGrid.getInstance().doDrop(upCoordinate);
+            }
+            else if (downCoordinate && upCoordinate &&
+                    downCoordinate.gX === upCoordinate.gX &&
+                    downCoordinate.gY === upCoordinate.gY)
+            {
+                // The down event is the click event because it knows if it
+                // was clicked in the canvas or not
+                processClickEvents(downEvents[e.button]);
+            }
 
-        if (e.button === 0)
-        {
-            isDragging = undefined;
+            if (e.button === 0)
+            {
+                isDragging = undefined;
+            }
         }
         downEvents[e.button] = undefined;
         paintInterpolater.paintStop()
@@ -313,11 +351,15 @@ function runApp() {
 
     domCanvas.onmousemove = function(e: MouseEvent) {
         let currentCoordinate = getEditorGridCoordinate(e);
-        if (isDragging === undefined)
+        let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
+        if (isDragging === undefined &&
+            // Not the dropper tool that is active
+            !mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(new IconCell(COLOR_GREY, "dropper")))
         {
             let downCoordinate = downEvents["0"] && getEditorGridCoordinate(downEvents["0"]);
             if (currentCoordinate && downCoordinate &&
-                (currentCoordinate.gX !== downCoordinate.gX || currentCoordinate.gY !== downCoordinate.gY))
+                (currentCoordinate.gX !== downCoordinate.gX || currentCoordinate.gY !== downCoordinate.gY) &&
+                !mouseMappings.cellFrom(editorGrid, 1 as GU, 0 as GU).contentEquals(editorGrid.cellAt(downCoordinate.gX, downCoordinate.gY)))
             {
                 isDragging = DragAndDropGrid.getInstance().startDrag(downCoordinate);
                 console.debug("Dragging -> ", isDragging)
