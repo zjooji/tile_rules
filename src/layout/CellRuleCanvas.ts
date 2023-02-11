@@ -100,7 +100,23 @@ export class CellRuleCanvas implements IUpdateGrid
                 return gmEvent.grid.cellAt(x, y).clone()
             });
         }
-        if ( gmEvent.cellAreaOffset.gY === this.bottomBorder && gmEvent.cellAreaOffset.gX === this.nearBorder)
+        else if (gmEvent.cellAreaOffset.gX === this.topBorder && gmEvent.cellAreaOffset.gY === this.nearBorder)
+        {
+            let pressedButton = (
+                gmEvent.domEvent.buttons === 1 ? 1 as GU:
+                gmEvent.domEvent.buttons === 2 ? 3 as GU:
+                gmEvent.domEvent.buttons === 4 ? 2 as GU:
+                null
+            );
+            let toolOptions = editorGrid.activeGridLayouts["toolOptions"].bindingBoundary;
+            let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
+            if (pressedButton && toolOptions.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(new IconCell(COLOR_GREY, "pencilTool")) &&
+                mouseMappings.cellFrom(editorGrid, pressedButton, 0 as GU) instanceof IconCell)
+            {
+                gmEvent.cellArea.update(gmEvent.grid, gmEvent.cellAreaOffset.gX, gmEvent.cellAreaOffset.gY, mouseMappings.cellFrom(editorGrid, pressedButton, 0 as GU));
+            }
+        }
+        else if ( gmEvent.cellAreaOffset.gY === this.bottomBorder && gmEvent.cellAreaOffset.gX === this.nearBorder)
         {
             console.log("addButton down")
             this.mouseDownStatus = 'addButtonDown';
