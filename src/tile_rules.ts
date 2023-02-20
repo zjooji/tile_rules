@@ -430,19 +430,17 @@ function runApp() {
                 grid.grid.applyRules(gridModifierList);
             }
         }
-        if (gridModifiers[paintGrid.id] === undefined)
-        {
-            //It's important we do this so that any manual painting
-            //we do through direct writes is applied properly
-            paintGrid.applyRules([]);
-        }
         gridModifiers = {};
         const WHITE_CELL = new RectCell(COLOR_GREY, "white");
         // Setup the background search for matches if it's time
         if (! searchingForMatches && (frameNumber % framesPerRuleApplication === 0) &&
               (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
             searchingForMatches = true;
-            setTimeout(() => {
+            // We previously used setTimeout here but it was intermittently causing stuttering issues
+            // chromes throttles setTimeout and the rules about how this happens are not clear.
+            // setTimeout can be improved by ensuring that all of the canvas fits into the viewable screen
+            // and ensuring the timeout is not 0 (E.g. 15ms) but it was still nicer without it for now so it's commented out
+            //setTimeout(() => {
                 let frameStart = t0;
                 let ruleElements = getRuleElements(editorGrid, editorGrid.activeGridLayouts);
                 gridModifiers = {};
@@ -603,7 +601,7 @@ function runApp() {
                 searchingForMatches = false;
                 var t1 = performance.now();
                 //console.log(t1 - frameStart);
-            });
+            //}, 15);
         }
         // The order here is important for now as we are allowing some code
         // to directly write to grid values like our flexible layouts
