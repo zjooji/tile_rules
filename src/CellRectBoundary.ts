@@ -140,6 +140,14 @@ export class CellRectBoundary {
         };
     }
 
+    public contains(gridCoordinate: GridCoordinate): boolean
+    {
+        return (
+            gridCoordinate.gX >= this.gu_x && gridCoordinate.gX <= (this.gu_x + this.gu_cellsWide) &&
+            gridCoordinate.gY >= this.gu_y && gridCoordinate.gY <= (this.gu_y + this.gu_cellsHigh)
+        )
+    }
+
     public toJson(): any
     {
         return {

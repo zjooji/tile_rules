@@ -138,6 +138,7 @@ function runApp() {
 
         let canvasCoordinate = getEventCanvasCoordinate(e)
         let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
+
         // Handle the dropper
         if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(new IconCell(COLOR_GREY, "dropper")))
         {
@@ -310,7 +311,6 @@ function runApp() {
             mouseButtonsDown === 4 ? 2 as GU:
             null
         );
-        let toolOptions = editorGrid.activeGridLayouts["toolOptions"].bindingBoundary;
         let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
         // If the dropper is activated just set the value and swap back to the drawing tool
         if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(new IconCell(COLOR_GREY, "dropper")))
@@ -350,21 +350,26 @@ function runApp() {
     };
 
     domCanvas.onmousemove = function(e: MouseEvent) {
-        let currentCoordinate = getEditorGridCoordinate(e);
         let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
-        if (isDragging === undefined &&
-            // Not the dropper tool that is active
-            !mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(new IconCell(COLOR_GREY, "dropper")))
+        let toolOptions = editorGrid.activeGridLayouts["toolOptions"].bindingBoundary;
+        let downCoordinate = downEvents["0"] && getEditorGridCoordinate(downEvents["0"]);
+        let currentCoordinate = getEditorGridCoordinate(e);
+        if (currentCoordinate && downCoordinate &&
+            (currentCoordinate.gX !== downCoordinate.gX || currentCoordinate.gY !== downCoordinate.gY))
         {
-            let downCoordinate = downEvents["0"] && getEditorGridCoordinate(downEvents["0"]);
-            if (currentCoordinate && downCoordinate &&
-                (currentCoordinate.gX !== downCoordinate.gX || currentCoordinate.gY !== downCoordinate.gY) &&
-                !mouseMappings.cellFrom(editorGrid, 1 as GU, 0 as GU).contentEquals(editorGrid.cellAt(downCoordinate.gX, downCoordinate.gY)))
+            if (toolOptions.contains(downCoordinate) && editorGrid.cellAt(downCoordinate.gX, downCoordinate.gY).contentEquals(new IconCell(COLOR_GREY, "dropper")))
+            {
+                mouseMappings.update(editorGrid, 0 as GU, 0 as GU, new IconCell(COLOR_GREY, "dropper"));
+            }
+            else if (isDragging === undefined &&
+                     !mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(new IconCell(COLOR_GREY, "dropper")) &&
+                     !mouseMappings.cellFrom(editorGrid, 1 as GU, 0 as GU).contentEquals(editorGrid.cellAt(downCoordinate.gX, downCoordinate.gY)))
             {
                 isDragging = DragAndDropGrid.getInstance().startDrag(downCoordinate);
                 console.debug("Dragging -> ", isDragging)
             }
         }
+
         if (isDragging && currentCoordinate)
         {
             DragAndDropGrid.getInstance().doDrag(currentCoordinate)
