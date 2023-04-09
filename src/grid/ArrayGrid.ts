@@ -132,7 +132,7 @@ export class ArrayGrid implements Grid
     update(gX: GU, gY: GU, cell: Cell)
     {
         this.throwIfOutOfBounds(gX, gY);
-        this.activeGrid[gX][gY] = cell.clone();
+        this.activeGrid[gX][gY] = cell;
     }
 
     step(): void {
