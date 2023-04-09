@@ -418,24 +418,6 @@ function runApp() {
 
         frameNumber += 1;
         ///*
-        let gridsApplied: {[index: string]: boolean} = {};
-        eachKnownSubgrid((subgrid: Subgrid) => {
-            if (subgrid.grid.id !== editorGrid.id && ! gridsApplied[subgrid.grid.id])
-            {
-                gridsApplied[subgrid.grid.id] = true;
-                subgrid.grid.applyRules(gridModifiers[subgrid.grid.id] || [])
-            }
-        })
-        for (let gridId in gridModifiers)
-        {
-            if (gridModifiers.hasOwnProperty(gridId))
-            {
-                let gridModifierList = gridModifiers[gridId];
-                let grid = getSubgridById(gridId);
-                grid.grid.applyRules(gridModifierList);
-            }
-        }
-        gridModifiers = {};
         const WHITE_CELL = new RectCell(COLOR_GREY, "white");
         // Setup the background search for matches if it's time
         if (! searchingForMatches && (frameNumber % framesPerRuleApplication === 0) &&
@@ -607,6 +589,18 @@ function runApp() {
                 var t1 = performance.now();
                 //console.log(t1 - frameStart);
             //}, 15);
+        }
+        if (! searchingForMatches)
+        {
+            let gridsApplied: {[index: string]: boolean} = {};
+            eachKnownSubgrid((subgrid: Subgrid) => {
+                if (subgrid.grid.id !== editorGrid.id && ! gridsApplied[subgrid.grid.id])
+                {
+                    gridsApplied[subgrid.grid.id] = true;
+                    subgrid.grid.applyRules(gridModifiers[subgrid.grid.id] || [])
+                }
+            })
+            gridModifiers = {};
         }
         // The order here is important for now as we are allowing some code
         // to directly write to grid values like our flexible layouts

@@ -62,7 +62,7 @@ export class ArrayGrid implements Grid
         {
             for (let gY = 0; gY < this.gu_height; gY++)
             {
-                this.inactiveGrid[gX][gY] = this.activeGrid[gX][gY]
+                this.inactiveGrid[gX][gY] = this.activeGrid[gX][gY].clone()
             }
         }
     }
@@ -132,7 +132,7 @@ export class ArrayGrid implements Grid
     update(gX: GU, gY: GU, cell: Cell)
     {
         this.throwIfOutOfBounds(gX, gY);
-        this.activeGrid[gX][gY] = cell;
+        this.activeGrid[gX][gY] = cell.clone();
     }
 
     step(): void {

@@ -229,9 +229,7 @@ export class EditorGrid extends ArrayGrid
         return findMatches(this, matchDefinitions, mainAreaBoundary, mainAreaBoundary);
     }
 
-    copyActiveToInactive(): void {
-        // TODO: update the editor using the containers
-        this.backupGridLayouts = this.inactiveGridLayouts;
+    applyFlexUpdatesToInactive(): void {
         let editorContainer: CellFlexContainer = getLayout('editor') as CellFlexContainer
         let editorSubgrid = editorContainer.updateGrid(
             this.activeGrid, this.activeGridLayouts,
@@ -247,7 +245,7 @@ export class EditorGrid extends ArrayGrid
             }
             while (gu_y < GRID_HEIGHT)
             {
-                let cell = this.cellAt(gu_x, gu_y);
+                let cell = this.inactiveGrid[gu_x][gu_y];
                 if (cell instanceof RectCell)
                 {
                     cell.borderColour = "white"
@@ -255,7 +253,7 @@ export class EditorGrid extends ArrayGrid
                 }
                 else
                 {
-                    this.update(gu_x, gu_y, new RectCell("white", "white"));
+                    this.inactiveGrid[gu_x][gu_y] = new RectCell("white", "white");
                 }
                 gu_y++;
             }
@@ -295,11 +293,11 @@ export class EditorGrid extends ArrayGrid
                 this.backupGrid[x][y] = this.inactiveGrid[x][y].clone();
             }
         }
+        this.backupGridLayouts = this.inactiveGridLayouts
+        this.inactiveGridLayouts = {}
         let mainContainer = getLayout("main") as SubgridContainer
         mainContainer.subgrid = this.selectedSubgrid();
-        // Clear the cells outside the bounds of the layed out components
-        // on the editor (dirty data can remain after resizing)
-        super.applyRules(gridModifiers)
+        this.applyFlexUpdatesToInactive();
     }
 
     public cancelStep(): void {
