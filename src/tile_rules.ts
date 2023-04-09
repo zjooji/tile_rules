@@ -402,9 +402,8 @@ function runApp() {
         }
         domCanvas.width  = domCanvas.offsetWidth;
         domCanvas.height = domCanvas.offsetHeight;
-        //console.debug("doFrame")
-        ctxt.clearRect(0, 0, 2000, 2000);
 
+        ctxt.clearRect(0, 0, domCanvas.width, domCanvas.height);
         // Run update for the editorContainer >
         editorGrid.forEachInBox(undefined, (gX: number, gY: number, cell: Cell) =>{
             cell.draw(ctxt, gX, gY);
