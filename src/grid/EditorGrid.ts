@@ -22,6 +22,7 @@ import { LayoutBinding } from "../layout/LayoutBinding";
 import { CellLayout } from "../layout/CellLayout";
 import { clearLayoutRegistry, getLayout, logRegistry } from "../layout/layout_registry";
 import { INamedLayout } from "../layout/INamedLayout";
+import { addGrid, getSubgridById, MAIN_GRID_HEIGHT, MAIN_GRID_WIDTH } from "./grid_provider";
 
 let _editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor");
 let _topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -91,12 +92,13 @@ export function addGridTab(iconCell: IconCell)
     gridTabsRow.addElement(new SingleCell(iconCell, iconCell.imageId + "Tab"));
 }
 
-addGridTab(new IconCell("green", "paintCanvas"));
+addGridTab(new IconCell(COLOR_GREY, "rulesList"));
 addGridTab(new IconCell(COLOR_GREY, "mouseMove"));
 addGridTab(new IconCell(COLOR_GREY, "wKey"));
 addGridTab(new IconCell(COLOR_GREY, "sKey"));
 addGridTab(new IconCell(COLOR_GREY, "aKey"));
 addGridTab(new IconCell(COLOR_GREY, "dKey"))
+addGridTab(new IconCell("green", "paintCanvas"));
 
 _aboveGridRow.addElement(new SingleCell(new RectCell("white", "white")))
 _aboveGridRow.addElement(new SingleCell(new IconCell("cyan", "plusBox", "cyan"), "addGridButton"))
@@ -111,27 +113,30 @@ _gridComponents.addElement(new SingleCell(new RectCell("white", "white")));
 _gridComponents.addElement(new SingleCell(new IconCell(COLOR_GREY, "iconIcon"), "iconDimension"));
 contentContainer.addElement(_gridComponents);
 
-let subgridLookup: {[index: string]: Subgrid} = {}
 
-export function addGrid(grid: Grid, subgrid: Subgrid | undefined = undefined)
-{
-    if (subgrid === undefined)
-    {
-        subgrid = new Subgrid(grid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height));
-    }
-    subgridLookup[grid.id] = subgrid;
-}
 
-export const MAIN_GRID_HEIGHT: GU = 37 as GU;
-export const MAIN_GRID_WIDTH: GU = 35 as GU;
 export let paintGrid = new ArrayGrid(
     'paintCanvas',
     MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT,
     (gX: number, gY: number) => new RectCell(COLOR_GREY, "white")
 );
 
+
 let paintSubgrid = new Subgrid(paintGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height));
 addGrid(paintGrid, paintSubgrid);
+// TODO: if we adjust this we had better have improved handling for running rules as
+//       I'm sure if we have 1000 rules we are probably already running very slow
+//       with the established setup
+export const MAX_RULES: GU = 1000 as GU;
+
+export let rulesGrid = new ArrayGrid(
+    'rulesList',
+    MAIN_GRID_WIDTH, MAX_RULES,
+    (gX: number, gY: number) => new RectCell(COLOR_GREY, "white")
+);
+// Do we need to make this scrollable or something so that it can fit in the editor area
+let rulesSubgrid = new Subgrid(rulesGrid, new CellRectBoundary(0 as GU, 0 as GU, rulesGrid.gu_width, rulesGrid.gu_height))
+addGrid(rulesGrid, rulesSubgrid);
 
 let mouseMoveGrid = MouseMoveGrid.getInstance();
 let mouseMoveSubgrid = new Subgrid(mouseMoveGrid, new CellRectBoundary(1 as GU, 3 as GU, paintGrid.gu_width, paintGrid.gu_height));
@@ -183,23 +188,6 @@ for (let i: number = 0; i < 5; i++)
 }
 rulePanel.addElement(_ruleContainer)
 contentContainer.addElement(rulePanel);
-
-export function getSubgridById(id: string): Subgrid
-{
-    return subgridLookup[id];
-}
-
-export function eachKnownSubgrid(processor_callback: (subgrid: Subgrid) => void)
-{
-    for (let id in subgridLookup)
-    {
-        if (! subgridLookup.hasOwnProperty(id))
-        {
-            continue;
-        }
-        processor_callback(subgridLookup[id]);
-    }
-}
 
 export class EditorGrid extends ArrayGrid
 {
@@ -273,7 +261,7 @@ export class EditorGrid extends ArrayGrid
                 }
                 else
                 {
-                    selectedGrid = subgridLookup[cell.imageId]
+                    selectedGrid = getSubgridById(cell.imageId)
                     if (! selectedGrid)
                     {
                         console.warn("Didn't find the selected subgrid defaulting to paintSubgrid")

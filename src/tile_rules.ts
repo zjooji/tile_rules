@@ -7,7 +7,8 @@
 
 // Note: it's important we import from the editor grid early as currently there are lot of files referring back to data there
 //       which means you often end up with undefined imports if you don't do this first
-import { DebugOptions, paintGrid, EditorGrid, getSubgridById, addRule, addGridTab, addGrid, eachKnownSubgrid } from './grid/EditorGrid';
+import { DebugOptions, paintGrid, EditorGrid, addRule, addGridTab } from './grid/EditorGrid';
+import { getSubgridById, addGrid, eachKnownSubgrid } from './grid/grid_provider';
 import { COLOR_GREY, GridMouseEvent, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, PX, GU} from './common';
 import { Cell } from './cell/Cell';
 import { IconCell } from './cell/IconCell';
@@ -19,7 +20,7 @@ import { ArrayGrid } from './grid/ArrayGrid';
 import { DragAndDropGrid } from './grid/DragAndDropGrid';
 import { Grid } from './grid/Grid';
 import { Subgrid } from './grid/Subgrid';
-import { MatchIterator } from './grid/utils';
+import { MatchIterator, generateId } from './grid/utils';
 import { icons } from './icons';
 import { CellFlexContainer } from './layout/CellFlexContainer';
 import { CellRuleCanvas } from './layout/CellRuleCanvas';
@@ -263,7 +264,7 @@ function runApp() {
         let addGridButtonBoundary = editorGrid.activeGridLayouts["addGridButton"].bindingBoundary;
         if (addGridButtonBoundary.matchingCell(editorGrid, canvasCoordinate) && pressedButton=== 1)
         {
-            let generatedImage = icons.generateId();
+            let generatedImage = generateId();
             let imageGrid = new ArrayGrid(generatedImage, paintGrid.gu_width, paintGrid.gu_height, (x, y) => new RectCell(COLOR_GREY, "white"));
 
             // Unselect the current grid

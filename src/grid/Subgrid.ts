@@ -1,7 +1,7 @@
 import { Cell } from "../cell/Cell";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { GU } from "../common";
-import { getSubgridById } from "./EditorGrid";
+import { getSubgridById } from "./grid_provider";
 import { Grid } from "./Grid";
 
 export class Subgrid {

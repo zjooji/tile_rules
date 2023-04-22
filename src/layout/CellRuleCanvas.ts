@@ -40,6 +40,7 @@ export class CellRuleCanvas implements IUpdateGrid
     constructor(
         public gu_width: GU = DEFAULT_CANVAS_WIDTH,
         public gu_height: GU = DEFAULT_CANVAS_HEIGHT,
+        public defaultIdCell: IconCell = CellRuleCanvas.CELL_ID.clone(),
         public name: string | undefined = undefined)
     {
         if (name === undefined)
@@ -276,7 +277,7 @@ export class CellRuleCanvas implements IUpdateGrid
                 {
                     if (priorLayout === undefined)
                     {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_ID.clone();
+                        grid[gridX][gridY] = this.defaultIdCell.clone();
                     }
                     else
                     {
@@ -427,7 +428,7 @@ export class CellRuleCanvas implements IUpdateGrid
     {
         if (! layoutBinding)
         {
-            return CellRuleCanvas.CELL_ID.imageId;
+            return this.defaultIdCell.imageId;
         }
         let cell = beforeGrid.cellAt(
             layoutBinding.bindingBoundary.gu_x + this.topBorder as GU,
