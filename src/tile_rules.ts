@@ -39,7 +39,7 @@ export let domCanvas: HTMLCanvasElement = document.querySelector('#glCanvas');
 const dummyCell = new RectCell("white", "white");
 export let editorGrid = new EditorGrid(GRID_WIDTH, GRID_HEIGHT);
 
-export let framesPerRuleApplication = 1;
+export let framesPerRuleApplication = 2;
 
 // Pixel coordinates relative to the canvas which everything
 // is drawn on

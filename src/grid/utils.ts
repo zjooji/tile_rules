@@ -219,9 +219,24 @@ export function hexToRGBA(hexString: string): [number, number, number, number] {
 let lastGeneratedId = 0;
 export let IMAGE_SAVE_ATTRIBUTE = 'data-save'
 
+export function createOrGetIconCanvas(width:number = 16, height:number = 16): HTMLCanvasElement {
+    let canvasElement: HTMLCanvasElement = null;
+    if (document.querySelector('#icon-canvas')) {
+        canvasElement = document.querySelector('canvas#icon-canvas');
+    }
+    else {
+        canvasElement = document.createElement('canvas');
+        canvasElement.setAttribute('width', "" + width);
+        canvasElement.setAttribute('height', "" + height);
+        canvasElement.setAttribute('id', 'icon-canvas')
+        document.querySelector('body').prepend(canvasElement);
+    }
+    return canvasElement;
+}
+
 export function generateId(): string
 {
-    let canvasElement: HTMLCanvasElement = this.makeIconCanvas(16, 16);
+    let canvasElement: HTMLCanvasElement = createOrGetIconCanvas(16, 16);
     let ctxt = canvasElement.getContext('2d');
     let imageData = ctxt.getImageData(0, 0 , 16, 16);
     let data = imageData.data
@@ -231,20 +246,20 @@ export function generateId(): string
     {
         colourCodes[i] = hexToRGBA(colourNameToHex(colourOptions[i]))
     }
-    this.lastGeneratedId += 1;
-    let imageId = "generated" + this.lastGeneratedId;
+    lastGeneratedId += 1;
+    let imageId = "generated" + lastGeneratedId;
     let existingSubgrid = getSubgridById(imageId)
     while (existingSubgrid)
     {
-        this.lastGeneratedId += 1;
-        imageId = "generated" + this.lastGeneratedId
+        lastGeneratedId += 1;
+        imageId = "generated" + lastGeneratedId
         existingSubgrid = getSubgridById(imageId);
     }
-    if (this.lastId > 1000)
+    if (lastGeneratedId > 1000)
     {
         throw "The dodgy id generation done by generateId has outgrown its usefulness, it will start repeating soon"
     }
-    let currentId = this.lastGeneratedId;
+    let currentId = lastGeneratedId;
     let xOffset = 0, yOffset = 0;
     for (let i = 0; i < 4; i++)
     {

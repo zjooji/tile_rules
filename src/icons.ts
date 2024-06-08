@@ -2,7 +2,7 @@
 import {RectCell} from './cell/RectCell';
 import { COLOR_GREY, GU } from './common';
 import { paintGrid } from './grid/EditorGrid';
-import { colourNameToHex, hexToRGBA } from './grid/utils';
+import { colourNameToHex, hexToRGBA, createOrGetIconCanvas } from './grid/utils';
 
 
 export let icons = {
@@ -677,20 +677,6 @@ export let icons = {
     scrollRightActive: [["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","black","black","black","black","black","black","black","black","white","white","white","white"],["white","white","white","white","white","black","black","black","black","black","black","white","white","white","white","white"],["white","white","white","white","white","white","black","black","black","black","white","white","white","white","white","white"],["white","white","white","white","white","white","white","black","black","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]],
     scrollRightInactive: [["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","#CCCCCC","#CCCCCC","#CCCCCC","#CCCCCC","#CCCCCC","#CCCCCC","#CCCCCC","#CCCCCC","white","white","white","white"],["white","white","white","white","white","#CCCCCC","#CCCCCC","#CCCCCC","#CCCCCC","#CCCCCC","#CCCCCC","white","white","white","white","white"],["white","white","white","white","white","white","#CCCCCC","#CCCCCC","#CCCCCC","#CCCCCC","white","white","white","white","white","white"],["white","white","white","white","white","white","white","#CCCCCC","#CCCCCC","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]],
     dropper: [["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","black","black","black","white","white"],["white","white","white","white","white","white","white","white","white","white","black","black","white","black","black","white"],["white","white","white","white","white","white","white","white","white","black","black","white","white","white","black","white"],["white","white","white","white","white","white","white","white","black","black","white","white","white","black","black","white"],["white","white","white","black","black","white","white","black","black","white","white","white","black","black","white","white"],["white","white","white","black","black","black","black","black","white","white","white","black","black","white","white","white"],["white","white","white","black","red","black","black","white","white","white","black","black","white","white","white","white"],["white","white","white","black","red","red","black","black","white","black","black","white","white","white","white","white"],["white","white","black","black","red","red","red","black","black","black","white","white","white","white","white","white"],["white","white","black","red","red","red","red","red","black","black","white","white","white","white","white","white"],["white","black","black","red","red","red","red","red","red","black","black","white","white","white","white","white"],["white","black","red","red","red","red","black","black","black","black","black","white","white","white","white","white"],["white","black","red","red","black","black","black","white","white","white","white","white","white","white","white","white"],["white","black","black","black","black","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]],
-    makeIconCanvas(width:number = 16, height:number = 16): HTMLCanvasElement {
-        let canvasElement: HTMLCanvasElement = null;
-        if (document.querySelector('#icon-canvas')) {
-            canvasElement = document.querySelector('canvas#icon-canvas');
-        }
-        else {
-            canvasElement = document.createElement('canvas');
-            canvasElement.setAttribute('width', "" + width);
-            canvasElement.setAttribute('height', "" + height);
-            canvasElement.setAttribute('id', 'icon-canvas')
-            document.querySelector('body').prepend(canvasElement);
-        }
-        return canvasElement;
-    },
     load(iconArray: string[][]) {
         for (let x: GU = 0 as GU; x < iconArray.length; x++) {
             for (let y: GU = 0 as GU; y < iconArray[x].length; y++) {
@@ -702,7 +688,7 @@ export let icons = {
         }
     },
     loadImage(imageElement: HTMLImageElement) {
-        let canvasElement = this.makeIconCanvas();
+        let canvasElement = createOrGetIconCanvas();
         let ctxt: CanvasRenderingContext2D = canvasElement.getContext('2d');
         ctxt.drawImage(imageElement, 0, 0);
         let imageData: ImageData = ctxt.getImageData(0, 0, imageElement.width, imageElement.height);
@@ -751,7 +737,7 @@ export let icons = {
         document.querySelector('body').prepend(json_div);
     },
     saveImage(width: number = 16, height: number = 16) {
-        let canvasElement: HTMLCanvasElement = this.makeIconCanvas(width, height);
+        let canvasElement: HTMLCanvasElement = createOrGetIconCanvas(width, height);
         let ctxt = canvasElement.getContext('2d');
         let imageData = ctxt.getImageData(0, 0 , width, height);
         let data = imageData.data
