@@ -1,9 +1,6 @@
-import { Cell } from "../cell/Cell"
 import { FuncCell } from "../cell/FuncCell";
-import { CellRectBoundary } from "../CellRectBoundary";
-import { createGrid, GU, WILDCARD_CELL } from "../common";
+import { GU, WILDCARD_CELL } from "../common";
 import { Subgrid } from "../grid/Subgrid";
-import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 
 export type MatchComparer = (cellValue: FuncCell) => boolean
 

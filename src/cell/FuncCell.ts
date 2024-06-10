@@ -151,7 +151,7 @@ export class FuncCell implements IDrawable, IJsonSerializable
     public withUpdatedBorderColour(borderColour: string): FuncCell
     {
         let copiedState = JSON.parse(JSON.stringify(this.stateJson));
-        copiedState.boundaryColour = standardiseColour(borderColour);
+        copiedState.borderColour = standardiseColour(borderColour);
         return FuncCell.fromJson(DEFAULT_SERIALIZATION_VERSION, copiedState);
     }
 
@@ -230,9 +230,9 @@ export class FuncCell implements IDrawable, IJsonSerializable
         {
             return FuncCell.forFilledCell(state.borderColour, state.fillColour);
         }
-        if (state.imageId && state.backgroundColour)
+        if (state.borderColour && state.imageId && state.backgroundColour)
         {
-            return FuncCell.forImageCell(state.imageId, state.backgroundColour);
+            return FuncCell.forImageCell(state.borderColour, state.imageId, state.backgroundColour);
         }
         throw `FuncCell.fromJson failed load from ${JSON.stringify(state)}`;
     }

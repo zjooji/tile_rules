@@ -280,10 +280,10 @@ function runApp() {
             editorGrid.forEachInBox(gridTabsBoundary, (gX: GU, gY: GU, cell: FuncCell) => {
                 if (cell.isImage())
                 {
-                    editorGrid.update(gX, gY, cell.withUpdatedBorderColour(COLOR_GREY));
+                    gridTabsBoundary.update(editorGrid, gX, gY, cell.withUpdatedBorderColour(COLOR_GREY));
                 }
             });
-            let gridDownCoordinate = debugBoundary.absoluteGridCoordinate(canvasCoordinate)
+            let gridDownCoordinate = gridTabsBoundary.absoluteGridCoordinate(canvasCoordinate);
             editorGrid.update(gridDownCoordinate.gX, gridDownCoordinate.gY, gridTabDown.withUpdatedBorderColour("green"));
         }
     }

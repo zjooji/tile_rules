@@ -1,4 +1,3 @@
-import { Cell } from "../cell/Cell";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { COLOR_GREY, GU } from "../common";
 import { CellFlexContainer } from "./CellFlexContainer";
@@ -31,7 +30,7 @@ export class RuleElement implements CellFlexElement
         register(this)
     }
     protected elements: CellFlexElement[];
-    public defaultCell: Cell;
+    public defaultCell: FuncCell;
 
     public forEachBeforeCanvas(iter: (canvas: CellRuleCanvas) => void|boolean)
     {

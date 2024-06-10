@@ -1,7 +1,7 @@
 "use strict"
 
+import { FuncCell } from "../cell/FuncCell";
 import { px_cellHeight, px_cellWidth, GridCoordinate, GU} from "../common";
-import { Cell } from "../cell/Cell";
 
 export class CellRectBoundary {
 
@@ -32,12 +32,12 @@ export class CellRectBoundary {
         }
     }
 
-    cellAt(grid: Cell[][], xOffset: number, yOffset:number): Cell {
+    cellAt(grid: FuncCell[][], xOffset: number, yOffset:number): FuncCell {
         this.throwIfOutOfBounds(xOffset, yOffset)
         return grid[this.x + xOffset][this.y + yOffset];
     }
 
-    update(grid: Cell[][], xOffset: number, yOffset: number, cell: Cell)
+    update(grid: FuncCell[][], xOffset: number, yOffset: number, cell: FuncCell)
     {
         this.throwIfOutOfBounds(xOffset, yOffset);
         grid[this.x + xOffset][this.y + yOffset] = cell;
@@ -55,7 +55,7 @@ export class CellRectBoundary {
         }
     }
 
-    public matchingCell(grid: Cell[][], pX: number, pY: number): Cell | null {
+    public matchingCell(grid: FuncCell[][], pX: number, pY: number): FuncCell | null {
         let leftPx = this.x * px_cellWidth;
         let rightPx = leftPx + this.cellsWide * px_cellWidth - 1;
         let cellX: number, cellY: number;
