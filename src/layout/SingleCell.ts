@@ -1,31 +1,24 @@
-import { Cell } from "../cell/Cell";
-import { IconCell } from "../cell/IconCell";
-import { RectCell } from "../cell/RectCell";
+import { FuncCell } from "../cell/FuncCell";
 import { CellLayout } from "./CellLayout";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { Grid } from "../grid/Grid";
 import { GU } from "../common";
 import { CellFlexElement } from "./CellFlexTypes";
 import { IUpdateGrid } from "../grid/IUpdateGrid";
 import { LayoutBinding } from "./LayoutBinding";
-import { register } from "./layout_registry";
-import { newCellFromJson } from "../cell/serialization";
-
-
 
 export class SingleCell extends CellLayout implements IUpdateGrid {
 
-    constructor(public initialValue: Cell, name: string = undefined)
+    constructor(public initialValue: FuncCell, name: string = undefined)
     {
         super(name);
     }
 
-    updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},
-        grid: Cell[][], gu_cellX: GU, gu_cellY: GU,
+    updateGrid(ro_priorGrid: FuncCell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},
+        grid: FuncCell[][], gu_cellX: GU, gu_cellY: GU,
         out_LayoutLookup: {[index: string]: LayoutBinding}): CellRectBoundary
     {
         let priorLayout = ro_priorLayoutLookup[this.name];
-        let newGridValue: Cell;
+        let newGridValue: FuncCell;
         if (priorLayout === undefined)
         {
             newGridValue = this.initialValue;
@@ -34,24 +27,7 @@ export class SingleCell extends CellLayout implements IUpdateGrid {
         {
             newGridValue = ro_priorGrid[priorLayout.bindingBoundary.gu_x][priorLayout.bindingBoundary.gu_y];
         }
-        // Do the grid update based on the cell type
-        let cell = grid[gu_cellX][gu_cellY];
-        if (cell instanceof IconCell && newGridValue instanceof IconCell)
-        {
-            cell.borderColour = newGridValue.borderColour;
-            cell.backgroundColour = newGridValue.backgroundColour;
-            cell.imageId = newGridValue.imageId;
-            cell.image = newGridValue.image;
-        }
-        else if (cell instanceof RectCell && newGridValue instanceof RectCell)
-        {
-            cell.borderColour = newGridValue.borderColour;
-            cell.fillColour = newGridValue.fillColour;
-        }
-        else
-        {
-            grid[gu_cellX][gu_cellY] = newGridValue.clone();
-        }
+        grid[gu_cellX][gu_cellY] = newGridValue;
         //PERF: Would be interesting to test if it pays for itself to keep a list of all the possible cellAreas we might be able to reference them here
         //      rather than creating a new cellArea object for everytime a cell is updated
         let layoutSubgrid: CellRectBoundary;
@@ -84,6 +60,6 @@ export class SingleCell extends CellLayout implements IUpdateGrid {
 
     public static createFromJson(version: number, name: string, jsonData: any): CellFlexElement
     {
-        return new SingleCell(newCellFromJson(version, jsonData.initialValue), name)
+        return new SingleCell(FuncCell.fromJson(version, jsonData.initialValue), name)
     }
 }

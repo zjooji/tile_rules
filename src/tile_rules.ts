@@ -10,9 +10,7 @@
 import { DebugOptions, paintGrid, EditorGrid, addRule, addGridTab } from './grid/EditorGrid';
 import { getSubgridById, addGrid, eachKnownSubgrid } from './grid/grid_provider';
 import { COLOR_GREY, GridMouseEvent, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, PX, GU} from './common';
-import { Cell } from './cell/Cell';
-import { IconCell } from './cell/IconCell';
-import { RectCell } from './cell/RectCell';
+import { FuncCell } from './cell/FuncCell';
 import { GridModifer } from './engine/GridModifier';
 import { MatchResult } from './engine/MatchResult';
 import { MatchDefinition } from './engine/MatchDefinition';
@@ -20,7 +18,7 @@ import { ArrayGrid } from './grid/ArrayGrid';
 import { DragAndDropGrid } from './grid/DragAndDropGrid';
 import { Grid } from './grid/Grid';
 import { Subgrid } from './grid/Subgrid';
-import { MatchIterator, generateId } from './grid/utils';
+import { GridCell, MatchIterator, generateId } from './grid/utils';
 import { icons } from './icons';
 import { CellFlexContainer } from './layout/CellFlexContainer';
 import { CellRuleCanvas } from './layout/CellRuleCanvas';
@@ -36,7 +34,7 @@ export { getLayout, logRegistry } from "./layout/layout_registry"
 let mouseButtonsDown: number = 0;
 export let domCanvas: HTMLCanvasElement = document.querySelector('#glCanvas');
 
-const dummyCell = new RectCell("white", "white");
+const dummyCell = FuncCell.forFilledCell("white", "white");
 export let editorGrid = new EditorGrid(GRID_WIDTH, GRID_HEIGHT);
 
 export let framesPerRuleApplication = 2;
@@ -141,12 +139,12 @@ function runApp() {
         let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
 
         // Handle the dropper
-        if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(new IconCell(COLOR_GREY, "dropper")))
+        if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")))
         {
             let editorGridCoordinate = getEditorGridCoordinate(e);
             let cellUnderMouse = editorGrid.cellAt(editorGridCoordinate.gX, editorGridCoordinate.gY);
             // Set the draw cell to be whatever was under the mouse
-            editorGrid.update(mouseMappings.gu_x + pressedButton as GU, mouseMappings.gu_y, cellUnderMouse.clone())
+            editorGrid.update(mouseMappings.gu_x + pressedButton as GU, mouseMappings.gu_y, cellUnderMouse)
             return;
         }
         let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(canvasCoordinate)
@@ -195,7 +193,7 @@ function runApp() {
         let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
         let toolDown = toolOptions.matchingCell(editorGrid, canvasCoordinate);
         if (toolDown) {
-            mouseMappings.update(editorGrid, 0 as GU, 0 as GU, toolDown.clone());
+            mouseMappings.update(editorGrid, 0 as GU, 0 as GU, toolDown);
             return;
         }
 
@@ -207,23 +205,16 @@ function runApp() {
 
         let palleteDown = editorGrid.activeGridLayouts["pallete"].bindingBoundary.matchingCell(editorGrid, canvasCoordinate);
         if (palleteDown) {
-            mouseMappings.update(editorGrid, pressedButton, 0 as GU, palleteDown.clone())
+            mouseMappings.update(editorGrid, pressedButton, 0 as GU, palleteDown);
             return;
         }
 
         let clearButtonDown = editorGrid.activeGridLayouts["clearButton"].bindingBoundary.matchingCell(editorGrid, canvasCoordinate);
         if (clearButtonDown && pressedButton === 1)
         {
-            editorGrid.selectedSubgrid().grid.forEachInBox(undefined, (gx: GU, gy: GU, cell: Cell) => {
-                if (cell instanceof RectCell)
-                {
-                    cell.borderColour = COLOR_GREY;
-                    cell.fillColour = "white"
-                }
-                else
-                {
-                    editorGrid.selectedSubgrid().grid.update(gx, gy, new RectCell(COLOR_GREY, "white"))
-                }
+            let grid = editorGrid.selectedSubgrid().grid
+            grid.forEachInBox(undefined, (gx: GU, gy: GU, cell: FuncCell) => {
+                grid.update(gx, gy, FuncCell.forFilledCell(COLOR_GREY, "white"));
             });
             return;
         }
@@ -232,8 +223,11 @@ function runApp() {
         let debugGridDown = debugBoundary.matchingCell(editorGrid, canvasCoordinate);
         if (debugGridDown && pressedButton === 1)
         {
-            editorGrid.forEachInBox(debugBoundary, (gX: number, gY: number, cell: Cell) => {(<IconCell>cell).borderColour = COLOR_GREY});
-            (<IconCell>debugGridDown).borderColour = "green"
+            editorGrid.forEachInBox(debugBoundary, (gX: GU, gY: GU, cell: FuncCell) => {
+                editorGrid.update(gX, gY, cell.withUpdatedBorderColour(COLOR_GREY));
+            });
+            let gridDownCoordinate = debugBoundary.absoluteGridCoordinate(canvasCoordinate)
+            editorGrid.update(gridDownCoordinate.gX, gridDownCoordinate.gY, debugGridDown.withUpdatedBorderColour("green"));
             return;
         }
 
@@ -265,31 +259,32 @@ function runApp() {
         if (addGridButtonBoundary.matchingCell(editorGrid, canvasCoordinate) && pressedButton=== 1)
         {
             let generatedImage = generateId();
-            let imageGrid = new ArrayGrid(generatedImage, paintGrid.gu_width, paintGrid.gu_height, (x, y) => new RectCell(COLOR_GREY, "white"));
+            let imageGrid = new ArrayGrid(generatedImage, paintGrid.gu_width, paintGrid.gu_height, (x, y) => FuncCell.forFilledCell(COLOR_GREY, "white"));
 
             // Unselect the current grid
-            editorGrid.forEachInBox(gridTabsBoundary, (gX: number, gY: number, cell: Cell) => {
-                if (cell instanceof IconCell && cell.borderColour === "green")
+            editorGrid.forEachInBox(gridTabsBoundary, (gX: GU, gY: GU, cell: FuncCell) => {
+                if (cell.isImage() && cell.borderColourMatches("green"))
                 {
-                    cell.borderColour = COLOR_GREY;
+                    editorGrid.update(gX, gY, cell.withUpdatedBorderColour(COLOR_GREY));
                 }
             });
-            let imageGridIcon = new IconCell("green", imageGrid.id, "white")
+            let imageGridIcon = FuncCell.forImageCell("green", imageGrid.id, "white")
             addGrid(imageGrid)
             addGridTab(imageGridIcon)
         }
 
 
         let gridTabDown = gridTabsBoundary.matchingCell(editorGrid, canvasCoordinate);
-        if (gridTabDown && pressedButton === 1 && gridTabDown instanceof IconCell)
+        if (gridTabDown && pressedButton === 1 && gridTabDown.isImage())
         {
-            editorGrid.forEachInBox(gridTabsBoundary, (gX: Number, gY: Number, cell: Cell) => {
-                if (cell instanceof IconCell)
+            editorGrid.forEachInBox(gridTabsBoundary, (gX: GU, gY: GU, cell: FuncCell) => {
+                if (cell.isImage())
                 {
-                    cell.borderColour = COLOR_GREY;
+                    editorGrid.update(gX, gY, cell.withUpdatedBorderColour(COLOR_GREY));
                 }
             });
-            gridTabDown.borderColour = "green";
+            let gridDownCoordinate = debugBoundary.absoluteGridCoordinate(canvasCoordinate)
+            editorGrid.update(gridDownCoordinate.gX, gridDownCoordinate.gY, gridTabDown.withUpdatedBorderColour("green"));
         }
     }
 
@@ -314,14 +309,14 @@ function runApp() {
         );
         let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
         // If the dropper is activated just set the value and swap back to the drawing tool
-        if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(new IconCell(COLOR_GREY, "dropper")))
+        if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")))
         {
             let editorGridCoordinate = getEditorGridCoordinate(e);
             let cellUnderMouse = editorGrid.cellAt(editorGridCoordinate.gX, editorGridCoordinate.gY);
             // Set the draw cell to be whatever was under the mouse
-            editorGrid.update(mouseMappings.gu_x + pressedButton as GU, mouseMappings.gu_y, cellUnderMouse.clone())
+            editorGrid.update(mouseMappings.gu_x + pressedButton as GU, mouseMappings.gu_y, cellUnderMouse)
             // Reset back to the pen again after the dropper has chosen something
-            editorGrid.update(mouseMappings.gu_x, mouseMappings.gu_y, new IconCell(COLOR_GREY, "pencilTool"))
+            editorGrid.update(mouseMappings.gu_x, mouseMappings.gu_y, FuncCell.forImageCell(COLOR_GREY, "pencilTool"))
         }
         else
         {
@@ -358,12 +353,12 @@ function runApp() {
         if (currentCoordinate && downCoordinate &&
             (currentCoordinate.gX !== downCoordinate.gX || currentCoordinate.gY !== downCoordinate.gY))
         {
-            if (toolOptions.contains(downCoordinate) && editorGrid.cellAt(downCoordinate.gX, downCoordinate.gY).contentEquals(new IconCell(COLOR_GREY, "dropper")))
+            if (toolOptions.contains(downCoordinate) && editorGrid.cellAt(downCoordinate.gX, downCoordinate.gY).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")))
             {
-                mouseMappings.update(editorGrid, 0 as GU, 0 as GU, new IconCell(COLOR_GREY, "dropper"));
+                mouseMappings.update(editorGrid, 0 as GU, 0 as GU, FuncCell.forImageCell(COLOR_GREY, "dropper"));
             }
             else if (isDragging === undefined &&
-                     !mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(new IconCell(COLOR_GREY, "dropper")) &&
+                     !mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")) &&
                      !mouseMappings.cellFrom(editorGrid, 1 as GU, 0 as GU).contentEquals(editorGrid.cellAt(downCoordinate.gX, downCoordinate.gY)))
             {
                 isDragging = DragAndDropGrid.getInstance().startDrag(downCoordinate);
@@ -398,27 +393,30 @@ function runApp() {
             loadStateFromStorage()
             editorGrid.forEachInBox(
                 editorGrid.activeGridLayouts["debugTools"].bindingBoundary,
-                (gX: number, gY: number, cell: Cell) => {(<IconCell>cell).borderColour = COLOR_GREY});
-            (<IconCell>debugSubgrid.cellFrom(editorGrid, DebugOptions.Pause as GU, 0 as GU)).borderColour = "green";
+                (gX: GU, gY: GU, cell: FuncCell) => {
+                    editorGrid.update(gX, gY, cell.withUpdatedBorderColour(COLOR_GREY))
+                });
+            let pauseCell = debugSubgrid.cellFrom(editorGrid, DebugOptions.Pause as GU, 0 as GU);
+            debugSubgrid.update(editorGrid, DebugOptions.Play as GU, 0 as GU, pauseCell.withUpdatedBorderColour("green"));
         }
         domCanvas.width  = domCanvas.offsetWidth;
         domCanvas.height = domCanvas.offsetHeight;
 
         ctxt.clearRect(0, 0, domCanvas.width, domCanvas.height);
         // Run update for the editorContainer >
-        editorGrid.forEachInBox(undefined, (gX: number, gY: number, cell: Cell) =>{
+        editorGrid.forEachInBox(undefined, (gX: number, gY: number, cell: FuncCell) =>{
             cell.draw(ctxt, gX, gY);
         })
 
         let debugState: DebugOptions = (
-            (<IconCell>debugSubgrid.cellFrom(editorGrid, DebugOptions.Play as GU, 0 as GU)).borderColour === "green" ? DebugOptions.Play:
-            (<IconCell>debugSubgrid.cellFrom(editorGrid, DebugOptions.Step as GU, 0 as GU)).borderColour === "green" ? DebugOptions.Step:
+            debugSubgrid.cellFrom(editorGrid, DebugOptions.Play as GU, 0 as GU).borderColourMatches("green") ? DebugOptions.Play:
+            debugSubgrid.cellFrom(editorGrid, DebugOptions.Step as GU, 0 as GU).borderColourMatches("green") ? DebugOptions.Step:
             DebugOptions.Pause
         );
 
         frameNumber += 1;
         ///*
-        const WHITE_CELL = new RectCell(COLOR_GREY, "white");
+        const WHITE_CELL = FuncCell.forFilledCell(COLOR_GREY, "white");
         // Setup the background search for matches if it's time
         if (! searchingForMatches && (frameNumber % framesPerRuleApplication === 0) &&
               (debugState == DebugOptions.Play || debugState == DebugOptions.Step)) {
@@ -461,7 +459,7 @@ function runApp() {
                             if (! firstCanvasChecked)
                             {
                                 let allWhite = true;
-                                matchingSubgrid.grid.forEachInBox(matchingSubgrid.boundary, (gu_x: GU, gu_y: GU, cell: Cell) => {
+                                matchingSubgrid.grid.forEachInBox(matchingSubgrid.boundary, (gu_x: GU, gu_y: GU, cell: FuncCell) => {
                                     if (! cell.contentEquals(WHITE_CELL))
                                     {
                                         allWhite = false;
@@ -582,8 +580,10 @@ function runApp() {
                 if (debugState === DebugOptions.Step)
                 {
                     debugState = DebugOptions.Pause;
-                    (<IconCell>debugSubgrid.cellFrom(editorGrid, DebugOptions.Step as GU, 0 as GU)).borderColour = COLOR_GREY;
-                    (<IconCell>debugSubgrid.cellFrom(editorGrid, DebugOptions.Pause as GU, 0 as GU)).borderColour = "green";
+                    let stepCell = debugSubgrid.cellFrom(editorGrid, DebugOptions.Step as GU, 0 as GU);
+                    debugSubgrid.update(editorGrid, DebugOptions.Step as GU, 0 as GU, stepCell.withUpdatedBorderColour(COLOR_GREY));
+                    let pauseCell = debugSubgrid.cellFrom(editorGrid, DebugOptions.Pause as GU, 0 as GU);
+                    debugSubgrid.update(editorGrid, DebugOptions.Pause as GU, 0 as GU, pauseCell.withUpdatedBorderColour("green"));
                 }
                 searchingForMatches = false;
                 var t1 = performance.now();

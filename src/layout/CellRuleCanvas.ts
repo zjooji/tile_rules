@@ -2,12 +2,8 @@
 
 import { createGrid, COLOR_GREY, GridMouseEvent, GU, TileEvent, GridCoordinate } from "../common";
 import { domCanvas, getEventCanvasCoordinate, editorGrid, getEditorGridCoordinate } from "../tile_rules";
-import { Cell } from "../cell/Cell";
-import { IconCell } from "../cell/IconCell";
-import { RectCell } from "../cell/RectCell";
-import { CellLayout } from "./CellLayout";
-import { CellFlexContainer } from "./CellFlexContainer";
-import { CellFlexDirection, CellFlexElement } from "./CellFlexTypes";
+import { FuncCell } from "../cell/FuncCell";
+import { CellFlexElement } from "./CellFlexTypes";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { PaintInterpolater } from "../PaintInterpolater";
 import { DragAndDropGrid } from "../grid/DragAndDropGrid";
@@ -27,7 +23,7 @@ export const CELL_RULE_CANVAS_PREFIX = 'ruleCanvas'
 export class CellRuleCanvas implements IUpdateGrid
 {
 
-    preResizeGrid: Cell[][] | undefined = undefined;
+    preResizeGrid: FuncCell[][] | undefined = undefined;
     mouseDownStatus: MouseDownStatus = 'na';
     paintInterpolater:  PaintInterpolater;
     // TODO: convert memoryState to something that can load itself from the current grid (for save / load)
@@ -40,7 +36,7 @@ export class CellRuleCanvas implements IUpdateGrid
     constructor(
         public gu_width: GU = DEFAULT_CANVAS_WIDTH,
         public gu_height: GU = DEFAULT_CANVAS_HEIGHT,
-        public defaultIdCell: IconCell = CellRuleCanvas.CELL_ID.clone(),
+        public defaultIdCell: FuncCell = CellRuleCanvas.CELL_ID,
         public name: string | undefined = undefined)
     {
         if (name === undefined)
@@ -66,28 +62,29 @@ export class CellRuleCanvas implements IUpdateGrid
     get bottomData() { return this.gu_height - 3; };
     get memoryPosition(): GridCoordinate { return {gX: 0 as GU, gY: this.topDots as GU}};
 
-    public static readonly CELL_ID: IconCell = new IconCell(COLOR_GREY, "paintCanvas");
-    private static readonly CELL_EXPAND_ARROWS: IconCell = new IconCell(COLOR_GREY, "expandArrows", "cyan");
-    private static readonly CELL_RULE_ADD: IconCell = new IconCell(COLOR_GREY, "plusBox", "cyan");
-    private static readonly CELL_RULE_CLOSE: IconCell = new IconCell(COLOR_GREY, "crossBox", "cyan");
-    private static readonly CELL_BORDER: RectCell = new RectCell(COLOR_GREY, "pink");
-    private static readonly CELL_BSLASH_DOTS: IconCell = new IconCell("white", "bSlashDots");
-    private static readonly CELL_FLSASH_DOTS: IconCell = new IconCell("white", "fSlashDots");
-    private static readonly CELL_HORIZ_DOTS: IconCell = new IconCell("white", "horizontalDots");
-    private static readonly CELL_VERT_DOTS: IconCell = new IconCell("white", "verticalDots");
-    private static readonly CELL_BODY_DEFAULT: RectCell = new RectCell(COLOR_GREY, "white");
-    private static readonly CELL_RULE_GRID_POSITION: IconCell = new IconCell("white", "gridPosition");
+    public static readonly CELL_ID: FuncCell = FuncCell.forImageCell(COLOR_GREY, "paintCanvas");
+    private static readonly CELL_EXPAND_ARROWS: FuncCell = FuncCell.forImageCell(COLOR_GREY, "expandArrows", "cyan");
+    private static readonly CELL_RULE_ADD: FuncCell = FuncCell.forImageCell(COLOR_GREY, "plusBox", "cyan");
+    private static readonly CELL_RULE_CLOSE: FuncCell = FuncCell.forImageCell(COLOR_GREY, "crossBox", "cyan");
+    private static readonly CELL_BORDER_BACKGROUND_COLOR = "pink";
+    private static readonly CELL_BORDER: FuncCell = FuncCell.forFilledCell(COLOR_GREY, CellRuleCanvas.CELL_BORDER_BACKGROUND_COLOR);
+    private static readonly CELL_BSLASH_DOTS: FuncCell = FuncCell.forImageCell("white", "bSlashDots");
+    private static readonly CELL_FLSASH_DOTS: FuncCell = FuncCell.forImageCell("white", "fSlashDots");
+    private static readonly CELL_HORIZ_DOTS: FuncCell = FuncCell.forImageCell("white", "horizontalDots");
+    private static readonly CELL_VERT_DOTS: FuncCell = FuncCell.forImageCell("white", "verticalDots");
+    private static readonly CELL_BODY_DEFAULT: FuncCell = FuncCell.forFilledCell(COLOR_GREY, "white");
+    private static readonly CELL_RULE_GRID_POSITION: FuncCell = FuncCell.forImageCell("white", "gridPosition");
     public static readonly MEMORY_STATE_NOT_EXISTS: number = 0;
     public static readonly MEMORY_NONE: number = 1;
-    private static readonly CELL_RULE_NOT_EXISTS: IconCell = new IconCell("white", "cross", "yellow")
-    private static readonly CELL_RULE_MEMORY_1: RectCell = new RectCell("white", "yellow")
-    private static readonly CELL_RULE_MEMORY_2: IconCell = new IconCell("white", "memory1", "yellow");
-    private static readonly CELL_RULE_MEMORY_3: IconCell = new IconCell("white", "memory2", "yellow");
-    private static readonly CELL_RULE_MEMORY_4: IconCell = new IconCell("white", "memory3", "yellow");
-    private static readonly CELL_RULE_MEMORY_5: IconCell = new IconCell("white", "memory4", "yellow");
-    private static readonly CELL_RULE_MEMORY_6: IconCell = new IconCell("white", "memory5", "yellow");
-    private static readonly MATCH_ICON = new IconCell(COLOR_GREY, "match")
-    private static readonly NO_MATCH_ICON = new IconCell(COLOR_GREY, "noMatch")
+    private static readonly CELL_RULE_NOT_EXISTS: FuncCell = FuncCell.forImageCell("white", "cross", "yellow")
+    private static readonly CELL_RULE_MEMORY_1: FuncCell = FuncCell.forFilledCell("white", "yellow")
+    private static readonly CELL_RULE_MEMORY_2: FuncCell = FuncCell.forImageCell("white", "memory1", "yellow");
+    private static readonly CELL_RULE_MEMORY_3: FuncCell = FuncCell.forImageCell("white", "memory2", "yellow");
+    private static readonly CELL_RULE_MEMORY_4: FuncCell = FuncCell.forImageCell("white", "memory3", "yellow");
+    private static readonly CELL_RULE_MEMORY_5: FuncCell = FuncCell.forImageCell("white", "memory4", "yellow");
+    private static readonly CELL_RULE_MEMORY_6: FuncCell = FuncCell.forImageCell("white", "memory5", "yellow");
+    private static readonly MATCH_ICON = FuncCell.forImageCell(COLOR_GREY, "match")
+    private static readonly NO_MATCH_ICON = FuncCell.forImageCell(COLOR_GREY, "noMatch")
 
     mousedown(gmEvent: GridMouseEvent)
     {
@@ -98,7 +95,7 @@ export class CellRuleCanvas implements IUpdateGrid
             this.preResizeGrid = createGrid(this.gu_width, this.gu_height, (gX: number, gY: number) => {
                 let x = (gmEvent.cellArea.gu_x + gX) as GU;
                 let y = (gmEvent.cellArea.gu_y + gY) as GU;
-                return gmEvent.grid.cellAt(x, y).clone()
+                return gmEvent.grid.cellAt(x, y)
             });
         }
         else if (gmEvent.cellAreaOffset.gX === this.topBorder && gmEvent.cellAreaOffset.gY === this.nearBorder)
@@ -111,8 +108,8 @@ export class CellRuleCanvas implements IUpdateGrid
             );
             let toolOptions = editorGrid.activeGridLayouts["toolOptions"].bindingBoundary;
             let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
-            if (pressedButton && toolOptions.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(new IconCell(COLOR_GREY, "pencilTool")) &&
-                mouseMappings.cellFrom(editorGrid, pressedButton, 0 as GU) instanceof IconCell)
+            if (pressedButton && toolOptions.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "pencilTool")) &&
+                mouseMappings.cellFrom(editorGrid, pressedButton, 0 as GU).isImage())
             {
                 gmEvent.cellArea.update(gmEvent.grid, gmEvent.cellAreaOffset.gX, gmEvent.cellAreaOffset.gY, mouseMappings.cellFrom(editorGrid, pressedButton, 0 as GU));
             }
@@ -253,8 +250,8 @@ export class CellRuleCanvas implements IUpdateGrid
 
     // TODO: PERF, I'm using object creation here to assign values rather than reusing objects as an experiment
     //       measure the performance impact here and possibly revert to reusing objects instead?
-    updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},
-               grid: Cell[][], gu_cellX: GU, gu_cellY: GU,
+    updateGrid(ro_priorGrid: FuncCell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},
+               grid: FuncCell[][], gu_cellX: GU, gu_cellY: GU,
                out_LayoutLookup: {[index: string]: LayoutBinding}): CellRectBoundary
     {
         let priorLayout = ro_priorLayoutLookup[this.name]
@@ -277,56 +274,56 @@ export class CellRuleCanvas implements IUpdateGrid
                 {
                     if (priorLayout === undefined)
                     {
-                        grid[gridX][gridY] = this.defaultIdCell.clone();
+                        grid[gridX][gridY] = this.defaultIdCell;
                     }
                     else
                     {
                         let priorX = priorLayout.bindingBoundary.gu_x + gu_x;
                         let priorY = priorLayout.bindingBoundary.gu_y + gu_y;
-                        grid[gridX][gridY] = ro_priorGrid[priorX][priorY].clone();
+                        grid[gridX][gridY] = ro_priorGrid[priorX][priorY];
                     }
                 }
                 else if (gu_y === this.topBorder && gu_x == this.nearDots)
                 {
                     if (DragAndDropGrid.getInstance().is_dragging())
                     {
-                        grid[gridX][gridY] = new IconCell(COLOR_GREY, "dropLeft", CellRuleCanvas.CELL_BORDER.fillColour);
+                        grid[gridX][gridY] = FuncCell.forImageCell(COLOR_GREY, "dropLeft", CellRuleCanvas.CELL_BORDER_BACKGROUND_COLOR);
                     }
                     else
                     {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_BORDER.clone();
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_BORDER;
                     }
                 }
                 else if (gu_y === this.topBorder && gu_x === this.farBorder)
                 {
-                    grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_CLOSE.clone();
+                    grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_CLOSE;
                 }
                 else if (gu_y === this.topDots && gu_x === this.nearBorder)
                 {
 
                     if (this.memoryState === 0)
                     {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_NOT_EXISTS.clone();
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_NOT_EXISTS;
                     }
                     else if (this.memoryState === 1)
                     {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_1.clone();
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_1;
                     }
                     else if (this.memoryState === 2)
                     {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_2.clone();
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_2;
                     }
                     else if (this.memoryState === 3)
                     {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_3.clone();
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_3;
                     }
                     else if (this.memoryState === 4)
                     {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_4.clone()
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_4
                     }
                     else if (this.memoryState === 5)
                     {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_5.clone();
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_5;
                     }
                     else
                     {
@@ -337,7 +334,7 @@ export class CellRuleCanvas implements IUpdateGrid
                 {
                     if (priorLayout === undefined)
                     {
-                        grid[gridX][gridY] = CellRuleCanvas.MATCH_ICON.clone();
+                        grid[gridX][gridY] = CellRuleCanvas.MATCH_ICON;
                     }
                     else
                     {
@@ -349,11 +346,11 @@ export class CellRuleCanvas implements IUpdateGrid
                         {
                             if (matchState.contentEquals(CellRuleCanvas.MATCH_ICON))
                             {
-                                matchState = CellRuleCanvas.NO_MATCH_ICON.clone();
+                                matchState = CellRuleCanvas.NO_MATCH_ICON;
                             }
                             else
                             {
-                                matchState = CellRuleCanvas.MATCH_ICON.clone();
+                                matchState = CellRuleCanvas.MATCH_ICON;
                             }
                             this.toggleMatchButton = false;
                         }
@@ -362,37 +359,37 @@ export class CellRuleCanvas implements IUpdateGrid
                 }
                 else if (gu_y === this.bottomBorder && gu_x === this.nearBorder)
                 {
-                    grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_ADD.clone();
+                    grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_ADD;
                 }
                 else if (gu_y === this.bottomBorder && gu_x === this.farBorder)
                 {
-                    grid[gridX][gridY] = new IconCell(COLOR_GREY, "expandArrows", "cyan");
+                    grid[gridX][gridY] = FuncCell.forImageCell(COLOR_GREY, "expandArrows", "cyan");
                 }
                 else if (gu_x === this.nearBorder || gu_x === this.farBorder || gu_y === this.topBorder || gu_y === this.bottomBorder)
                 {
-                    grid[gridX][gridY] = new RectCell(COLOR_GREY, "pink")
+                    grid[gridX][gridY] = FuncCell.forFilledCell(COLOR_GREY, "pink")
                 }
                 else if ((gu_x === this.nearDots && gu_y === this.topDots) || (gu_x == this.farDots && gu_y == this.bottomDots))
                 {
-                    grid[gridX][gridY] = new IconCell("white", "bSlashDots");
+                    grid[gridX][gridY] = FuncCell.forImageCell("white", "bSlashDots");
                 }
                 else if ((gu_x === this.nearDots && gu_y === this.bottomDots) || (gu_x == this.farDots && gu_y == this.topDots))
                 {
-                    grid[gridX][gridY] = new IconCell("white", "fSlashDots")
+                    grid[gridX][gridY] = FuncCell.forImageCell("white", "fSlashDots")
                 }
                 else if (gu_x === this.nearDots || gu_x === this.farDots)
                 {
-                    grid[gridX][gridY] = new IconCell("white", "horizontalDots")
+                    grid[gridX][gridY] = FuncCell.forImageCell("white", "horizontalDots")
                 }
                 else if (gu_y === this.topDots || gu_y === this.bottomDots)
                 {
-                    grid[gridX][gridY] = new IconCell("white", "verticalDots")
+                    grid[gridX][gridY] = FuncCell.forImageCell("white", "verticalDots")
                 }
                 else if (gu_x <= maxPriorDataX && gu_y <= maxPriorDataY && priorLayout !== undefined)
                 {
                     let priorX = priorLayout.bindingBoundary.gu_x + gu_x;
                     let priorY = priorLayout.bindingBoundary.gu_y + gu_y;
-                    grid[gridX][gridY] = ro_priorGrid[priorX][priorY].clone();
+                    grid[gridX][gridY] = ro_priorGrid[priorX][priorY];
                 }
                 else if (this.preResizeGrid !== undefined &&
                          // This -3 is meant to account for the border and dots so we are only dealing with the
@@ -400,11 +397,11 @@ export class CellRuleCanvas implements IUpdateGrid
                          gu_x <= this.preResizeGrid.length - 3 &&
                          gu_y <= this.preResizeGrid[gu_x].length - 3)
                 {
-                    grid[gridX][gridY] = this.preResizeGrid[gu_x][gu_y].clone();
+                    grid[gridX][gridY] = this.preResizeGrid[gu_x][gu_y];
                 }
                 else
                 {
-                    grid[gridX][gridY] = new RectCell(COLOR_GREY, "white")
+                    grid[gridX][gridY] = FuncCell.forFilledCell(COLOR_GREY, "white")
                 }
             }
         }
@@ -428,20 +425,13 @@ export class CellRuleCanvas implements IUpdateGrid
     {
         if (! layoutBinding)
         {
-            return this.defaultIdCell.imageId;
+            return this.defaultIdCell.getImageId();
         }
         let cell = beforeGrid.cellAt(
             layoutBinding.bindingBoundary.gu_x + this.topBorder as GU,
             layoutBinding.bindingBoundary.gu_y + this.nearBorder as GU
         )
-        if (cell instanceof IconCell)
-        {
-            return cell.imageId;
-        }
-        else
-        {
-            return undefined;
-        }
+        return cell.getImageId();
     }
 
     isMatchingInverse(grid: Grid, layoutBoundary: CellRectBoundary): boolean

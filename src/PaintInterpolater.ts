@@ -1,5 +1,5 @@
-import { RectCell } from "./cell/RectCell";
 import { CellRectBoundary } from "./CellRectBoundary";
+import { FuncCell } from "./cell/FuncCell";
 import { GridCoordinate, px_cellWidth, px_cellHeight, GU, PX } from "./common";
 import { Grid } from "./grid/Grid";
 import { CanvasCoordinate, getEventCanvasCoordinate, editorGrid, getEditorGridCoordinate, convCanvasToEditorGrid } from './tile_rules'
@@ -173,44 +173,29 @@ export class PaintInterpolater
         console.debug(`paintCell(${paintCoordinate.gX}, ${paintCoordinate.gY})`)
         let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
         let toolOptions = editorGrid.activeGridLayouts["toolOptions"].bindingBoundary;
-        let drawType: 'fillColour' | 'borderColour' = 'fillColour';
-        var cellUnderMouse = gridToChange.cellAt(paintCoordinate.gX, paintCoordinate.gY) as any
-        if (cellUnderMouse.borderColour == undefined)
-        {
-            console.error("What kind of cell am I painting on?");
-            return;
-        }
+        let cellUnderMouse: FuncCell = gridToChange.cellAt(paintCoordinate.gX, paintCoordinate.gY);
         let pressedButton = (
             e.buttons === 1 ? 1 as GU:
             e.buttons === 2 ? 3 as GU:
             e.buttons === 4 ? 2 as GU:
             null
         );
-        //let chosenColour: string = (mouseMappings.cellFrom(editorGrid, pressedButton, 0) as RectCell).fillColour;
-        let cellToDraw = mouseMappings.cellFrom(editorGrid, pressedButton, 0 as GU) as any
-        if (!cellToDraw.borderColour)
-        {
-            console.error("What kind of cell am I using to paint with?", cellToDraw)
-            return;
-        }
+        let cellToDraw: FuncCell = mouseMappings.cellFrom(editorGrid, pressedButton, 0 as GU);
         if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(toolOptions.cellFrom(editorGrid, 0 as GU, 0 as GU))) {
-            cellToDraw = cellToDraw.clone()
-            cellToDraw.borderColour = cellUnderMouse.borderColour;
-            gridToChange.update(paintCoordinate.gX, paintCoordinate.gY, cellToDraw)
+            gridToChange.update(paintCoordinate.gX, paintCoordinate.gY, cellToDraw);
         }
         else if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(toolOptions.cellFrom(editorGrid, 1 as GU, 0 as GU))) {
             // We are drawing the border so just take the border from the cellToDraw
             // and apply it to the cell under the mouse
-            let cellWithChangedBorder = cellUnderMouse.clone();
-            if (cellToDraw instanceof RectCell)
+            let drawColour = cellToDraw.toJson().state.fillColour;
+            if (drawColour)
             {
-                cellWithChangedBorder.borderColour = cellToDraw.fillColour
+                gridToChange.update(paintCoordinate.gX, paintCoordinate.gY, cellUnderMouse.withUpdatedBorderColour(drawColour));
             }
             else
             {
-                console.log("Not updating because the pallete isn't set to a RectCell")
+                console.warn("Can't paint as the current pallete does not have fillColour defined", cellToDraw.toJson());
             }
-            gridToChange.update(paintCoordinate.gX, paintCoordinate.gY, cellWithChangedBorder);
         }
         else {
             throw "I dunno this tool"

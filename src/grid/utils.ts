@@ -1,4 +1,4 @@
-import { Cell } from "../cell/Cell";
+import { FuncCell } from "../cell/FuncCell";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { GridCoordinate, GU } from "../common";
 import { MatchResult } from "../engine/MatchResult";
@@ -17,7 +17,7 @@ export interface MatchIterator
     matchesAllCells?: boolean;
 }
 
-export type GridCell = GridCoordinate & {cell: Cell};
+export type GridCell = GridCoordinate & {cell: FuncCell};
 
 export function priorTo(a: GridCoordinate, b: GridCoordinate)
 {

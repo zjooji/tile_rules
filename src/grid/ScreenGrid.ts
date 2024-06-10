@@ -1,6 +1,5 @@
-import { Cell } from "../cell/Cell";
-import { RectCell } from "../cell/RectCell";
 import { CellRectBoundary } from "../CellRectBoundary";
+import { FuncCell } from "../cell/FuncCell";
 import { GU } from "../common";
 import { GridModifer } from "../engine/GridModifier";
 import { ArrayGrid } from "./ArrayGrid";
@@ -12,7 +11,7 @@ export class ScreenGrid extends ArrayGrid
                 public gu_height: GU,
                 public layers: Grid[])
     {
-        super("screen", gu_width, gu_height, (gX, gY) => new RectCell("white", "white"))
+        super("screen", gu_width, gu_height, (gX, gY) => FuncCell.forFilledCell("white", "white"))
     }
 
     applyRules(gridModifiers: GridModifer[]): void
@@ -36,8 +35,8 @@ export class ScreenGrid extends ArrayGrid
             let layer = this.layers[i]
             layer.forEachInBox(
                 new CellRectBoundary(0 as GU, 0 as GU, this.gu_width, this.gu_height),
-                (gu_x: GU, gu_y: GU, cell: Cell) => {
-                    this.inactiveGrid[gu_x][gu_y] = cell.clone()
+                (gu_x: GU, gu_y: GU, cell: FuncCell) => {
+                    this.inactiveGrid[gu_x][gu_y] = cell
                 });
         }
     }

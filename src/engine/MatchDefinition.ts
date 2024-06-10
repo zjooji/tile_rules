@@ -1,10 +1,11 @@
 import { Cell } from "../cell/Cell"
+import { FuncCell } from "../cell/FuncCell";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { createGrid, GU, WILDCARD_CELL } from "../common";
 import { Subgrid } from "../grid/Subgrid";
 import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 
-export type MatchComparer = (cellValue: Cell) => boolean
+export type MatchComparer = (cellValue: FuncCell) => boolean
 
 export class MatchDefinition
 {
@@ -58,26 +59,26 @@ export class MatchDefinition
     }
 }
 
-function notEquals(value: Cell): MatchComparer
+function notEquals(value: FuncCell): MatchComparer
 {
     if (value.contentEquals(WILDCARD_CELL))
     {
-        return (other_value: Cell) => false;
+        return (other_value: FuncCell) => false;
     }
     else
     {
-        return (other_value: Cell) => ! value.contentEquals(other_value);
+        return (other_value: FuncCell) => ! value.contentEquals(other_value);
     }
 }
 
-function equals(value: Cell): MatchComparer
+function equals(value: FuncCell): MatchComparer
 {
     if (value.contentEquals(WILDCARD_CELL))
     {
-        return (other_value: Cell) => true;
+        return (other_value: FuncCell) => true;
     }
     else
     {
-        return (other_value: Cell) => value.contentEquals(other_value);
+        return (other_value: FuncCell) => value.contentEquals(other_value);
     }
 }

@@ -1,5 +1,5 @@
-import { Cell } from "../cell/Cell";
 import { CellRectBoundary } from "../CellRectBoundary";
+import { FuncCell } from "../cell/FuncCell";
 import { GU } from "../common";
 import { getSubgridById } from "./grid_provider";
 import { Grid } from "./Grid";
@@ -12,7 +12,7 @@ export class Subgrid {
     {
     }
 
-    cellAtOffset(gu_offsetX: GU, gu_offsetY: GU): Cell
+    cellAtOffset(gu_offsetX: GU, gu_offsetY: GU): FuncCell
     {
         return this.boundary.cellFrom(this.grid, gu_offsetX, gu_offsetY);
     }

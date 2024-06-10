@@ -2,15 +2,12 @@
 
 import { GridMouseEvent, GU } from "../common";
 import { CellFlexDirection, CellFlexElement, IFlexElementSearchable } from "./CellFlexTypes";
-import { Cell } from "../cell/Cell";
-import { RectCell } from "../cell/RectCell";
 import { CellLayout } from "./CellLayout";
 import { CellRectBoundary } from "../CellRectBoundary";
+import { FuncCell } from "../cell/FuncCell";
 import { newCellLayoutFromJson } from "../layout/serialization";
 import { IUpdateGrid } from "../grid/IUpdateGrid";
 import { LayoutBinding } from "./LayoutBinding";
-import { register } from "./layout_registry";
-
 
 export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexElementSearchable
 {
@@ -19,7 +16,7 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexE
     //       and know how to write them to the new grid.
     private elements: Array<CellFlexElement> =  [];
     public name: string;
-    private defaultCell: Cell = new RectCell("white", "white")
+    private defaultCell: FuncCell = FuncCell.forFilledCell("white", "white")
 
     // properties for height and width
 
@@ -40,7 +37,7 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexE
         let newContainer = new CellFlexContainer(this.direction, this.name);
         for (let element of this.elements)
         {
-            newContainer.addElement(element.clone());
+            newContainer.addElement(element);
         }
         return newContainer;
     }
@@ -96,8 +93,8 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexE
         return newLayout;
     }
 
-    updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},
-               grid: Cell[][], gu_cellX: GU, gu_cellY: GU,
+    updateGrid(ro_priorGrid: FuncCell[][], ro_priorLayoutLookup: {[index: string]: LayoutBinding},
+               grid: FuncCell[][], gu_cellX: GU, gu_cellY: GU,
                out_LayoutLookup: {[index: string]: LayoutBinding}): CellRectBoundary
     {
         let gu_updateX = gu_cellX, gu_updateY = gu_cellY;
@@ -138,7 +135,7 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexE
                     let maxY = gu_cellY + gu_maxOrthoganalSize;
                     for (let y = gu_cellY + elementGrid.gu_cellsHigh; y < maxY ; y++)
                     {
-                        grid[x][y] = this.defaultCell.clone();
+                        grid[x][y] = this.defaultCell;
                     }
                 }
             }
@@ -154,7 +151,7 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexE
                     let maxX = gu_cellX + gu_maxOrthoganalSize;
                     for (let x = gu_cellX + elementGrid.gu_cellsWide; x < maxX ; x++)
                     {
-                        grid[x][y] = this.defaultCell.clone();
+                        grid[x][y] = this.defaultCell;
                     }
                 }
             }

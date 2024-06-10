@@ -1,25 +1,21 @@
 import { ArrayGrid } from "./ArrayGrid";
-import { IconCell } from "../cell/IconCell";
-import { RectCell } from "../cell/RectCell";
+import { FuncCell } from "../cell/FuncCell";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { COLOR_GREY, GRID_WIDTH, GRID_HEIGHT, createGrid, GU, findMatches } from "../common";
 import { CellFlexContainer } from "../layout/CellFlexContainer";
-import { CellFlexDirection, CellFlexElement } from "../layout/CellFlexTypes";
-import { CellRuleCanvas, DEFAULT_CANVAS_HEIGHT, DEFAULT_CANVAS_WIDTH } from "../layout/CellRuleCanvas";
+import { CellFlexDirection } from "../layout/CellFlexTypes";
+import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 import { SingleCell } from "../layout/SingleCell";
 import { Subgrid } from "./Subgrid";
 import { GridModifer } from "../engine/GridModifier";
-import { Cell } from "../cell/Cell";
 import { SubgridContainer } from "../layout/SubgridContainer";
 import { MouseMoveGrid } from "./MouseMoveGrid";
 import { RuleElement } from "../layout/RuleElement";
 import { generateId, MatchIterator } from "./utils";
 import { SingleKeyDownGrid } from "./SingleKeyDownGrid";
-import { Grid } from "./Grid";
 import { MatchDefinition } from "../engine/MatchDefinition";
 import { newCellLayoutFromJson } from "../layout/serialization";
 import { LayoutBinding } from "../layout/LayoutBinding";
-import { CellLayout } from "../layout/CellLayout";
 import { clearLayoutRegistry, getLayout, logRegistry } from "../layout/layout_registry";
 import { INamedLayout } from "../layout/INamedLayout";
 import { addGrid, getSubgridById, MAIN_GRID_HEIGHT, MAIN_GRID_WIDTH } from "./grid_provider";
@@ -28,89 +24,89 @@ let _editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor")
 let _topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
 _editorContainer.addElement(_topRowContainer);
 
-_topRowContainer.addElement(new SingleCell(new RectCell("white", "white")));
+_topRowContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
 
 let _mouseMapContainer = new CellFlexContainer(CellFlexDirection.Row, "mouseMappings");
-_mouseMapContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, 'pencilTool')))
-                 .addElement(new SingleCell(new RectCell(COLOR_GREY, "black")))
-                 .addElement(new SingleCell(new RectCell(COLOR_GREY, "blue")))
-                 .addElement(new SingleCell(new RectCell(COLOR_GREY, "white")))
+_mouseMapContainer.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, 'pencilTool')))
+                 .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "black")))
+                 .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "blue")))
+                 .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "white")))
 _topRowContainer.addElement(_mouseMapContainer)
-_topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
+_topRowContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white"))) // Padding
 
 let _toolOptionContainer = new CellFlexContainer(CellFlexDirection.Row, "toolOptions")
-_toolOptionContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "pencilTool")))
-                   .addElement(new SingleCell(new IconCell(COLOR_GREY, "borderTool")))
-                   .addElement(new SingleCell(new IconCell(COLOR_GREY, "dropper")))
+_toolOptionContainer.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "pencilTool")))
+                   .addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "borderTool")))
+                   .addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "dropper")))
 _topRowContainer.addElement(_toolOptionContainer);
-_topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
+_topRowContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white"))) // Padding
 
 let _palleteContainer = new CellFlexContainer(CellFlexDirection.Row, "pallete")
-_palleteContainer.addElement(new SingleCell(new RectCell(COLOR_GREY, "black")))
-                .addElement(new SingleCell(new RectCell(COLOR_GREY, "white")))
-                .addElement(new SingleCell(new RectCell(COLOR_GREY, "red")))
-                .addElement(new SingleCell(new RectCell(COLOR_GREY, "green")))
-                .addElement(new SingleCell(new RectCell(COLOR_GREY, "blue")))
-                .addElement(new SingleCell(new RectCell(COLOR_GREY, "yellow")))
-                .addElement(new SingleCell(new RectCell(COLOR_GREY, "pink")))
-                .addElement(new SingleCell(new RectCell(COLOR_GREY, "cyan")))
-                .addElement(new SingleCell(new RectCell(COLOR_GREY, COLOR_GREY)))
-                .addElement(new SingleCell(new IconCell(COLOR_GREY, "centerDot")));
+_palleteContainer.addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "black")))
+                .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "white")))
+                .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "red")))
+                .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "green")))
+                .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "blue")))
+                .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "yellow")))
+                .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "pink")))
+                .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "cyan")))
+                .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, COLOR_GREY)))
+                .addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "centerDot")));
 _topRowContainer.addElement(_palleteContainer);
-_topRowContainer.addElement(new SingleCell(new RectCell("white", "white")));
+_topRowContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
 
 let _clearButtonContainer = new CellFlexContainer(CellFlexDirection.Row, "clearButton")
-_clearButtonContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "bin")));
+_clearButtonContainer.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "bin")));
 _topRowContainer.addElement(_clearButtonContainer)
 
 for (var i = 0; i < 12; i++)
 {
-    _topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
+    _topRowContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white"))) // Padding
 }
 let _saveButtonContainer = new CellFlexContainer(CellFlexDirection.Row, "saveButton")
-_saveButtonContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "saveIcon")));
+_saveButtonContainer.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "saveIcon")));
 _topRowContainer.addElement(_saveButtonContainer);
-_topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
+_topRowContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white"))) // Padding
 
 let _openSaveStateContainer = new CellFlexContainer(CellFlexDirection.Row, "openSaveStateButton")
-_openSaveStateContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "openFileIcon")));
+_openSaveStateContainer.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "openFileIcon")));
 _topRowContainer.addElement(_openSaveStateContainer)
-_topRowContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
+_topRowContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white"))) // Padding
 
 
-_editorContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
+_editorContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white"))) // Padding
 
 let _aboveGridRow = new CellFlexContainer(CellFlexDirection.Row);
 _editorContainer.addElement(_aboveGridRow);
 let _gridTabsRow = new CellFlexContainer(CellFlexDirection.Row, "gridTabsRow");
 _aboveGridRow.addElement(_gridTabsRow)
 // TODO: ensure the grid tabs are reloaded properly when loading state
-export function addGridTab(iconCell: IconCell)
+export function addGridTab(iconCell: FuncCell)
 {
     let gridTabsRow = getLayout('gridTabsRow') as CellFlexContainer
-    gridTabsRow.addElement(new SingleCell(new RectCell("white", "white")));
-    gridTabsRow.addElement(new SingleCell(iconCell, iconCell.imageId + "Tab"));
+    gridTabsRow.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
+    gridTabsRow.addElement(new SingleCell(iconCell, iconCell.getImageId() + "Tab"));
 }
 
-addGridTab(new IconCell(COLOR_GREY, "rulesList"));
-addGridTab(new IconCell(COLOR_GREY, "mouseMove"));
-addGridTab(new IconCell(COLOR_GREY, "wKey"));
-addGridTab(new IconCell(COLOR_GREY, "sKey"));
-addGridTab(new IconCell(COLOR_GREY, "aKey"));
-addGridTab(new IconCell(COLOR_GREY, "dKey"))
-addGridTab(new IconCell("green", "paintCanvas"));
+addGridTab(FuncCell.forImageCell(COLOR_GREY, "rulesList"));
+addGridTab(FuncCell.forImageCell(COLOR_GREY, "mouseMove"));
+addGridTab(FuncCell.forImageCell(COLOR_GREY, "wKey"));
+addGridTab(FuncCell.forImageCell(COLOR_GREY, "sKey"));
+addGridTab(FuncCell.forImageCell(COLOR_GREY, "aKey"));
+addGridTab(FuncCell.forImageCell(COLOR_GREY, "dKey"))
+addGridTab(FuncCell.forImageCell("green", "paintCanvas"));
 
-_aboveGridRow.addElement(new SingleCell(new RectCell("white", "white")))
-_aboveGridRow.addElement(new SingleCell(new IconCell("cyan", "plusBox", "cyan"), "addGridButton"))
+_aboveGridRow.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")))
+_aboveGridRow.addElement(new SingleCell(FuncCell.forImageCell("cyan", "plusBox", "cyan"), "addGridButton"))
 
 let contentContainer = new CellFlexContainer(CellFlexDirection.Row);
 _editorContainer.addElement(contentContainer);
 
 let _gridComponents = new CellFlexContainer(CellFlexDirection.Column);
-_gridComponents.addElement(new SingleCell(new RectCell("white", "white")));
-_gridComponents.addElement(new SingleCell(new IconCell("green", "coreData"), "coreDataDimension"));
-_gridComponents.addElement(new SingleCell(new RectCell("white", "white")));
-_gridComponents.addElement(new SingleCell(new IconCell(COLOR_GREY, "iconIcon"), "iconDimension"));
+_gridComponents.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
+_gridComponents.addElement(new SingleCell(FuncCell.forImageCell("green", "coreData"), "coreDataDimension"));
+_gridComponents.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
+_gridComponents.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "iconIcon"), "iconDimension"));
 contentContainer.addElement(_gridComponents);
 
 
@@ -118,7 +114,7 @@ contentContainer.addElement(_gridComponents);
 export let paintGrid = new ArrayGrid(
     'paintCanvas',
     MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT,
-    (gX: number, gY: number) => new RectCell(COLOR_GREY, "white")
+    (gX: number, gY: number) => FuncCell.forFilledCell(COLOR_GREY, "white")
 );
 
 
@@ -132,7 +128,7 @@ export const MAX_RULES: GU = 1000 as GU;
 export let rulesGrid = new ArrayGrid(
     'rulesList',
     MAIN_GRID_WIDTH, MAX_RULES,
-    (gX: number, gY: number) => new RectCell(COLOR_GREY, "white")
+    (gX: number, gY: number) => FuncCell.forFilledCell(COLOR_GREY, "white")
 );
 // Do we need to make this scrollable or something so that it can fit in the editor area
 let rulesSubgrid = new Subgrid(rulesGrid, new CellRectBoundary(0 as GU, 0 as GU, rulesGrid.gu_width, rulesGrid.gu_height))
@@ -150,7 +146,7 @@ addGrid(SingleKeyDownGrid.getKeyDownGridFor("d"));
 let _mainContainer = new SubgridContainer("main", paintSubgrid);
 
 contentContainer.addElement(_mainContainer);
-contentContainer.addElement(new SingleCell(new RectCell("white", "white"))) // Padding
+contentContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white"))) // Padding
 
 let rulePanel = new CellFlexContainer(CellFlexDirection.Column, "rulePanel");
 
@@ -164,12 +160,12 @@ export enum DebugOptions
     Pause = 1,
     Step = 2
 }
-debugContainer.addElement(new SingleCell(new IconCell("green", "play")))
-debugContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "pause")))
-debugContainer.addElement(new SingleCell(new IconCell(COLOR_GREY, "step")))
+debugContainer.addElement(new SingleCell(FuncCell.forImageCell("green", "play")))
+debugContainer.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "pause")))
+debugContainer.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "step")))
 ruleToolsRow.addElement(debugContainer);
-ruleToolsRow.addElement(new SingleCell(new RectCell("white", "white")));
-ruleToolsRow.addElement(new SingleCell(new IconCell(COLOR_GREY, "plusBox", "cyan"), "addRuleButton"));
+ruleToolsRow.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
+ruleToolsRow.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "plusBox", "cyan"), "addRuleButton"));
 rulePanel.addElement(ruleToolsRow);
 
 let _ruleContainer = new CellFlexContainer(CellFlexDirection.Column, 'rules');
@@ -191,7 +187,7 @@ contentContainer.addElement(rulePanel);
 
 export class EditorGrid extends ArrayGrid
 {
-    public backupGrid: Cell[][];
+    public backupGrid: FuncCell[][];
 
     backupGridLayouts: {[index: string]: LayoutBinding} = {};
     inactiveGridLayouts: {[index: string]: LayoutBinding} = {};
@@ -200,13 +196,13 @@ export class EditorGrid extends ArrayGrid
     constructor(public gu_width: GU,
                 public gu_height: GU)
     {
-        super("editor", gu_width, gu_height, (gX, gY) => new RectCell("white", "white"))
+        super("editor", gu_width, gu_height, (gX, gY) => FuncCell.forFilledCell("white", "white"))
         // Register the editor so it can be saved to disk
         addGrid(this, new Subgrid(this, new CellRectBoundary(0 as GU, 0 as GU, gu_width, gu_height)))
         let editorContainer: CellFlexContainer = getLayout('editor') as CellFlexContainer
         editorContainer.updateGrid(this.inactiveGrid, {}, this.activeGrid, 0 as GU, 0 as GU, this.activeGridLayouts)
         editorContainer.updateGrid(this.activeGrid, this.activeGridLayouts, this.inactiveGrid, 0 as GU, 0 as GU, this.inactiveGridLayouts)
-        this.backupGrid = createGrid(gu_width, gu_height, (gX, gY) => new RectCell("white", "white"))
+        this.backupGrid = createGrid(gu_width, gu_height, (gX, gY) => FuncCell.forFilledCell("white", "white"))
     }
 
     matches(matchDefinitions: MatchDefinition[]): (() => MatchIterator)[] {
@@ -234,15 +230,7 @@ export class EditorGrid extends ArrayGrid
             while (gu_y < GRID_HEIGHT)
             {
                 let cell = this.inactiveGrid[gu_x][gu_y];
-                if (cell instanceof RectCell)
-                {
-                    cell.borderColour = "white"
-                    cell.fillColour = "white"
-                }
-                else
-                {
-                    this.inactiveGrid[gu_x][gu_y] = new RectCell("white", "white");
-                }
+                this.inactiveGrid[gu_x][gu_y] = FuncCell.forFilledCell("white", "white");
                 gu_y++;
             }
         }
@@ -251,9 +239,9 @@ export class EditorGrid extends ArrayGrid
     selectedSubgrid(): Subgrid
     {
         let selectedGrid: Subgrid = undefined;
-        this.forEachInBox(this.activeGridLayouts["gridTabsRow"].bindingBoundary, (gx: GU, gY: GU, cell: Cell) =>
+        this.forEachInBox(this.activeGridLayouts["gridTabsRow"].bindingBoundary, (gx: GU, gY: GU, cell: FuncCell) =>
         {
-            if (cell instanceof IconCell && cell.borderColour === "green")
+            if (cell.isImage() && cell.borderColourMatches("green"))
             {
                 if (selectedGrid !== undefined)
                 {
@@ -261,7 +249,7 @@ export class EditorGrid extends ArrayGrid
                 }
                 else
                 {
-                    selectedGrid = getSubgridById(cell.imageId)
+                    selectedGrid = getSubgridById(cell.getImageId());
                     if (! selectedGrid)
                     {
                         console.warn("Didn't find the selected subgrid defaulting to paintSubgrid")
@@ -278,7 +266,7 @@ export class EditorGrid extends ArrayGrid
         {
             for (let y = 0; y < this.gu_height; y++)
             {
-                this.backupGrid[x][y] = this.inactiveGrid[x][y].clone();
+                this.backupGrid[x][y] = this.inactiveGrid[x][y];
             }
         }
         this.backupGridLayouts = this.inactiveGridLayouts
@@ -357,8 +345,8 @@ export class EditorGrid extends ArrayGrid
         {
             for (let gY = 0; gY < this.activeGrid[gX].length && gY < jsonData[gX].length; gY++)
             {
-                this.activeGrid[gX][gY] = jsonData[gX][gY].clone();
-                this.inactiveGrid[gX][gY] = jsonData[gX][gY].clone();
+                this.activeGrid[gX][gY] = jsonData[gX][gY];
+                this.inactiveGrid[gX][gY] = jsonData[gX][gY];
             }
         }
         clearLayoutRegistry();

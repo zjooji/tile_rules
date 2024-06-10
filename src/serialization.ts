@@ -1,12 +1,10 @@
+import { DEFAULT_SERIALIZATION_VERSION, LOCAL_STATE_STORAGE_KEY } from './constants';
+import { FuncCell } from "./cell/FuncCell";
 import { Subgrid } from "./grid/Subgrid";
 import { addGrid, eachKnownSubgrid, getSubgridById } from "./grid/grid_provider";
 import { IMAGE_SAVE_ATTRIBUTE } from "./grid/utils";
 import { ArrayGrid } from "./grid/ArrayGrid";
 import { COLOR_GREY, GU } from "./common";
-import { RectCell } from "./cell/RectCell";
-
-const DEFAULT_SERIALIZATION_VERSION = 1
-const LOCAL_STATE_STORAGE_KEY = "actisketch.currentState";
 
 export function currentStateJson(): any
 {
@@ -94,7 +92,7 @@ export function loadStateFromStorage()
                 {
                     let arrayGrid = new ArrayGrid(
                         gridJson.id, gridJson.state.gu_width, gridJson.state.gu_height,
-                        (gu_x, gu_y) => new RectCell(COLOR_GREY, "white"))
+                        (gu_x, gu_y) => FuncCell.forFilledCell(COLOR_GREY, "white"))
                     addGrid(arrayGrid)
                 }
                 else

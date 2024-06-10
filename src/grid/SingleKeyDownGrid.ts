@@ -1,5 +1,4 @@
-import { Cell } from "../cell/Cell";
-import { IconCell } from "../cell/IconCell";
+import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
 import { BinaryGrid, BINARY_OFF_CELL, BINARY_ON_CELL } from "./BinaryGrid";
 
@@ -23,8 +22,8 @@ document.addEventListener("keyup", (ev: KeyboardEvent) => {
 
 export class SingleKeyDownGrid extends BinaryGrid
 {
-    lastStepState: undefined | Cell = undefined;
-    gridValue: Cell = BINARY_OFF_CELL;
+    lastStepState: undefined | FuncCell = undefined;
+    gridValue: FuncCell = BINARY_OFF_CELL;
     id: string;
 
     private constructor(public key: string)
@@ -66,7 +65,7 @@ export class SingleKeyDownGrid extends BinaryGrid
         throw new Error("Method not implemented.");
     }
 
-    update(gu_x: number, gu_y: number, cell: Cell): void {
+    update(gu_x: number, gu_y: number, cell: FuncCell): void {
         throw new Error("Method not implemented.");
     }
 

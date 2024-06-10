@@ -1,17 +1,14 @@
-import { Cell } from "../cell/Cell";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { IconCell } from "../cell/IconCell";
-import { COLOR_GREY, GRID_HEIGHT, GRID_WIDTH, GU, WILDCARD_CELL } from "../common";
+import { COLOR_GREY, GRID_HEIGHT, GRID_WIDTH, GU } from "../common";
+import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
 import { MatchResult } from "../engine/MatchResult";
 import { Grid } from "./Grid";
-import { Subgrid } from "./Subgrid";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
-import { RectCell } from "../cell/RectCell";
 import { MatchComparer, MatchDefinition } from "../engine/MatchDefinition";
 
-export const BINARY_ON_CELL = new RectCell(COLOR_GREY, "black")//new IconCell(COLOR_GREY, "tick");
-export const BINARY_OFF_CELL = new RectCell(COLOR_GREY, "white")//new IconCell(COLOR_GREY, "cross");
+export const BINARY_ON_CELL = FuncCell.forFilledCell(COLOR_GREY, "black")//FuncCell.forImageCell(COLOR_GREY, "tick");
+export const BINARY_OFF_CELL = FuncCell.forFilledCell(COLOR_GREY, "white")//FuncCell.forImageCell(COLOR_GREY, "cross");
 
 function patternMatchInArea(patternIndex: number, area: CellRectBoundary): MatchIterator
 {
@@ -81,7 +78,7 @@ export abstract class BinaryGrid implements Grid
 
     abstract cancelStep(): void
 
-    forEachInBox(boundingBox: CellRectBoundary, handler: (gu_x: GU, gu_y: GU, cell: Cell) => false | void): void
+    forEachInBox(boundingBox: CellRectBoundary, handler: (gu_x: GU, gu_y: GU, cell: FuncCell) => false | void): void
     {
         boundingBox.forEachGU((gX: GU, gY: GU) => handler(gX, gY, this.gridValue));
     }
@@ -90,15 +87,15 @@ export abstract class BinaryGrid implements Grid
         return verticalGridCellIterator(this, boundingBox);
     }
 
-    cellAt(gu_x: GU, gu_y: GU): Cell {
-        return this.gridValue.clone();
+    cellAt(gu_x: GU, gu_y: GU): FuncCell {
+        return this.gridValue;
     };
 
-    abstract update(gu_x: number, gu_y: number, cell: Cell): void;
+    abstract update(gu_x: number, gu_y: number, cell: FuncCell): void;
 
     abstract step(): void;
 
-    abstract gridValue: Cell;
+    abstract gridValue: FuncCell;
 
     private getBinaryMatchType(matchDefinition: MatchDefinition): BinaryMatchType
     {

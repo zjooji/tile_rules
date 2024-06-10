@@ -1,10 +1,8 @@
 
 import { CellRectBoundary } from './CellRectBoundary';
-import { Cell } from './cell/Cell';
+import { FuncCell } from './cell/FuncCell';
 import { Grid } from './grid/Grid';
-import { IconCell } from './cell/IconCell';
 import { MatchResult } from './engine/MatchResult';
-import { RectCell } from './cell/RectCell';
 import { MatchIterator, priorTo } from './grid/utils';
 import { MatchDefinition } from './engine/MatchDefinition';
 
@@ -12,13 +10,13 @@ export const GRID_WIDTH: GU = 90 as GU;
 export const GRID_HEIGHT: GU = 200 as GU;
 
 export const COLOR_GREY = "#CCCCCC";
-export const WILDCARD_CELL = new IconCell('white', 'centerDot');
-export const BG_CELL = new RectCell("white", "white")
-export const DEFAULT_CELL = new RectCell(COLOR_GREY, "white")
-export const ACTIVE_CELL = new RectCell(COLOR_GREY, "black")
+export const WILDCARD_CELL = FuncCell.forImageCell('white', 'centerDot');
+export const BG_CELL = FuncCell.forFilledCell("white", "white")
+export const DEFAULT_CELL = FuncCell.forFilledCell(COLOR_GREY, "white")
+export const ACTIVE_CELL = FuncCell.forFilledCell(COLOR_GREY, "black")
 // Standard small icons are 16 * 16
 // we need room for border either side and a space
-// Note: If you make these larger, the background will start to show behind IconCells.
+// Note: If you make these larger, the background will start to show behind image cells.
 export const px_cellWidth: PX = 18 as PX;
 export const px_cellHeight: PX = 18 as PX;
 
@@ -54,7 +52,7 @@ export interface ICellAreaMouseEventHandler
     mousemove(gmEvent: GridMouseEvent): void;
 }
 
-export function createGrid(cellsWide: GU, cellsHigh: GU, defaultEntry: (gX: GU, gY: GU) => Cell): Cell[][] {
+export function createGrid(cellsWide: GU, cellsHigh: GU, defaultEntry: (gX: GU, gY: GU) => FuncCell): FuncCell[][] {
     var arr = new Array(cellsWide)
     for (let i = 0; i < arr.length; i++) {
         arr[i] = new Array(cellsHigh);
@@ -113,7 +111,7 @@ export function findMatches(grid: Grid, matchDefinitions: MatchDefinition[], app
         }
         candidates[nextKey].push({gX: nextPatX, gY: nextPatY});
     }
-    let whiteCell = new RectCell()
+    let whiteCell = FuncCell.forFilledCell();
     for (var i = 0; i < matchDefinitions.length; i++) {
         // TODO: do a precheck for if the application of a rule will
         //       result in a rule being applied that is out of bounds

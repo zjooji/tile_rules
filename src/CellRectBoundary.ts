@@ -1,7 +1,7 @@
 "use strict"
 
 import { px_cellHeight, px_cellWidth, GridCoordinate, GU, PX } from "./common";
-import { Cell } from "./cell/Cell";
+import { FuncCell } from "./cell/FuncCell";
 import { Grid } from "./grid/Grid";
 import { CanvasCoordinate } from "./tile_rules";
 
@@ -39,7 +39,7 @@ export class CellRectBoundary {
     //         probably should replace this function with something that returns a
     //         coordinate and then add a function to grid which means the result
     //         can be passed through directly to cellAt
-    cellFrom(grid: Grid, xOffset: GU, yOffset: GU): Cell {
+    cellFrom(grid: Grid, xOffset: GU, yOffset: GU): FuncCell {
         this.throwIfOutOfBounds(xOffset, yOffset)
         return grid.cellAt(
             (this.gu_x + xOffset) as GU,
@@ -58,7 +58,7 @@ export class CellRectBoundary {
     }
 
     //TODO: change to updateOffset or somethign
-    update(grid: Grid, xOffset: GU, yOffset: GU, cell: Cell)
+    update(grid: Grid, xOffset: GU, yOffset: GU, cell: FuncCell)
     {
         this.throwIfOutOfBounds(xOffset, yOffset);
         let gX = this.gu_x + xOffset;
@@ -118,7 +118,7 @@ export class CellRectBoundary {
         return gridCoordinate
     }
 
-    public matchingCell(grid: Grid, canvasCoordinate: CanvasCoordinate): Cell | null {
+    public matchingCell(grid: Grid, canvasCoordinate: CanvasCoordinate): FuncCell | null {
         let gridCoordinate = this.absoluteGridCoordinate(canvasCoordinate)
         if (gridCoordinate === null)
         {

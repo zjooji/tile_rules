@@ -1,5 +1,5 @@
 //# sourceMappingURL=icons.js.map
-import {RectCell} from './cell/RectCell';
+import { FuncCell } from './cell/FuncCell';
 import { COLOR_GREY, GU } from './common';
 import { paintGrid } from './grid/EditorGrid';
 import { colourNameToHex, hexToRGBA, createOrGetIconCanvas } from './grid/utils';
@@ -680,7 +680,7 @@ export let icons = {
     load(iconArray: string[][]) {
         for (let x: GU = 0 as GU; x < iconArray.length; x++) {
             for (let y: GU = 0 as GU; y < iconArray[x].length; y++) {
-                let newCellValue = new RectCell(
+                let newCellValue = FuncCell.forFilledCell(
                     (paintGrid.cellAt(x, y) as any).borderColour || COLOR_GREY,
                     iconArray[x][y]);
                 paintGrid.update(x, y, newCellValue)
@@ -713,7 +713,7 @@ export let icons = {
                     // TODO: could probably just implement this as a convert to # colour?
                     throw "Colour not implemented (" + data[imageIndex] + ", " + data[imageIndex + 1] + ", " + data[imageIndex + 2] + ")";
                 }
-                let newCellValue = new RectCell(
+                let newCellValue = FuncCell.forFilledCell(
                     (paintGrid.cellAt(x, y) as any).borderColour || COLOR_GREY,
                     fillColour);
                 paintGrid.update(x, y, newCellValue);
@@ -729,7 +729,7 @@ export let icons = {
                     grid[i] = [];
                 }
 
-                grid[i][j] = (paintGrid.cellAt(i, j) as RectCell).fillColour;
+                grid[i][j] = paintGrid.cellAt(i, j).toJson().state.fillColour;
             }
         }
         var json_div = document.createElement('div');
@@ -743,7 +743,7 @@ export let icons = {
         let data = imageData.data
         for (let x = 0 as GU; x < width; x++) {
             for (let y = 0 as GU; y < height; y++) {
-                let fillColour = (paintGrid.cellAt(x, y) as RectCell).fillColour;
+                let fillColour = paintGrid.cellAt(x, y).toJson().state.fillColour;
                 let imageIndex = x * 4 + y * 16 * 4;
                 //data[imageIndex] = 255;
                 //data[imageIndex + 1] = 255;
@@ -779,10 +779,7 @@ export let icons = {
     {
         for (let i = 0 as GU; i < 17; i++)
         {
-            let columnCell =  <RectCell>paintGrid.cellAt(16 as GU, i);
-            columnCell.fillColour = "red";
-            let rowCell = <RectCell>paintGrid.cellAt(i, 16 as GU);
-            rowCell.fillColour = "red"
+            paintGrid.update(16 as GU, i, FuncCell.forFilledCell(COLOR_GREY, "red"))
         }
     }
 }

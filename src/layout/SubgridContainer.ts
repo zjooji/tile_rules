@@ -1,7 +1,7 @@
 import { CellLayout } from "../layout/CellLayout";
-import { Cell } from "../cell/Cell";
 import { CellRectBoundary } from "../CellRectBoundary";
 import { CellFlexElement } from "./CellFlexTypes";
+import { FuncCell } from "../cell/FuncCell";
 import { Subgrid } from "../grid/Subgrid";
 import { GU } from "../common";
 import { LayoutBinding } from "./LayoutBinding";
@@ -17,14 +17,14 @@ export class SubgridContainer extends CellLayout implements CellFlexElement
         this.subgrid = subgrid;
     }
 
-    updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: { [index: string]: LayoutBinding; },
-               grid: Cell[][], gu_cellX: GU, gu_cellY: GU,
+    updateGrid(ro_priorGrid: FuncCell[][], ro_priorLayoutLookup: { [index: string]: LayoutBinding; },
+               grid: FuncCell[][], gu_cellX: GU, gu_cellY: GU,
                out_LayoutLookup: { [index: string]: LayoutBinding;}): CellRectBoundary {
         LayoutBinding
-        this.subgrid.grid.forEachInBox(this.subgrid.boundary, (sgX: number, sgY: number, cell: Cell) => {
+        this.subgrid.grid.forEachInBox(this.subgrid.boundary, (sgX: number, sgY: number, cell: FuncCell) => {
             let gX = sgX + gu_cellX;
             let gY = sgY + gu_cellY;
-            grid[gX][gY] = cell.clone();
+            grid[gX][gY] = cell;
         })
         let layoutSubgrid = new CellRectBoundary(
             gu_cellX, gu_cellY,

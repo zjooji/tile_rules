@@ -1,31 +1,30 @@
 import { CellRectBoundary } from "../CellRectBoundary";
-import { Cell } from "../cell/Cell";
-import { createGrid, findMatches, GridCoordinate, GU, WILDCARD_CELL } from "../common";
+import { createGrid, findMatches, GU, WILDCARD_CELL } from "../common";
+import { FuncCell } from "../cell/FuncCell";
 import { Grid } from "./Grid";
 import { GridModifer } from "../engine/GridModifier";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
 import { MatchDefinition } from "../engine/MatchDefinition";
-import { newCellFromJson } from "../cell/serialization";
 
 export class ArrayGrid implements Grid
 {
 
-    public activeGrid: Cell[][];
-    public inactiveGrid: Cell[][];
+    public activeGrid: FuncCell[][];
+    public inactiveGrid: FuncCell[][];
     public readonly id: string;
 
     constructor(
         _id: string,
         public gu_width: GU,
         public gu_height: GU,
-        public defaultEntry: (gu_x: GU, gu_y: GU) => Cell)
+        public defaultEntry: (gu_x: GU, gu_y: GU) => FuncCell)
     {
         this.id = _id;
         this.activeGrid = createGrid(gu_width, gu_height, defaultEntry);
         this.inactiveGrid = createGrid(gu_width, gu_height, defaultEntry);
     }
 
-    forEachInBox(boundingBox: CellRectBoundary=undefined, handler: (gX: GU, gY: GU, cell: Cell) => false | void): void {
+    forEachInBox(boundingBox: CellRectBoundary=undefined, handler: (gX: GU, gY: GU, cell: FuncCell) => false | void): void {
         let gu_x = boundingBox ? boundingBox.gu_x : 0 as GU,
             gu_y = boundingBox ? boundingBox.gu_y : 0 as GU,
             cellsWide = boundingBox ? boundingBox.gu_cellsWide : this.gu_width,
@@ -62,7 +61,7 @@ export class ArrayGrid implements Grid
         {
             for (let gY = 0; gY < this.gu_height; gY++)
             {
-                this.inactiveGrid[gX][gY] = this.activeGrid[gX][gY].clone()
+                this.inactiveGrid[gX][gY] = this.activeGrid[gX][gY];
             }
         }
     }
@@ -103,7 +102,7 @@ export class ArrayGrid implements Grid
                         else if (! WILDCARD_CELL.contentEquals(newCellValue))
                         {
 
-                            this.inactiveGrid[modifyPosition.gX + gu_x][modifyPosition.gY + gu_y] = newCellValue.clone();
+                            this.inactiveGrid[modifyPosition.gX + gu_x][modifyPosition.gY + gu_y] = newCellValue;
                         }
                     }
                 }
@@ -123,13 +122,13 @@ export class ArrayGrid implements Grid
         }
     }
 
-    cellAt(gX: GU, gY: GU): Cell
+    cellAt(gX: GU, gY: GU): FuncCell
     {
         this.throwIfOutOfBounds(gX, gY);
         return this.activeGrid[gX][gY];
     }
 
-    update(gX: GU, gY: GU, cell: Cell)
+    update(gX: GU, gY: GU, cell: FuncCell)
     {
         this.throwIfOutOfBounds(gX, gY);
         this.activeGrid[gX][gY] = cell;
@@ -216,8 +215,8 @@ export class ArrayGrid implements Grid
         {
             for (let gY = 0; gY < this.activeGrid[gX].length && gY < data.activeGrid[gX].length; gY++)
             {
-                this.activeGrid[gX][gY] = newCellFromJson(version, data.activeGrid[gX][gY]);
-                this.inactiveGrid[gX][gY] = newCellFromJson(version, data.inactiveGrid[gX][gY]);
+                this.activeGrid[gX][gY] = FuncCell.fromJson(version, data.activeGrid[gX][gY]);
+                this.inactiveGrid[gX][gY] = FuncCell.fromJson(version, data.inactiveGrid[gX][gY]);
             }
         }
         console.log("finished loading ArrayGrid", this.id);

@@ -1,22 +1,18 @@
-import { Cell } from "../cell/Cell";
-import { IconCell } from "../cell/IconCell";
-import { RectCell } from "../cell/RectCell";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { ACTIVE_CELL, DEFAULT_CELL, GridCoordinate, GRID_HEIGHT, GRID_WIDTH, GU } from "../common";
+import { DEFAULT_CELL, GridCoordinate, GRID_HEIGHT, GRID_WIDTH, GU, COLOR_GREY } from "../common";
+import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
 import { MatchDefinition } from "../engine/MatchDefinition";
-import { MatchResult } from "../engine/MatchResult";
 import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 import { editorGrid } from "../tile_rules";
 import { Grid } from "./Grid";
-import { Subgrid } from "./Subgrid";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
 
 export class DragAndDropGrid implements Grid
 {
     static instance?: DragAndDropGrid;
 
-    heldCell: IconCell|undefined;
+    heldCell: FuncCell|undefined;
 
     lastStepPosition: GridCoordinate|undefined
     currentPosition: GridCoordinate|undefined;
@@ -50,7 +46,7 @@ export class DragAndDropGrid implements Grid
     startDrag(fromCoordinate: GridCoordinate)
     {
         let draggedCell = editorGrid.cellAt(fromCoordinate.gX, fromCoordinate.gY)
-        if (draggedCell instanceof IconCell && draggedCell.imageId !== 'expandArrows')
+        if (draggedCell.isImage() && draggedCell.getImageId() !== 'expandArrows')
         {
             this.heldCell = draggedCell;
             return true;
@@ -67,15 +63,15 @@ export class DragAndDropGrid implements Grid
         if (endCoordinate.gX < editorGrid.gu_width + 1)
         {
             let cellToTheRight = editorGrid.cellAt((endCoordinate.gX + 1) as GU, endCoordinate.gY);
-            let dropLeft = new IconCell(CellRuleCanvas.CELL_ID.borderColour, "dropLeft");
+            let dropLeft = FuncCell.forImageCell(COLOR_GREY, "dropLeft");
             if (cellToTheRight.contentEquals(dropLeft))
             {
                 console.log("Dropping", this.heldCell);
                 let cellAtEnd: any = editorGrid.cellAt(endCoordinate.gX, endCoordinate.gY);
-                let cellToDrop = this.heldCell.clone();
+                let cellToDrop = this.heldCell;
                 if (cellAtEnd.borderColour !== undefined)
                 {
-                    cellToDrop.borderColour = cellAtEnd.borderColour;
+                    cellToDrop = cellToDrop.withUpdatedBorderColour(cellAtEnd.borderColour);
                 }
                 editorGrid.update(this.currentPosition.gX, this.currentPosition.gY, cellToDrop);
             }
@@ -96,12 +92,12 @@ export class DragAndDropGrid implements Grid
         return verticalGridCellIterator(this, boundingBox);
     }
 
-    forEachInBox(boundingBox: CellRectBoundary, handler: (gu_x: GU, gu_y: GU, cell: Cell) => false | void): void {
+    forEachInBox(boundingBox: CellRectBoundary, handler: (gu_x: GU, gu_y: GU, cell: FuncCell) => false | void): void {
         let gu_x = boundingBox ? boundingBox.gu_x: 0 as GU,
             gu_y = boundingBox ? boundingBox.gu_y: 0 as GU,
             cellsWide = boundingBox ? boundingBox.gu_cellsWide: GRID_WIDTH,
             cellsHigh = boundingBox ? boundingBox.gu_cellsHigh: GRID_HEIGHT;
-        let backgroundCell = new RectCell();
+        let backgroundCell = FuncCell.forFilledCell();
         let foregroundCell = this.heldCell || backgroundCell;
         for (let gX = gu_x; gX < gu_x + cellsWide; gX++)
         {
@@ -121,18 +117,18 @@ export class DragAndDropGrid implements Grid
         }
     }
 
-    cellAt(gu_x: GU, gu_y: GU): Cell {
+    cellAt(gu_x: GU, gu_y: GU): FuncCell {
         if (gu_x === this.currentPosition.gX && gu_y === this.currentPosition.gY)
         {
-            return this.heldCell.clone()
+            return this.heldCell
         }
         else
         {
-            return DEFAULT_CELL.clone()
+            return DEFAULT_CELL
         }
     }
 
-    update(gu_x: number, gu_y: number, cell: Cell): void {
+    update(gu_x: number, gu_y: number, cell: FuncCell): void {
         throw new Error("Method not implemented.");
     }
 

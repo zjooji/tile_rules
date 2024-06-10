@@ -1,5 +1,5 @@
 import { CellRectBoundary } from "../CellRectBoundary";
-import { Cell } from "../cell/Cell";
+import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
 import { GU } from "../common";
 import { GridCell, MatchIterator } from "./utils";
@@ -11,12 +11,12 @@ export interface Grid
     matches(ruleDefinitions: MatchDefinition[]): Array<() => MatchIterator>;
     applyRules(gridModifiers: GridModifer[]): void;
     cancelStep(): void;
-    forEachInBox(boundingBox: CellRectBoundary|null, handler: (gu_x: GU, gu_y: GU, cell: Cell) => void|false): void;
+    forEachInBox(boundingBox: CellRectBoundary|null, handler: (gu_x: GU, gu_y: GU, cell: FuncCell) => void|false): void;
     cellIterator(boundingBox: CellRectBoundary|null): Iterator<GridCell, GridCell|undefined>
-    cellAt(gu_x: GU, gu_y: GU): Cell;
+    cellAt(gu_x: GU, gu_y: GU): FuncCell;
     // TODO: Once the implementation for a paint grid and proper rules has been completed
     //       this should be removed. Don't rely on it for anything fundamental
-    update(gu_x: number, gu_y: number, cell: Cell): void;
+    update(gu_x: number, gu_y: number, cell: FuncCell): void;
     // Important for processing things like function calls as doing it after applying all
     // rules is could have issues when a rule requires writing to two grids
     // but one of them fails. If this grid was calling a function for sending

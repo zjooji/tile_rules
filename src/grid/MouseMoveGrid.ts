@@ -1,10 +1,9 @@
-import { Cell } from "../cell/Cell";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { DEFAULT_CELL, ACTIVE_CELL, findMatches, GridCoordinate, GridMouseEvent, GRID_HEIGHT, GRID_WIDTH, GU, WILDCARD_CELL } from "../common";
+import { DEFAULT_CELL, ACTIVE_CELL, findMatches, GridCoordinate, GRID_HEIGHT, GRID_WIDTH, GU, WILDCARD_CELL } from "../common";
+import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
 import { MatchResult } from "../engine/MatchResult";
 import { Grid } from "./Grid";
-import { Subgrid } from "./Subgrid";
 import { getEditorGridCoordinate, editorGrid } from "../tile_rules";
 import { GridCell, MatchIterator, matchResultArrayIterator, verticalGridCellIterator, wrapIteratorSource } from "./utils";
 import { MatchComparer, MatchDefinition } from "../engine/MatchDefinition";
@@ -139,7 +138,7 @@ export class MouseMoveGrid implements Grid
     cancelStep(): void {
     }
 
-    forEachInBox(boundingBox: CellRectBoundary, handler: (gX: GU, gY: GU, cell: Cell) => false | void): void {
+    forEachInBox(boundingBox: CellRectBoundary, handler: (gX: GU, gY: GU, cell: FuncCell) => false | void): void {
         let gu_x = boundingBox ? boundingBox.gu_x: 0 as GU,
             gu_y = boundingBox ? boundingBox.gu_y: 0 as GU,
             cellsWide = boundingBox ? boundingBox.gu_cellsWide: GRID_WIDTH,
@@ -164,18 +163,18 @@ export class MouseMoveGrid implements Grid
         }
     }
 
-    cellAt(gX: GU, gY: GU): Cell {
+    cellAt(gX: GU, gY: GU): FuncCell {
         if (gX === this.currentPosition.gX && gY === this.currentPosition.gY)
         {
-            return ACTIVE_CELL.clone()
+            return ACTIVE_CELL;
         }
         else
         {
-            return DEFAULT_CELL.clone()
+            return DEFAULT_CELL;
         }
     }
 
-    update(gX: GU, gY: GU, cell: Cell): void {
+    update(gX: GU, gY: GU, cell: FuncCell): void {
         throw new Error("Unable to update MouseMoveGrid");
     }
 

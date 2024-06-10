@@ -1,11 +1,10 @@
 import { Cell } from "../cell/Cell";
-import { IconCell } from "../cell/IconCell";
-import { RectCell } from "../cell/RectCell";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { COLOR_GREY, GridMouseEvent, GU } from "../common";
+import { COLOR_GREY, GU } from "../common";
 import { CellFlexContainer } from "./CellFlexContainer";
 import { CellFlexDirection, CellFlexElement } from "./CellFlexTypes";
 import { CellRuleCanvas, DEFAULT_CANVAS_HEIGHT, DEFAULT_CANVAS_WIDTH } from "./CellRuleCanvas";
+import { FuncCell } from "../cell/FuncCell";
 import { LayoutBinding } from "./LayoutBinding";
 import { register } from "./layout_registry";
 import { newCellLayoutFromJson } from "./serialization";
@@ -159,7 +158,7 @@ export class RuleElement implements CellFlexElement
         }
         // HACK: Add some padding if we have rule cavases = it means they look nicer and it avoid having to clean up
         //       padding when a rule is removed which is slightly tricky to do right in the current setup
-        this.flexContainer.addElement(new SingleCell(new RectCell("white", "white")));
+        this.flexContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
         let gridGroups = new CellFlexContainer(CellFlexDirection.Row, `${this.name}_gridGroups`);
         let beforeGrids = new CellFlexContainer(CellFlexDirection.Column, `${this.name}_beforeGrids`);
         for (let i = 0; i < this.beforeGrids.length; i++)
@@ -167,7 +166,7 @@ export class RuleElement implements CellFlexElement
             beforeGrids.addElement(this.beforeGrids[i]);
         }
         gridGroups.addElement(beforeGrids)
-        gridGroups.addElement(new SingleCell(new IconCell(COLOR_GREY, "rightArrow")));
+        gridGroups.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "rightArrow")));
         let afterGrids = new CellFlexContainer(CellFlexDirection.Column, `${this.name}_afterGrids`);
         for (let i = 0; i < this.afterGrids.length; i++)
         {
@@ -177,7 +176,9 @@ export class RuleElement implements CellFlexElement
         this.flexContainer.addElement(gridGroups);
     }
 
-    updateGrid(ro_priorGrid: Cell[][], ro_priorLayoutLookup: { [index: string]: LayoutBinding; }, grid: Cell[][], gu_cellX: GU, gu_cellY: GU, out_LayoutLookup: { [index: string]: LayoutBinding; }): CellRectBoundary {
+    updateGrid(ro_priorGrid: FuncCell[][], ro_priorLayoutLookup: { [index: string]: LayoutBinding; },
+               grid: FuncCell[][], gu_cellX: GU, gu_cellY: GU,
+               out_LayoutLookup: { [index: string]: LayoutBinding; }): CellRectBoundary {
         return this.flexContainer.updateGrid(
             ro_priorGrid, ro_priorLayoutLookup,
             grid, gu_cellX, gu_cellY, out_LayoutLookup
