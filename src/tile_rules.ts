@@ -224,7 +224,7 @@ function runApp() {
         if (debugGridDown && pressedButton === 1)
         {
             editorGrid.forEachInBox(debugBoundary, (gX: GU, gY: GU, cell: FuncCell) => {
-                editorGrid.update(gX, gY, cell.withUpdatedBorderColour(COLOR_GREY));
+                debugBoundary.update(editorGrid, gX, gY, cell.withUpdatedBorderColour(COLOR_GREY));
             });
             let gridDownCoordinate = debugBoundary.absoluteGridCoordinate(canvasCoordinate)
             editorGrid.update(gridDownCoordinate.gX, gridDownCoordinate.gY, debugGridDown.withUpdatedBorderColour("green"));
