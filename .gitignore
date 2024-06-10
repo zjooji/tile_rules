@@ -3,3 +3,6 @@ tsconfig.json
 node_modules/*
 .vscode/*
 *.code-workspace
+dist/*
+planning/*
+dont_compile/*
