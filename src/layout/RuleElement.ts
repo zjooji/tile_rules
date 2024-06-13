@@ -1,5 +1,5 @@
 import { CellRectBoundary } from "../CellRectBoundary";
-import { COLOR_GREY, GU } from "../common";
+import { COLOR_GREY, GU } from "../constants";
 import { CellFlexContainer } from "./CellFlexContainer";
 import { CellFlexDirection, CellFlexElement } from "./CellFlexTypes";
 import { CellRuleCanvas, DEFAULT_CANVAS_HEIGHT, DEFAULT_CANVAS_WIDTH } from "./CellRuleCanvas";

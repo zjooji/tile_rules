@@ -1,6 +1,7 @@
 "use strict"
 
-import { createGrid, COLOR_GREY, GridMouseEvent, GU, TileEvent, GridCoordinate } from "../common";
+import { createGrid, GridMouseEvent, TileEvent } from "../common";
+import { COLOR_GREY, GU, GridCoordinate } from "../constants";
 import { domCanvas, getEventCanvasCoordinate, editorGrid, getEditorGridCoordinate } from "../tile_rules";
 import { FuncCell } from "../cell/FuncCell";
 import { CellFlexElement } from "./CellFlexTypes";

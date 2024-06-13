@@ -1,7 +1,7 @@
 import { FuncCell } from "../cell/FuncCell";
 import { CellLayout } from "./CellLayout";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { GU } from "../common";
+import { GU } from "../constants";
 import { CellFlexElement } from "./CellFlexTypes";
 import { IUpdateGrid } from "../grid/IUpdateGrid";
 import { LayoutBinding } from "./LayoutBinding";

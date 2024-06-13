@@ -1,6 +1,6 @@
 "use strict"
 
-import { px_cellHeight, px_cellWidth, GridCoordinate, GU, PX } from "./common";
+import { px_cellHeight, px_cellWidth, GU, PX, GridCoordinate } from "./constants";
 import { FuncCell } from "./cell/FuncCell";
 import { Grid } from "./grid/Grid";
 import { CanvasCoordinate } from "./tile_rules";

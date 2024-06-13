@@ -1,7 +1,7 @@
 "use strict"
 
+import { px_cellHeight, px_cellWidth, GridCoordinate, GU } from "../constants";
 import { FuncCell } from "../cell/FuncCell";
-import { px_cellHeight, px_cellWidth, GridCoordinate, GU} from "../common";
 
 export class CellRectBoundary {
 

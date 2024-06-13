@@ -1,5 +1,6 @@
 import { CellRectBoundary } from "../CellRectBoundary";
-import { createGrid, findMatches, GU, WILDCARD_CELL } from "../common";
+import { createGrid, findMatches, WILDCARD_CELL } from "../common";
+import { GU } from '../constants'
 import { FuncCell } from "../cell/FuncCell";
 import { Grid } from "./Grid";
 import { GridModifer } from "../engine/GridModifier";
@@ -141,6 +142,10 @@ export class ArrayGrid implements Grid
     }
 
     public cancelStep(): void {
+    }
+
+    public gridDimensions(): CellRectBoundary {
+        return new CellRectBoundary(0 as GU, 0 as GU, this.gu_width, this.gu_height);
     }
 
     toJson(): { id: string, className: string, state: any } | null {

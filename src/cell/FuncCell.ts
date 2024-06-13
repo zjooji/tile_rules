@@ -1,5 +1,4 @@
-import { px_cellWidth, px_cellHeight, COLOR_GREY, PX } from '../common';
-import { DEFAULT_SERIALIZATION_VERSION } from '../constants';
+import { px_cellWidth, px_cellHeight, COLOR_GREY, PX, DEFAULT_SERIALIZATION_VERSION } from '../constants'
 import { IDrawable } from "../engine/IDrawable";
 import { IJsonSerializable } from "../engine/IJsonSerializable";
 

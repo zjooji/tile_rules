@@ -1,6 +1,6 @@
 import { FuncCell } from "../cell/FuncCell";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { GridCoordinate, GU } from "../common";
+import { GridCoordinate, GU } from "../constants";
 import { MatchResult } from "../engine/MatchResult";
 import { Grid } from "./Grid";
 import { getSubgridById } from "./grid_provider";
@@ -27,10 +27,10 @@ export function priorTo(a: GridCoordinate, b: GridCoordinate)
 
 export function horizontalGridCellIterator(grid: Grid, boundingBox: CellRectBoundary=undefined): Iterator<GridCell, undefined>
 {
-    let gu_x = boundingBox ? boundingBox.gu_x : 0 as GU,
-        gu_y = boundingBox ? boundingBox.gu_y : 0 as GU,
-        cellsWide = boundingBox ? boundingBox.gu_cellsWide : this.gu_width,
-        cellsHigh = boundingBox ? boundingBox.gu_cellsHigh : this.gu_height;
+    let gu_x = boundingBox.gu_x,
+        gu_y = boundingBox.gu_y,
+        cellsWide = boundingBox.gu_cellsWide,
+        cellsHigh = boundingBox.gu_cellsHigh;
     let iterator = {
         gu_x: gu_x,
         gu_y: gu_y,
@@ -62,12 +62,13 @@ export function horizontalGridCellIterator(grid: Grid, boundingBox: CellRectBoun
 }
 
 
-export function verticalGridCellIterator(grid: Grid, boundingBox: CellRectBoundary=undefined): Iterator<GridCell, undefined>
+export function verticalGridCellIterator(grid: Grid, boundingBox: CellRectBoundary|null): Iterator<GridCell, undefined>
 {
-    let gu_x = boundingBox ? boundingBox.gu_x : 0 as GU,
-        gu_y = boundingBox ? boundingBox.gu_y : 0 as GU,
-        cellsWide = boundingBox ? boundingBox.gu_cellsWide : this.gu_width,
-        cellsHigh = boundingBox ? boundingBox.gu_cellsHigh : this.gu_height;
+    boundingBox = boundingBox || grid.gridDimensions();
+    let gu_x = boundingBox.gu_x,
+        gu_y = boundingBox.gu_y,
+        cellsWide = boundingBox.gu_cellsWide,
+        cellsHigh = boundingBox.gu_cellsHigh;
     let iterator = {
         gu_x: gu_x,
         gu_y: gu_y,

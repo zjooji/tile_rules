@@ -1,4 +1,5 @@
 
+import { COLOR_GREY, GRID_HEIGHT, GRID_WIDTH, GU, GridCoordinate } from './constants';
 import { CellRectBoundary } from './CellRectBoundary';
 import { FuncCell } from './cell/FuncCell';
 import { Grid } from './grid/Grid';
@@ -6,33 +7,13 @@ import { MatchResult } from './engine/MatchResult';
 import { MatchIterator, priorTo } from './grid/utils';
 import { MatchDefinition } from './engine/MatchDefinition';
 
-export const GRID_WIDTH: GU = 90 as GU;
-export const GRID_HEIGHT: GU = 200 as GU;
+export const DEFAULT_GRID_DIMENSIONS = new CellRectBoundary(0 as GU, 0 as GU, GRID_WIDTH as GU, GRID_HEIGHT as GU);
 
-export const COLOR_GREY = "#CCCCCC";
 export const WILDCARD_CELL = FuncCell.forImageCell('white', 'centerDot');
 export const BG_CELL = FuncCell.forFilledCell("white", "white")
 export const DEFAULT_CELL = FuncCell.forFilledCell(COLOR_GREY, "white")
 export const ACTIVE_CELL = FuncCell.forFilledCell(COLOR_GREY, "black")
-// Standard small icons are 16 * 16
-// we need room for border either side and a space
-// Note: If you make these larger, the background will start to show behind image cells.
-export const px_cellWidth: PX = 18 as PX;
-export const px_cellHeight: PX = 18 as PX;
 
-
-// Short for pixels, so I can clearly separate use
-// of pixels vs grid units
-export type PX = number & {__brand: "PX"}
-
-// Short for GridUnit so I don't accidentally
-// Mess up and mix grid units with pixel units
-export type GU = number & {__brand: "GU"}
-
-export interface GridCoordinate {
-    gX: GU,
-    gY: GU
-}
 
 export class GridMouseEvent
 {

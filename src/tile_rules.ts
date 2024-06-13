@@ -9,7 +9,8 @@
 //       which means you often end up with undefined imports if you don't do this first
 import { DebugOptions, paintGrid, EditorGrid, addRule, addGridTab } from './grid/EditorGrid';
 import { getSubgridById, addGrid, eachKnownSubgrid } from './grid/grid_provider';
-import { COLOR_GREY, GridMouseEvent, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, PX, GU} from './common';
+import { COLOR_GREY, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, PX, GU} from './constants';
+import { GridMouseEvent } from './common';
 import { FuncCell } from './cell/FuncCell';
 import { GridModifer } from './engine/GridModifier';
 import { MatchResult } from './engine/MatchResult';

@@ -1,5 +1,6 @@
+import { GU } from "../constants"
 import { FuncCell } from "../cell/FuncCell";
-import { GU, WILDCARD_CELL } from "../common";
+import { WILDCARD_CELL } from "../common";
 import { Subgrid } from "../grid/Subgrid";
 
 export type MatchComparer = (cellValue: FuncCell) => boolean

@@ -1,7 +1,7 @@
+import { GU } from '../constants'
 import { CellRectBoundary } from "../CellRectBoundary";
 import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
-import { GU } from "../common";
 import { GridCell, MatchIterator } from "./utils";
 import { MatchDefinition } from "../engine/MatchDefinition";
 
@@ -27,4 +27,5 @@ export interface Grid
     // Note: the return void is because all actual grids are effectively singletons
     // so loading a grid doesn't create an instance it loads the existing grid into one
     loadStateFromJson(version: number, jsonState: any): void;
+    gridDimensions(): CellRectBoundary;
 }

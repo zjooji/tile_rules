@@ -1,6 +1,6 @@
 //# sourceMappingURL=icons.js.map
 import { FuncCell } from './cell/FuncCell';
-import { COLOR_GREY, GU } from './common';
+import { COLOR_GREY, GU } from './constants';
 import { paintGrid } from './grid/EditorGrid';
 import { colourNameToHex, hexToRGBA, createOrGetIconCanvas } from './grid/utils';
 

@@ -1,6 +1,6 @@
 import { CellRectBoundary } from "../CellRectBoundary";
 import { FuncCell } from "../cell/FuncCell";
-import { GU } from "../common";
+import { GU } from "../constants";
 import { GridModifer } from "../engine/GridModifier";
 import { ArrayGrid } from "./ArrayGrid";
 import { Grid } from "./Grid";

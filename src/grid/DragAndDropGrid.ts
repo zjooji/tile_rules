@@ -1,9 +1,9 @@
 import { CellRectBoundary } from "../CellRectBoundary";
-import { DEFAULT_CELL, GridCoordinate, GRID_HEIGHT, GRID_WIDTH, GU, COLOR_GREY } from "../common";
+import { GridCoordinate, GRID_HEIGHT, GRID_WIDTH, GU, COLOR_GREY } from "../constants";
+import { DEFAULT_CELL, DEFAULT_GRID_DIMENSIONS } from "../common";
 import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
 import { MatchDefinition } from "../engine/MatchDefinition";
-import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 import { editorGrid } from "../tile_rules";
 import { Grid } from "./Grid";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
@@ -64,7 +64,7 @@ export class DragAndDropGrid implements Grid
         {
             let cellToTheRight = editorGrid.cellAt((endCoordinate.gX + 1) as GU, endCoordinate.gY);
             let dropLeft = FuncCell.forImageCell(COLOR_GREY, "dropLeft");
-            if (cellToTheRight.contentEquals(dropLeft))
+            if (cellToTheRight.getImageId() == dropLeft.getImageId() )
             {
                 console.log("Dropping", this.heldCell);
                 let cellAtEnd: any = editorGrid.cellAt(endCoordinate.gX, endCoordinate.gY);
@@ -134,6 +134,10 @@ export class DragAndDropGrid implements Grid
 
     step(): void {
         this.lastStepPosition = this.currentPosition;
+    }
+
+    gridDimensions(): CellRectBoundary {
+        return DEFAULT_GRID_DIMENSIONS;
     }
 
     toJson(): { id: string, className: string, state: any } | null {

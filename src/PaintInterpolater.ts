@@ -1,6 +1,6 @@
 import { CellRectBoundary } from "./CellRectBoundary";
 import { FuncCell } from "./cell/FuncCell";
-import { GridCoordinate, px_cellWidth, px_cellHeight, GU, PX } from "./common";
+import { GridCoordinate, px_cellWidth, px_cellHeight, GU, PX } from "./constants";
 import { Grid } from "./grid/Grid";
 import { CanvasCoordinate, getEventCanvasCoordinate, editorGrid, getEditorGridCoordinate, convCanvasToEditorGrid } from './tile_rules'
 

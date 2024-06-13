@@ -3,7 +3,7 @@ import { CellRectBoundary } from "../CellRectBoundary";
 import { CellFlexElement } from "./CellFlexTypes";
 import { FuncCell } from "../cell/FuncCell";
 import { Subgrid } from "../grid/Subgrid";
-import { GU } from "../common";
+import { GU } from "../constants";
 import { LayoutBinding } from "./LayoutBinding";
 
 export class SubgridContainer extends CellLayout implements CellFlexElement

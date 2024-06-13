@@ -1,4 +1,4 @@
-import { GU } from "../common";
+import { GU } from "../constants";
 
 export type MatchResult = {
     index: number;

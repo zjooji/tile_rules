@@ -1,4 +1,4 @@
-import { GridCoordinate } from "../common";
+import { GridCoordinate } from "../constants";
 import { Subgrid } from "../grid/Subgrid";
 
 export type GridModifer = {

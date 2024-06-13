@@ -1,6 +1,7 @@
 "use strict"
 
-import { GridMouseEvent, GU } from "../common";
+import { GridMouseEvent } from "../common";
+import { GU } from "../constants"
 import { CellFlexDirection, CellFlexElement, IFlexElementSearchable } from "./CellFlexTypes";
 import { CellLayout } from "./CellLayout";
 import { CellRectBoundary } from "../CellRectBoundary";

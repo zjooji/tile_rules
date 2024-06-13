@@ -1,5 +1,6 @@
 import { CellRectBoundary } from "../CellRectBoundary";
-import { COLOR_GREY, GRID_HEIGHT, GRID_WIDTH, GU } from "../common";
+import { COLOR_GREY, GU } from "../constants";
+import { DEFAULT_GRID_DIMENSIONS } from "../common";
 import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
 import { MatchResult } from "../engine/MatchResult";
@@ -174,12 +175,7 @@ export abstract class BinaryGrid implements Grid
                 (matchType === BinaryMatchType.MATCH_ON && this.gridValue === BINARY_ON_CELL) ||
                 (matchType === BinaryMatchType.MATCH_OFF && this.gridValue === BINARY_OFF_CELL))
             {
-                matchIterators[i] = () => patternMatchInArea(
-                    i, new CellRectBoundary(
-                            0 as GU, 0 as GU,
-                            GRID_WIDTH as GU,
-                            GRID_HEIGHT as GU)
-                );
+                matchIterators[i] = () => patternMatchInArea(i, DEFAULT_GRID_DIMENSIONS);
             }
             else
             {
@@ -187,6 +183,10 @@ export abstract class BinaryGrid implements Grid
             }
         }
         return matchIterators;
+    }
+
+    gridDimensions(): CellRectBoundary {
+        return DEFAULT_GRID_DIMENSIONS;
     }
 
     abstract toJson(): { id: string, className: string, state: any };

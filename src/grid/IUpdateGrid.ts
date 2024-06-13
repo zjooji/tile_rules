@@ -1,6 +1,6 @@
 import { CellRectBoundary } from "../CellRectBoundary";
 import { FuncCell } from "../cell/FuncCell";
-import { GU } from "../common";
+import { GU } from "../constants";
 import { LayoutBinding } from "../layout/LayoutBinding";
 
 export interface IUpdateGrid

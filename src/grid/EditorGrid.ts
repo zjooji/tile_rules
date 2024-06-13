@@ -1,7 +1,8 @@
 import { ArrayGrid } from "./ArrayGrid";
 import { FuncCell } from "../cell/FuncCell";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { COLOR_GREY, GRID_WIDTH, GRID_HEIGHT, createGrid, GU, findMatches } from "../common";
+import { createGrid, findMatches } from "../common";
+import { COLOR_GREY, GRID_WIDTH, GRID_HEIGHT, GU } from "../constants";
 import { CellFlexContainer } from "../layout/CellFlexContainer";
 import { CellFlexDirection } from "../layout/CellFlexTypes";
 import { CellRuleCanvas } from "../layout/CellRuleCanvas";

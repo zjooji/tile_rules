@@ -1,5 +1,5 @@
 import { CellRectBoundary } from "../CellRectBoundary";
-import { GU } from "../common";
+import { GU } from "../constants";
 import { Grid } from "./Grid";
 import { Subgrid } from "./Subgrid";
 

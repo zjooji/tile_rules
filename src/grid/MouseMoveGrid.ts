@@ -1,5 +1,6 @@
 import { CellRectBoundary } from "../CellRectBoundary";
-import { DEFAULT_CELL, ACTIVE_CELL, findMatches, GridCoordinate, GRID_HEIGHT, GRID_WIDTH, GU, WILDCARD_CELL } from "../common";
+import { GridCoordinate, GRID_HEIGHT, GRID_WIDTH, GU } from "../constants";
+import { DEFAULT_CELL, ACTIVE_CELL, findMatches, DEFAULT_GRID_DIMENSIONS } from "../common";
 import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
 import { MatchResult } from "../engine/MatchResult";
@@ -28,7 +29,7 @@ export class MouseMoveGrid implements Grid
         document.addEventListener("mousemove", this.mouseMoveHandler);
     }
 
-    cellIterator(boundingBox: CellRectBoundary): Iterator<GridCell, GridCell, undefined> {
+    cellIterator(boundingBox: CellRectBoundary|null): Iterator<GridCell, GridCell, undefined> {
         return verticalGridCellIterator(this, boundingBox);
     }
 
@@ -180,6 +181,10 @@ export class MouseMoveGrid implements Grid
 
     step(): void {
         this.lastStepPosition = this.currentPosition
+    }
+
+    gridDimensions(): CellRectBoundary {
+        return DEFAULT_GRID_DIMENSIONS;
     }
 
     toJson(): { id: string, className: string, state: any; } | null {
