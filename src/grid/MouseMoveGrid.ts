@@ -17,8 +17,8 @@ export class MouseMoveGrid implements Grid
     static instance?: MouseMoveGrid;
 
     mouseMoveHandler: (mouseEvent: MouseEvent) => void
-    lastStepPosition: GridCoordinate;
-    currentPosition: GridCoordinate;
+    lastStepPosition: GridCoordinate|null;
+    currentPosition: GridCoordinate|null;
     readonly id = 'mouseMove';
 
     private constructor()
@@ -165,7 +165,7 @@ export class MouseMoveGrid implements Grid
     }
 
     cellAt(gX: GU, gY: GU): FuncCell {
-        if (gX === this.currentPosition.gX && gY === this.currentPosition.gY)
+        if (this.currentPosition && gX === this.currentPosition.gX && gY === this.currentPosition.gY)
         {
             return ACTIVE_CELL;
         }
