@@ -266,7 +266,7 @@ function runApp() {
             editorGrid.forEachInBox(gridTabsBoundary, (gX: GU, gY: GU, cell: FuncCell) => {
                 if (cell.isImage() && cell.borderColourMatches("green"))
                 {
-                    editorGrid.update(gX, gY, cell.withUpdatedBorderColour(COLOR_GREY));
+                    gridTabsBoundary.update(editorGrid, gX, gY, cell.withUpdatedBorderColour(COLOR_GREY));
                 }
             });
             let imageGridIcon = FuncCell.forImageCell("green", imageGrid.id, "white")
