@@ -4,6 +4,7 @@ import { px_cellHeight, px_cellWidth, GU, PX, GridCoordinate } from "./constants
 import { FuncCell } from "./cell/FuncCell";
 import { Grid } from "./grid/Grid";
 import { CanvasCoordinate } from "./tile_rules";
+import { GridMouseEvent } from "./common";
 
 
 export class CellRectBoundary {
@@ -15,7 +16,7 @@ export class CellRectBoundary {
 
     topRight(): GridCoordinate {
         return {
-            gX: (this.gu_x + this.gu_cellsWide) as GU,
+            gX: (this.gu_x + this.gu_cellsWide - 1) as GU,
             gY: this.gu_y
         };
     }
@@ -23,14 +24,14 @@ export class CellRectBoundary {
     bottomLeft(): GridCoordinate {
         return {
             gX: this.gu_x,
-            gY: (this.gu_y + this.gu_cellsHigh) as GU
+            gY: (this.gu_y + this.gu_cellsHigh - 1) as GU
         };
     }
 
     bottomRight(): GridCoordinate {
         return {
-            gX: (this.gu_x + this.gu_cellsWide) as GU,
-            gY: (this.gu_y + this.gu_cellsHigh) as GU
+            gX: (this.gu_x + this.gu_cellsWide - 1) as GU,
+            gY: (this.gu_y + this.gu_cellsHigh - 1) as GU
         }
     }
 
@@ -83,7 +84,7 @@ export class CellRectBoundary {
         }
     }
 
-    public relativeGridCoordinate(canvasCoordinate: CanvasCoordinate): GridCoordinate
+    public relativeGridCoordinate(canvasCoordinate: CanvasCoordinate): GridCoordinate|null
     {
         let px_left: PX = (this.gu_x * px_cellWidth) as PX;
         // TODO: Used to -1 px from here not sure if we need it back
@@ -118,8 +119,29 @@ export class CellRectBoundary {
         return gridCoordinate
     }
 
+    public toInternalCoordinate(gridCoordinate: GridCoordinate): GridCoordinate|null
+    {
+        if (gridCoordinate.gX < this.gu_x || gridCoordinate.gX >= this.gu_x + this.gu_cellsWide ||
+            gridCoordinate.gY < this.gu_y || gridCoordinate.gY >= this.gu_y + this.gu_cellsHigh)
+        {
+            return null;
+        }
+        return {gX: (gridCoordinate.gX - this.gu_x) as GU, gY: (gridCoordinate.gY - this.gu_y) as GU}
+    }
+
     public matchingCell(grid: Grid, canvasCoordinate: CanvasCoordinate): FuncCell | null {
         let gridCoordinate = this.absoluteGridCoordinate(canvasCoordinate)
+        if (gridCoordinate === null)
+        {
+            return null;
+        }
+        else
+        {
+            return grid.cellAt(gridCoordinate.gX, gridCoordinate.gY);
+        }
+    }
+
+    public matchingGridCell(grid: Grid, gridCoordinate: GridCoordinate): FuncCell | null {
         if (gridCoordinate === null)
         {
             return null;
@@ -143,8 +165,8 @@ export class CellRectBoundary {
     public contains(gridCoordinate: GridCoordinate): boolean
     {
         return (
-            gridCoordinate.gX >= this.gu_x && gridCoordinate.gX <= (this.gu_x + this.gu_cellsWide) &&
-            gridCoordinate.gY >= this.gu_y && gridCoordinate.gY <= (this.gu_y + this.gu_cellsHigh)
+            gridCoordinate.gX >= this.gu_x && gridCoordinate.gX < (this.gu_x + this.gu_cellsWide) &&
+            gridCoordinate.gY >= this.gu_y && gridCoordinate.gY < (this.gu_y + this.gu_cellsHigh)
         )
     }
 

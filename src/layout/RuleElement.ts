@@ -157,7 +157,6 @@ export class RuleElement implements CellFlexElement
         }
         // HACK: Add some padding if we have rule cavases = it means they look nicer and it avoid having to clean up
         //       padding when a rule is removed which is slightly tricky to do right in the current setup
-        this.flexContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
         let gridGroups = new CellFlexContainer(CellFlexDirection.Row, `${this.name}_gridGroups`);
         let beforeGrids = new CellFlexContainer(CellFlexDirection.Column, `${this.name}_beforeGrids`);
         for (let i = 0; i < this.beforeGrids.length; i++)
@@ -173,6 +172,7 @@ export class RuleElement implements CellFlexElement
         }
         gridGroups.addElement(afterGrids);
         this.flexContainer.addElement(gridGroups);
+        this.flexContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
     }
 
     updateGrid(ro_priorGrid: FuncCell[][], ro_priorLayoutLookup: { [index: string]: LayoutBinding; },
@@ -184,14 +184,19 @@ export class RuleElement implements CellFlexElement
         );
     }
 
-    public forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void): void {
-        this.flexContainer.forElementsDepthFirst((element: CellFlexElement) => {
+    public forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => undefined|boolean): undefined|boolean {
+        let callbackReturn = this.flexContainer.forElementsDepthFirst((element: CellFlexElement) => {
             if (element !== this.flexContainer)
             {
-                iteratorCallback(element);
+                return iteratorCallback(element);
             }
-        })
-        iteratorCallback(this);
+            return true;
+        });
+        if (callbackReturn === false)
+        {
+            return false;
+        }
+        return iteratorCallback(this);
     }
 
     public toJson(): { name: string; className: string; state: any; } {

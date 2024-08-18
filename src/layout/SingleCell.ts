@@ -43,8 +43,8 @@ export class SingleCell extends CellLayout implements IUpdateGrid {
         return layoutSubgrid;
     }
 
-    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void): void {
-        iteratorCallback(this)
+    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => undefined|boolean): undefined|boolean {
+        return iteratorCallback(this)
     }
 
     public toJson(): { name: string; className: string; state: any; }

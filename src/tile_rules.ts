@@ -7,10 +7,11 @@
 
 // Note: it's important we import from the editor grid early as currently there are lot of files referring back to data there
 //       which means you often end up with undefined imports if you don't do this first
-import { DebugOptions, paintGrid, EditorGrid, addRule, addGridTab } from './grid/EditorGrid';
+import { DebugOptions, paintGrid, EditorGrid, addGridTab, rulesArrayGrid } from './grid/EditorGrid';
+import { addRule } from './grid/RuleGrid';
 import { getSubgridById, addGrid, eachKnownSubgrid } from './grid/grid_provider';
 import { COLOR_GREY, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, PX, GU} from './constants';
-import { GridMouseEvent } from './common';
+import { GridMouseEvent, InteractionOptions, MouseAction } from './common';
 import { FuncCell } from './cell/FuncCell';
 import { GridModifer } from './engine/GridModifier';
 import { MatchResult } from './engine/MatchResult';
@@ -28,6 +29,9 @@ import { PaintInterpolater } from './PaintInterpolater';
 import { CellFlexElement } from './layout/CellFlexTypes';
 import { LayoutBinding } from './layout/LayoutBinding';
 import { loadStateFromStorage, saveStateToStorage } from './serialization';
+import { ScrollableSubgridElement } from './layout/ScrollableSubgridElement';
+import { MouseMoveInterpolater } from './MouseMoveInterpolater';
+import { MouseDownOwner } from './MouseDownOwner';
 
 export { icons } from './icons';
 export { getLayout, logRegistry } from "./layout/layout_registry"
@@ -38,7 +42,7 @@ export let domCanvas: HTMLCanvasElement = document.querySelector('#glCanvas');
 const dummyCell = FuncCell.forFilledCell("white", "white");
 export let editorGrid = new EditorGrid(GRID_WIDTH, GRID_HEIGHT);
 
-export let framesPerRuleApplication = 2;
+export let framesPerRuleApplication = 1;
 
 // Pixel coordinates relative to the canvas which everything
 // is drawn on
@@ -83,6 +87,7 @@ function getRuleElements(beforeGrid: Grid, beforeLayoutLookup: {[name: string]: 
         {
             ruleElements.push(element);
         }
+        return true;
     });
     return ruleElements;
 }
@@ -123,71 +128,89 @@ function runApp() {
     let saveCurrentState = false;
     let loadSaveState = false;
 
-    let paintInterpolater = new PaintInterpolater();
+    let mouseInterpolater = new MouseMoveInterpolater();
     let mainAreaBoundary = editorGrid.activeGridLayouts["main"].bindingBoundary;
-    function processMouseEvents(e: MouseEvent) {
-        let pressedButton = (
-            mouseButtonsDown === 1 ? 1 as GU:
-            mouseButtonsDown === 2 ? 3 as GU:
-            mouseButtonsDown === 4 ? 2 as GU:
+    let mouseDownOwner: MouseDownOwner|null = null;
+
+    function getButtonOffset(eventButtons: number)
+    {
+        return eventButtons + 1;
+        /*
+        return (
+            eventButtons === 1 ? 1 as GU:
+            eventButtons === 2 ? 3 as GU:
+            eventButtons === 4 ? 2 as GU:
             null
         );
-        if (e.currentTarget !== domCanvas || pressedButton === null) {
+        */
+    }
+
+    function handleMouseDown(gu_coordinate: GridCoordinate, e: MouseEvent) {
+        let pressedButton = getButtonOffset(e.button);
+        if (e.currentTarget !== domCanvas || pressedButton === null || gu_coordinate == null) {
+            console.debug("handleMouseDown called off grid", pressedButton, gu_coordinate);
             return;
         }
-
-        let canvasCoordinate = getEventCanvasCoordinate(e)
-        let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
-
-        // Handle the dropper
-        if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")))
+        let editorGridCoordinate = editorGrid.activeGridLayouts['editor'].bindingBoundary.toInternalCoordinate(gu_coordinate);
+        if (editorGridCoordinate == null)
         {
-            let editorGridCoordinate = getEditorGridCoordinate(e);
-            let cellUnderMouse = editorGrid.cellAt(editorGridCoordinate.gX, editorGridCoordinate.gY);
+            console.debug("tile_rules.processMouseEvents received gu_coordinate outside the editor")
+        }
+        let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
+        let toolImageId = mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).getImageId()
+        if (toolImageId === "dropper")
+        {
+            let cellUnderMouse = editorGrid.cellAt(gu_coordinate.gX, gu_coordinate.gY);
             // Set the draw cell to be whatever was under the mouse
             editorGrid.update(mouseMappings.gu_x + pressedButton as GU, mouseMappings.gu_y, cellUnderMouse)
             return;
         }
-        let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(canvasCoordinate)
-        if (mainCoordinate !== null) {
-            paintInterpolater.paintTo(e, editorGrid.selectedSubgrid().grid, mainAreaBoundary)
+        mouseDownOwner = editorGrid.onMouseDown(gu_coordinate.gX, gu_coordinate.gY);
+        if (mouseDownOwner === null)
+        {
+            applyTool(gu_coordinate, pressedButton, MouseAction.MOUSE_DOWN);
+        }
+    }
+
+    function applyTool(gu_coordinate: GridCoordinate, buttonOffset: number, mouseAction: MouseAction)
+    {
+        console.debug("applyTool()", gu_coordinate, buttonOffset, mouseAction)
+        let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
+        let toolImageId = mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).getImageId()
+        let validInteractions = editorGrid.getValidInteractions(gu_coordinate.gX, gu_coordinate.gY);
+        if (validInteractions & InteractionOptions.Click || validInteractions & InteractionOptions.Resize && mouseAction == MouseAction.MOUSE_DOWN)
+        {
+            // Click and resize rely on the mouse move and mouse up to perform actions so we can just do nothing
+            console.debug("mousedown on clickable cell detected", gu_coordinate);
             return;
         }
-
-        let rules = editorGrid.activeGridLayouts["rules"];
-        let insideRules = rules.bindingBoundary.matchingCell(editorGrid, canvasCoordinate);
-        if (insideRules && e.type === 'mousedown')
+        if (toolImageId === "pencilTool")
         {
-            let rulesContainer = rules.layout as CellFlexContainer
-            rulesContainer.forElementsDepthFirst((element: CellFlexElement) => {
-                if (element.name.startsWith("ruleCanvas"))
-                {
-                    let flexibleLayout = editorGrid.activeGridLayouts[element.name]
-                    if (flexibleLayout.bindingBoundary.matchingCell(editorGrid, canvasCoordinate))
-                    {
-                        let cellRule: CellRuleCanvas = <CellRuleCanvas>flexibleLayout.layout;
-                        let gridMouseEvent = new GridMouseEvent(
-                            editorGrid, flexibleLayout.bindingBoundary,
-                            flexibleLayout.bindingBoundary.gridCoordinateAtPXOffset(canvasCoordinate),
-                            e);
-                        cellRule.mousedown(gridMouseEvent);
-                        return;
-                    }
-                }
-            });
+            if (! (validInteractions & InteractionOptions.PaintCell))
+            {
+                console.debug("Ignoring pencilTool as grid cell does not allow draw");
+                return;
+            }
+            let assignedCell = mouseMappings.cellFrom(editorGrid, buttonOffset as GU, 0 as GU)
+            editorGrid.update(gu_coordinate.gX, gu_coordinate.gY, assignedCell);
+            return;
+        }
+        if (toolImageId === "borderTool")
+        {
+            if (! (validInteractions & InteractionOptions.PaintBorder))
+            {
+                console.debug("Ignoring borderTool as grid cell does not allow draw");
+                return;
+            }
+            let assignedCell = mouseMappings.cellFrom(editorGrid, mouseMappings.gu_x + buttonOffset as GU, mouseMappings.gu_y)
+            let cellUnderMouse = editorGrid.cellAt(gu_coordinate.gX, gu_coordinate.gY)
+            editorGrid.update(gu_coordinate.gX, gu_coordinate.gY, cellUnderMouse.withUpdatedBorderColour(assignedCell.toJson().state.fill));
         }
     }
 
     function processClickEvents(e: MouseEvent) {
-        let pressedButton = (
-            mouseButtonsDown === 1 ? 1 as GU:
-            mouseButtonsDown === 2 ? 3 as GU:
-            mouseButtonsDown === 4 ? 2 as GU:
-            null
-        );
-        if (pressedButton === null) {
-            return;
-        }
+        console.debug("tile_rules.processClickEvents called")
+        let pressedButton = getButtonOffset(e.button) as GU;
 
         let canvasCoordinate = getEventCanvasCoordinate(e)
         let toolOptions = editorGrid.activeGridLayouts["toolOptions"].bindingBoundary;
@@ -200,7 +223,7 @@ function runApp() {
 
         let mainCoordinate = mainAreaBoundary.relativeGridCoordinate(canvasCoordinate)
         if (mainCoordinate !== null) {
-            paintInterpolater.paintTo(e, editorGrid.selectedSubgrid().grid, mainAreaBoundary)
+            console.warn("Should paint the clicked location")
             return;
         }
 
@@ -287,6 +310,7 @@ function runApp() {
             let gridDownCoordinate = gridTabsBoundary.absoluteGridCoordinate(canvasCoordinate);
             editorGrid.update(gridDownCoordinate.gX, gridDownCoordinate.gY, gridTabDown.withUpdatedBorderColour("green"));
         }
+
     }
 
     domCanvas.oncontextmenu = function(e) {
@@ -298,19 +322,19 @@ function runApp() {
     domCanvas.onmousedown = function(e: MouseEvent) {
         e.preventDefault();
         downEvents[e.button] = e;
-        mouseButtonsDown = e.buttons;
-        processMouseEvents(e);
+        let editorGridCoordinate = getEditorGridCoordinate(e);
+        handleMouseDown(editorGridCoordinate, e);
     }
     document.onmouseup = function(e: MouseEvent) {
-        let pressedButton = (
-            mouseButtonsDown === 1 ? 1 as GU:
-            mouseButtonsDown === 2 ? 3 as GU:
-            mouseButtonsDown === 4 ? 2 as GU:
-            null
-        );
+        let pressedButton = getButtonOffset(e.button);
         let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
         // If the dropper is activated just set the value and swap back to the drawing tool
-        if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")))
+        if (mouseDownOwner !== null)
+        {
+            mouseDownOwner.onMouseUp(getEditorGridCoordinate(e));
+            mouseDownOwner = null;
+        }
+        else if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")))
         {
             let editorGridCoordinate = getEditorGridCoordinate(e);
             let cellUnderMouse = editorGrid.cellAt(editorGridCoordinate.gX, editorGridCoordinate.gY);
@@ -321,6 +345,7 @@ function runApp() {
         }
         else
         {
+            console.debug("checking for tile_rules.click", e)
             let downCoordinate = downEvents[e.button] && getEditorGridCoordinate(downEvents[e.button]);
             let upCoordinate = getEditorGridCoordinate(e);
             if (isDragging)
@@ -342,17 +367,23 @@ function runApp() {
             }
         }
         downEvents[e.button] = undefined;
-        paintInterpolater.paintStop()
-        mouseButtonsDown = 0;
     };
 
-    domCanvas.onmousemove = function(e: MouseEvent) {
+    function handleMouseMove(gu_coordinate: GridCoordinate, e: MouseEvent) {
         let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
         let toolOptions = editorGrid.activeGridLayouts["toolOptions"].bindingBoundary;
         let downCoordinate = downEvents["0"] && getEditorGridCoordinate(downEvents["0"]);
-        let currentCoordinate = getEditorGridCoordinate(e);
-        if (currentCoordinate && downCoordinate &&
-            (currentCoordinate.gX !== downCoordinate.gX || currentCoordinate.gY !== downCoordinate.gY))
+        if (! gu_coordinate)
+        {
+            return;
+        }
+        if (mouseDownOwner)
+        {
+            mouseDownOwner.onMouseMove(gu_coordinate);
+            return;
+        }
+        if (gu_coordinate && downCoordinate &&
+            (gu_coordinate.gX !== downCoordinate.gX || gu_coordinate.gY !== downCoordinate.gY))
         {
             if (toolOptions.contains(downCoordinate) && editorGrid.cellAt(downCoordinate.gX, downCoordinate.gY).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")))
             {
@@ -367,12 +398,41 @@ function runApp() {
             }
         }
 
-        if (isDragging && currentCoordinate)
+        let pressedButton =  (
+            e.buttons === 1 ? 0 as GU:
+            e.buttons === 2 ? 2 as GU:
+            e.buttons === 4 ? 1 as GU:
+            null
+        )
+        if (isDragging && gu_coordinate)
         {
-            DragAndDropGrid.getInstance().doDrag(currentCoordinate)
+            DragAndDropGrid.getInstance().doDrag(gu_coordinate)
         }
-        else if (mouseButtonsDown) {
-            processMouseEvents(e);
+        else if (downEvents[pressedButton]) {
+            applyTool(gu_coordinate, getButtonOffset(pressedButton), MouseAction.MOUSE_MOVE);
+        }
+    }
+
+    domCanvas.onmousemove = function(e: MouseEvent) {
+        mouseInterpolater.interpolateMoveEvent(
+            e, editorGrid.activeGridLayouts['editor'].bindingBoundary,
+            (gu_coordinate: GridCoordinate) => handleMouseMove(gu_coordinate, e))
+    }
+    
+    domCanvas.onwheel = function(e: WheelEvent)
+    {
+        console.debug("onwheel event", e.deltaY)
+        let gridCoordinate = getEditorGridCoordinate(e);
+        let gridDelta = e.deltaY > 0 ? 1 : -1;
+        for (let layoutName of ScrollableSubgridElement.scrollableLayoutNames)
+        {
+            let layoutBinding = editorGrid.activeGridLayouts[layoutName];
+            if (layoutBinding && layoutBinding.bindingBoundary.contains(gridCoordinate))
+            {
+                console.debug("onwheel inside scrollable subgrid");
+                let scrollLayout = layoutBinding.layout as ScrollableSubgridElement;
+                scrollLayout.scrollVerticalBy(editorGrid, layoutBinding.bindingBoundary, gridDelta);
+            }
         }
     }
 
@@ -428,7 +488,7 @@ function runApp() {
             // and ensuring the timeout is not 0 (E.g. 15ms) but it was still nicer without it for now so it's commented out
             //setTimeout(() => {
                 let frameStart = t0;
-                let ruleElements = getRuleElements(editorGrid, editorGrid.activeGridLayouts);
+                let ruleElements = getRuleElements(rulesArrayGrid, rulesArrayGrid.activeGridLayouts);
                 gridModifiers = {};
                 for (let i = 0; i < ruleElements.length; i++)
                 {
@@ -449,11 +509,11 @@ function runApp() {
 
                     let firstCanvasChecked = false;
                     ruleElement.forEachBeforeCanvas((canvas: CellRuleCanvas) => {
-                        let canvasLayout = editorGrid.activeGridLayouts[canvas.name]
+                        let canvasLayout = rulesArrayGrid.activeGridLayouts[canvas.name]
                         if (canvasLayout !== undefined)
                         {
                             let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary)
-                            let matchingSubgrid = new Subgrid(editorGrid, dataBoundary)
+                            let matchingSubgrid = new Subgrid(rulesArrayGrid, dataBoundary)
                             // TODO: replaceme
                             // This currently disables a rule if the first before canvas is all white
                             // It's hacky but has been working well enough so far, it should be replaced at some point
@@ -476,7 +536,7 @@ function runApp() {
                             // Get iterators for the matches in the grids we are searching, store those
                             // results per memory state to make it easier to follow through to positionally "and" the
                             // results for any memory states that have more than one related match definition
-                            let searchSubgrid = getSubgridById(canvas.gridId(editorGrid, canvasLayout));
+                            let searchSubgrid = getSubgridById(canvas.gridId(rulesArrayGrid, canvasLayout));
                             let isMatchingInverse = canvas.isMatchingInverse(matchingSubgrid.grid, canvasLayout.bindingBoundary);
                             let matchDefinition: MatchDefinition = MatchDefinition.createMatchDefinition(matchingSubgrid, isMatchingInverse);
                             let matchIteratorSource = searchSubgrid.grid.matches([matchDefinition]);
@@ -552,13 +612,13 @@ function runApp() {
                             {
                                 for (let canvas of afterCanvases[memoryNumber])
                                 {
-                                    let canvasLayout = editorGrid.activeGridLayouts[canvas.name];
+                                    let canvasLayout = rulesArrayGrid.activeGridLayouts[canvas.name];
                                     let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary);
                                     let gridModifier = {
                                         applyPosition: ruleMatches,
-                                        toApply: new Subgrid(editorGrid, dataBoundary)
+                                        toApply: new Subgrid(rulesArrayGrid, dataBoundary)
                                     }
-                                    let canvasGridId = canvas.gridId(editorGrid, canvasLayout);
+                                    let canvasGridId = canvas.gridId(rulesArrayGrid, canvasLayout);
                                     potentialGridModifiers.push([canvasGridId, gridModifier])
                                 }
                             }

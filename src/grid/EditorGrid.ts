@@ -1,8 +1,8 @@
 import { ArrayGrid } from "./ArrayGrid";
 import { FuncCell } from "../cell/FuncCell";
 import { CellRectBoundary } from "../CellRectBoundary";
-import { createGrid, findMatches } from "../common";
-import { COLOR_GREY, GRID_WIDTH, GRID_HEIGHT, GU } from "../constants";
+import { InteractionOptions, createGrid, findMatches } from "../common";
+import { COLOR_GREY, GRID_WIDTH, GRID_HEIGHT, GU, GridCoordinate } from "../constants";
 import { CellFlexContainer } from "../layout/CellFlexContainer";
 import { CellFlexDirection } from "../layout/CellFlexTypes";
 import { CellRuleCanvas } from "../layout/CellRuleCanvas";
@@ -20,6 +20,12 @@ import { LayoutBinding } from "../layout/LayoutBinding";
 import { clearLayoutRegistry, getLayout, logRegistry } from "../layout/layout_registry";
 import { INamedLayout } from "../layout/INamedLayout";
 import { addGrid, getSubgridById, MAIN_GRID_HEIGHT, MAIN_GRID_WIDTH } from "./grid_provider";
+import { ScrollableSubgridElement } from "../layout/ScrollableSubgridElement";
+import { RuleGrid } from "./RuleGrid";
+import { editorGrid } from "../tile_rules";
+import { MouseDownOwner } from "../MouseDownOwner";
+import { Grid } from "./Grid";
+import { ILayoutMouseDownOwner } from "../layout/ILayoutMouseDownOwner";
 
 let _editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor");
 let _topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -126,14 +132,10 @@ addGrid(paintGrid, paintSubgrid);
 //       with the established setup
 export const MAX_RULES: GU = 1000 as GU;
 
-export let rulesGrid = new ArrayGrid(
-    'rulesList',
-    MAIN_GRID_WIDTH, MAX_RULES,
-    (gX: number, gY: number) => FuncCell.forFilledCell(COLOR_GREY, "white")
-);
-// Do we need to make this scrollable or something so that it can fit in the editor area
-let rulesSubgrid = new Subgrid(rulesGrid, new CellRectBoundary(0 as GU, 0 as GU, rulesGrid.gu_width, rulesGrid.gu_height))
-addGrid(rulesGrid, rulesSubgrid);
+export let rulesArrayGrid = new RuleGrid(100 as GU, 200 as GU);
+
+let rulesArraySubgrid = new Subgrid(rulesArrayGrid, new CellRectBoundary(0 as GU, 0 as GU, rulesArrayGrid.gu_width, rulesArrayGrid.gu_height))
+addGrid(rulesArrayGrid, rulesArraySubgrid);
 
 let mouseMoveGrid = MouseMoveGrid.getInstance();
 let mouseMoveSubgrid = new Subgrid(mouseMoveGrid, new CellRectBoundary(1 as GU, 3 as GU, paintGrid.gu_width, paintGrid.gu_height));
@@ -168,31 +170,28 @@ ruleToolsRow.addElement(debugContainer);
 ruleToolsRow.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
 ruleToolsRow.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "plusBox", "cyan"), "addRuleButton"));
 rulePanel.addElement(ruleToolsRow);
+rulePanel.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
 
-let _ruleContainer = new CellFlexContainer(CellFlexDirection.Column, 'rules');
-export function addRule()
-{
-    console.debug("addRule")
-    let newRuleLayout = new RuleElement();
-    newRuleLayout.addBeforeCanvas(new CellRuleCanvas());
-    newRuleLayout.addAfterCanvas(new CellRuleCanvas());
-    let ruleContainer = getLayout('rules') as CellFlexContainer
-    ruleContainer.addElement(newRuleLayout)
-}
-for (let i: number = 0; i < 5; i++)
-{
-    addRule()
-}
-rulePanel.addElement(_ruleContainer)
+let ruleGridElement = new ScrollableSubgridElement(
+     "ruleGridElement",
+     new CellRectBoundary(0 as GU, 0 as GU, 20 as GU, MAIN_GRID_HEIGHT - 2 as GU),
+     rulesArrayGrid);
+
+//rulePanel.addElement(_ruleContainer)
+rulePanel.addElement(ruleGridElement)
+
 contentContainer.addElement(rulePanel);
 
-export class EditorGrid extends ArrayGrid
+export class EditorGrid extends ArrayGrid implements MouseDownOwner
 {
     public backupGrid: FuncCell[][];
 
     backupGridLayouts: {[index: string]: LayoutBinding} = {};
     inactiveGridLayouts: {[index: string]: LayoutBinding} = {};
     activeGridLayouts: {[index: string]: LayoutBinding} = {};
+
+    ruleSubgridMouseDown: ScrollableSubgridElement|null = null;
+    mouseDownLayoutId: string = "";
 
     constructor(public gu_width: GU,
                 public gu_height: GU)
@@ -224,9 +223,9 @@ export class EditorGrid extends ArrayGrid
         for (let gu_x: GU = 0 as GU; gu_x < GRID_WIDTH; gu_x++)
         {
             let gu_y = 0 as GU;
-            if (gu_x < topRight.gX)
+            if (gu_x <= topRight.gX)
             {
-                gu_y = bottomLeft.gY;
+                gu_y = bottomLeft.gY + 1 as GU;
             }
             while (gu_y < GRID_HEIGHT)
             {
@@ -379,5 +378,103 @@ export class EditorGrid extends ArrayGrid
             this.inactiveGridLayouts[key] = new LayoutBinding(
                 layout, CellRectBoundary.createFromJson(version, jsonData.inactiveGridLayouts[key].bindingBoundary), this.inactiveGrid)
         }
+    }
+
+    update(gX: GU, gY: GU, cell: FuncCell)
+    {
+        let mainLayout = this.activeGridLayouts['main']
+        let updateCoordinate: GridCoordinate = {gX: gX, gY: gY}
+        if (mainLayout && mainLayout.bindingBoundary.contains(updateCoordinate))
+        {
+            let internalCoordinate = mainLayout.bindingBoundary.toInternalCoordinate(updateCoordinate)
+            this.selectedSubgrid().grid.update(internalCoordinate.gX, internalCoordinate.gY, cell)
+            return;
+        }
+        let ruleGridElement = editorGrid.activeGridLayouts["ruleGridElement"];
+        if (ruleGridElement && ruleGridElement.bindingBoundary.contains(updateCoordinate))
+        {
+            console.debug("Updating ScrollableSubgridElement");
+            (ruleGridElement.layout as ScrollableSubgridElement).updateCell(ruleGridElement, updateCoordinate, cell);
+            return;
+        }
+        this.throwIfOutOfBounds(gX, gY);
+        this.activeGrid[gX][gY] = cell;
+    }
+
+    getValidInteractions(gX: GU, gY: GU): InteractionOptions {
+        let mainLayout = this.activeGridLayouts['main']
+        let gridCoordinate: GridCoordinate = {gX: gX, gY: gY}
+        if (mainLayout && mainLayout.bindingBoundary.contains(gridCoordinate))
+        {
+            return this.selectedSubgrid().grid.getValidInteractions(gX, gY);
+        }
+        let ruleGridElement = editorGrid.activeGridLayouts["ruleGridElement"];
+        if (ruleGridElement && ruleGridElement.bindingBoundary.contains(gridCoordinate))
+        {
+            return (ruleGridElement.layout as ScrollableSubgridElement).getValidLayoutInteractions(this, ruleGridElement.bindingBoundary, gridCoordinate);
+        }
+    }
+
+    onMouseDown(gX: GU, gY: GU): MouseDownOwner|null {
+        let mainLayout = this.activeGridLayouts['main']
+        let downCoordinate: GridCoordinate = {gX: gX, gY: gY}
+
+        if (mainLayout && mainLayout.bindingBoundary.contains(downCoordinate))
+        {
+            let owner = this.selectedSubgrid().grid.onMouseDown(gX, gY);
+            if (owner !== null)
+            {
+                this.mouseDownLayoutId = "main";
+                return this;
+            }
+        }
+        let ruleGridElement = editorGrid.activeGridLayouts["ruleGridElement"];
+        if (ruleGridElement && ruleGridElement.bindingBoundary.contains(downCoordinate))
+        {
+            let owner = (ruleGridElement.layout as ScrollableSubgridElement).onLayoutMouseDown(this, ruleGridElement.bindingBoundary, downCoordinate);
+            if (owner !== null)
+            {
+                this.mouseDownLayoutId = owner.name;
+                return this
+            }
+        }
+        return null;
+    }
+
+    onMouseMove(gridCoordinate: GridCoordinate)
+    {
+        let mouseDownLayout = this.activeGridLayouts[this.mouseDownLayoutId];
+        if (this.mouseDownLayoutId === "main" && mouseDownLayout)
+        {
+            let internalCoordinate = mouseDownLayout.bindingBoundary.toInternalCoordinate(gridCoordinate);
+            this.selectedSubgrid().grid.onMouseDown(internalCoordinate.gX, internalCoordinate.gY);
+        }
+        else if (mouseDownLayout && (mouseDownLayout.layout as any).onLayoutMouseMove)
+        {
+            (mouseDownLayout.layout as any).onLayoutMouseMove(this, mouseDownLayout.bindingBoundary, gridCoordinate);
+        }
+        else
+        {
+            console.error("Found unexpected onMouseUp handler", this.mouseDownLayoutId);
+        }
+    }
+
+    onMouseUp(gridCoordinate: GridCoordinate)
+    {
+        let mouseDownLayout = this.activeGridLayouts[this.mouseDownLayoutId];
+        if (this.mouseDownLayoutId === "main" && mouseDownLayout)
+        {
+            let internalCoordinate = mouseDownLayout.bindingBoundary.toInternalCoordinate(gridCoordinate);
+            this.selectedSubgrid().grid.onMouseDown(internalCoordinate.gX, internalCoordinate.gY);
+        }
+        else if (mouseDownLayout && (mouseDownLayout.layout as any).onLayoutMouseUp)
+        {
+            (mouseDownLayout.layout as any).onLayoutMouseUp(this, mouseDownLayout.bindingBoundary, gridCoordinate);
+        }
+        else
+        {
+            console.error("Found unexpected onMouseUp handler", this.mouseDownLayoutId);
+        }
+        this.mouseDownLayoutId = "";
     }
 }

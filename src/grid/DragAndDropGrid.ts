@@ -1,12 +1,13 @@
 import { CellRectBoundary } from "../CellRectBoundary";
 import { GridCoordinate, GRID_HEIGHT, GRID_WIDTH, GU, COLOR_GREY } from "../constants";
-import { DEFAULT_CELL, DEFAULT_GRID_DIMENSIONS } from "../common";
+import { DEFAULT_CELL, DEFAULT_GRID_DIMENSIONS, InteractionOptions } from "../common";
 import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
 import { MatchDefinition } from "../engine/MatchDefinition";
 import { editorGrid } from "../tile_rules";
 import { Grid } from "./Grid";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
+import { MouseDownOwner } from "../MouseDownOwner";
 
 export class DragAndDropGrid implements Grid
 {
@@ -21,6 +22,13 @@ export class DragAndDropGrid implements Grid
 
     private constructor()
     {
+    }
+
+    onMouseDown(gu_x: GU, gu_y: GU): MouseDownOwner {
+        return null;
+    }
+    getValidInteractions(gu: GU, gu_y: GU): InteractionOptions {
+        return InteractionOptions.Dropper;
     }
 
     public static getInstance(): DragAndDropGrid

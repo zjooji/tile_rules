@@ -3,7 +3,7 @@ import { CellLayout } from "./CellLayout";
 
 export interface IFlexElementSearchable
 {
-    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void ): void;
+    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => boolean|undefined ): undefined|boolean;
 }
 
 export type CellFlexElement = IUpdateGrid & CellLayout & IFlexElementSearchable;

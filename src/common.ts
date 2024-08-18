@@ -26,6 +26,13 @@ export class GridMouseEvent
     }
 }
 
+export enum MouseAction
+{
+    MOUSE_DOWN = 0,
+    MOUSE_UP = 1,
+    MOUSE_MOVE = 2
+};
+
 export interface ICellAreaMouseEventHandler
 {
     mouseup(gmEvent: GridMouseEvent): void;
@@ -43,6 +50,14 @@ export function createGrid(cellsWide: GU, cellsHigh: GU, defaultEntry: (gX: GU, 
     }
     return arr;
 }
+
+export enum InteractionOptions {
+    None = 0,
+    PaintCell = 1 << 0,
+    PaintBorder = 1 << 1,
+    Click = 1 << 2,
+    Resize = 1 << 3
+};
 
 export function findMatches(grid: Grid, matchDefinitions: MatchDefinition[], applyBoundary: CellRectBoundary|undefined, boundingBox: CellRectBoundary|undefined):  Array<() => MatchIterator>
 {

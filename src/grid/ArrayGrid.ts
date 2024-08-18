@@ -1,11 +1,12 @@
 import { CellRectBoundary } from "../CellRectBoundary";
-import { createGrid, findMatches, WILDCARD_CELL } from "../common";
+import { createGrid, findMatches, InteractionOptions, WILDCARD_CELL } from "../common";
 import { GU } from '../constants'
 import { FuncCell } from "../cell/FuncCell";
 import { Grid } from "./Grid";
 import { GridModifer } from "../engine/GridModifier";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
 import { MatchDefinition } from "../engine/MatchDefinition";
+import { MouseDownOwner } from "../MouseDownOwner";
 
 export class ArrayGrid implements Grid
 {
@@ -225,5 +226,13 @@ export class ArrayGrid implements Grid
             }
         }
         console.log("finished loading ArrayGrid", this.id);
+    }
+
+    getValidInteractions(gu: GU, gu_y: GU): InteractionOptions {
+        return InteractionOptions.PaintBorder | InteractionOptions.PaintCell;
+    }
+
+    onMouseDown(gu_x: GU, gu_y: GU): MouseDownOwner|null {
+        return null;
     }
 }

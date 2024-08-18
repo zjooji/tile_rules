@@ -1,6 +1,6 @@
 "use strict"
 
-import { createGrid, GridMouseEvent, TileEvent } from "../common";
+import { createGrid, GridMouseEvent, InteractionOptions, TileEvent } from "../common";
 import { COLOR_GREY, GU, GridCoordinate } from "../constants";
 import { domCanvas, getEventCanvasCoordinate, editorGrid, getEditorGridCoordinate } from "../tile_rules";
 import { FuncCell } from "../cell/FuncCell";
@@ -12,6 +12,8 @@ import { Grid } from "../grid/Grid";
 import { IUpdateGrid } from "../grid/IUpdateGrid";
 import { LayoutBinding } from "./LayoutBinding";
 import { register } from "./layout_registry";
+import { MouseDownOwner } from "../MouseDownOwner";
+import { ILayoutMouseDownOwner } from "./ILayoutMouseDownOwner";
 
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
@@ -21,7 +23,7 @@ type MouseDownStatus = 'painting' | 'resizing' | 'addButtonDown' | 'closeButtonD
 export const DEFAULT_CANVAS_WIDTH = 6 as GU;
 export const DEFAULT_CANVAS_HEIGHT = 6 as GU;
 export const CELL_RULE_CANVAS_PREFIX = 'ruleCanvas'
-export class CellRuleCanvas implements IUpdateGrid
+export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
 {
 
     preResizeGrid: FuncCell[][] | undefined = undefined;
@@ -87,167 +89,6 @@ export class CellRuleCanvas implements IUpdateGrid
     private static readonly MATCH_ICON = FuncCell.forImageCell(COLOR_GREY, "match")
     private static readonly NO_MATCH_ICON = FuncCell.forImageCell(COLOR_GREY, "noMatch")
 
-    mousedown(gmEvent: GridMouseEvent)
-    {
-        console.log("CellRuleCanvas.mousedown")
-        if ( gmEvent.cellAreaOffset.gY === this.bottomBorder && gmEvent.cellAreaOffset.gX === this.farBorder)
-        {
-            this.mouseDownStatus = 'resizing';
-            this.preResizeGrid = createGrid(this.gu_width, this.gu_height, (gX: number, gY: number) => {
-                let x = (gmEvent.cellArea.gu_x + gX) as GU;
-                let y = (gmEvent.cellArea.gu_y + gY) as GU;
-                return gmEvent.grid.cellAt(x, y)
-            });
-        }
-        else if (gmEvent.cellAreaOffset.gX === this.topBorder && gmEvent.cellAreaOffset.gY === this.nearBorder)
-        {
-            let pressedButton = (
-                gmEvent.domEvent.buttons === 1 ? 1 as GU:
-                gmEvent.domEvent.buttons === 2 ? 3 as GU:
-                gmEvent.domEvent.buttons === 4 ? 2 as GU:
-                null
-            );
-            let toolOptions = editorGrid.activeGridLayouts["toolOptions"].bindingBoundary;
-            let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
-            if (pressedButton && toolOptions.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "pencilTool")) &&
-                mouseMappings.cellFrom(editorGrid, pressedButton, 0 as GU).isImage())
-            {
-                gmEvent.cellArea.update(gmEvent.grid, gmEvent.cellAreaOffset.gX, gmEvent.cellAreaOffset.gY, mouseMappings.cellFrom(editorGrid, pressedButton, 0 as GU));
-            }
-        }
-        else if ( gmEvent.cellAreaOffset.gY === this.bottomBorder && gmEvent.cellAreaOffset.gX === this.nearBorder)
-        {
-            console.log("addButton down")
-            this.mouseDownStatus = 'addButtonDown';
-        }
-        else if (gmEvent.cellAreaOffset.gY === this.topBorder && gmEvent.cellAreaOffset.gX === this.farBorder)
-        {
-            console.log("closeButton down")
-            this.mouseDownStatus = 'closeButtonDown'
-        }
-        else if (gmEvent.cellAreaOffset.gY === this.topDots && gmEvent.cellAreaOffset.gX === this.nearBorder)
-        {
-            console.log("memoryButton down");
-            this.mouseDownStatus = 'memoryButtonDown';
-        }
-        else if (gmEvent.cellAreaOffset.gY === this.topData && gmEvent.cellAreaOffset.gX === this.nearBorder)
-        {
-            console.log("match button down");
-            this.mouseDownStatus = 'matchButtonDown';
-        }
-        else if (gmEvent.cellAreaOffset.gX >= this.nearData && gmEvent.cellAreaOffset.gX <= this.farData &&
-                 gmEvent.cellAreaOffset.gY >= this.topData && gmEvent.cellAreaOffset.gY <= this.bottomData)
-        {
-            this.mouseDownStatus = 'painting';
-            this.paintInterpolater.paintTo(gmEvent.domEvent, editorGrid, editorGrid.activeGridLayouts["editor"].bindingBoundary)
-        }
-        else
-        {
-            this.mouseDownStatus = 'painting'
-        }
-
-        if (mouseupHandler)
-        {
-            throw "registering multiple mouseup handlers currently unsupported";
-        }
-        mouseupHandler = (event: MouseEvent) => {
-            this.mouseup(event, gmEvent.cellArea);
-        };
-        document.addEventListener("mouseup", mouseupHandler);
-        if (mousemoveHandler)
-        {
-            throw "registering multiple mousemove handlers currently unsupported"
-        }
-        mousemoveHandler = (event: MouseEvent) => {
-            this.mousemove(event, gmEvent.cellArea)
-        }
-        domCanvas.addEventListener("mousemove", mousemoveHandler);
-    }
-
-    mouseup(e: MouseEvent, cellArea: CellRectBoundary)
-    {
-        this.paintInterpolater.paintStop();
-        if (this.mouseDownStatus === 'resizing')
-        {
-            this.preResizeGrid = undefined;
-        }
-        let eventCoordinate = getEventCanvasCoordinate(e);
-        let gu_offset = cellArea.gridCoordinateAtPXOffset(eventCoordinate);
-        if (this.mouseDownStatus === 'addButtonDown' &&
-            !DragAndDropGrid.getInstance().is_dragging() &&
-            gu_offset.gY === this.bottomBorder &&
-            gu_offset.gX === this.nearBorder)
-        {
-            console.log("addButton clicked")
-            this.onAddEvent.dispatchEvent(this);
-        }
-        else if (this.mouseDownStatus === 'closeButtonDown' &&
-                 !DragAndDropGrid.getInstance().is_dragging() &&
-                 gu_offset.gY === this.topBorder &&
-                 gu_offset.gX === this.farBorder)
-        {
-            console.log("closeButton clicked");
-            this.onCloseEvent.dispatchEvent(this);
-        }
-        else if (this.mouseDownStatus === 'memoryButtonDown' &&
-                !DragAndDropGrid.getInstance().is_dragging() &&
-                gu_offset.gY === this.topDots &&
-                gu_offset.gX === this.nearBorder)
-        {
-            this.memoryState = (this.memoryState + 1) % CellRuleCanvas.TOGGLED_MEMORY_STATES;
-        }
-        else if (this.mouseDownStatus === 'matchButtonDown' &&
-                 !DragAndDropGrid.getInstance().is_dragging() &&
-                 gu_offset.gY === this.topData &&
-                 gu_offset.gX === this.nearBorder)
-        {
-            this.toggleMatchButton = ! this.toggleMatchButton;
-        }
-        this.mouseDownStatus = null;
-        document.removeEventListener("mouseup", mouseupHandler);
-        mouseupHandler = undefined;
-        domCanvas.removeEventListener("mousemove", mousemoveHandler)
-        mousemoveHandler = undefined;
-    }
-
-    mousemove(e: MouseEvent, cellArea: CellRectBoundary)
-    {
-        if (this.mouseDownStatus !== 'na')
-        {
-            let canvasCoordinate = getEventCanvasCoordinate(e);
-            let gu_offset = cellArea.gridCoordinateAtPXOffset(canvasCoordinate)
-            if (this.mouseDownStatus === 'resizing')
-            {
-                // Note: the substition for 4 here is to make sure the rule grid is at least 3 squares wide to leave room
-                //       for the border on both sides and the dots on both sides and 1 for the rule itself
-                let newGridWidth = this.gu_width + ( (gu_offset.gX < 4 ? 4: gu_offset.gX) - this.farBorder);
-                let newGridHeight = this.gu_height + ( (gu_offset.gY < 4 ? 4: gu_offset.gY) - this.bottomBorder);
-                if (this.gu_width != newGridWidth || this.gu_height !== newGridHeight)
-                {
-                    console.debug("grid dimensions changed gridWidth: " + this.gu_width + "->" + newGridWidth + ", gridHeight: " + this.gu_height + "->" + newGridHeight)
-                }
-                this.gu_width = newGridWidth as GU;
-                this.gu_height = newGridHeight as GU;
-            }
-            else if (this.mouseDownStatus === 'painting')
-            {
-                let gu_editorCoordinate = getEditorGridCoordinate(e);
-                let currentGridBoundary = editorGrid.activeGridLayouts[this.name].bindingBoundary;
-
-                if (gu_editorCoordinate.gX >= currentGridBoundary.gu_x + this.nearData &&
-                    gu_editorCoordinate.gX <= currentGridBoundary.gu_x + this.farData &&
-                    gu_editorCoordinate.gY >= currentGridBoundary.gu_y + this.topData &&
-                    gu_editorCoordinate.gY <= currentGridBoundary.gu_y + this.bottomData)
-                {
-                    this.paintInterpolater.paintTo(e, editorGrid, editorGrid.activeGridLayouts["editor"].bindingBoundary)
-                }
-            }
-            else if (this.mouseDownStatus === null || this.mouseDownStatus === undefined || ! (this.mouseDownStatus.indexOf("ButtonDown") > 0))
-            {
-                throw "Unexpected mouseDownStatus encountered " + this.mouseDownStatus;
-            }
-        }
-    }
 
     // TODO: PERF, I'm using object creation here to assign values rather than reusing objects as an experiment
     //       measure the performance impact here and possibly revert to reusing objects instead?
@@ -456,8 +297,8 @@ export class CellRuleCanvas implements IUpdateGrid
         return false;
     }
 
-    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void): void {
-        iteratorCallback(this)
+    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => undefined|boolean): undefined|boolean {
+        return iteratorCallback(this)
     }
 
     public toJson(): { name: string; className: string; state: any; }{
@@ -479,6 +320,167 @@ export class CellRuleCanvas implements IUpdateGrid
         let cellRule = new CellRuleCanvas(jsonData.gu_width, jsonData.gu_height, jsonData.name)
         cellRule.memoryState = jsonData.memoryState;
         return cellRule;
+    }
+
+    onLayoutMouseDown(grid: Grid, layoutArea: CellRectBoundary, gridCoordinate: GridCoordinate): CellRuleCanvas|null
+    {
+        let internalCoordinate = layoutArea.toInternalCoordinate(gridCoordinate);
+        console.log("CellRuleCanvas.onMouseDown")
+        if (internalCoordinate === null)
+        {
+            return null;
+        }
+        if ( internalCoordinate.gY === this.bottomBorder && internalCoordinate.gX === this.farBorder)
+        {
+            console.log("CellRuleCanvas resizing")
+            this.mouseDownStatus = 'resizing';
+            this.preResizeGrid = createGrid(this.gu_width, this.gu_height, (gX: number, gY: number) => {
+                let x = (layoutArea.gu_x + gX) as GU;
+                let y = (layoutArea.gu_y + gY) as GU;
+                return grid.cellAt(x, y)
+            });
+            return this;
+        }
+        if (internalCoordinate.gX === this.topBorder && internalCoordinate.gY === this.nearBorder)
+        {
+            // Painting
+            console.log("CellRuleCanvas.onMouseDown for the topLeft coordinae")
+            return null;
+        }
+        if ( internalCoordinate.gY === this.bottomBorder && internalCoordinate.gX === this.nearBorder)
+        {
+            console.log("addButton down")
+            this.mouseDownStatus = 'addButtonDown';
+            return this;
+        }
+        if (internalCoordinate.gY === this.topBorder && internalCoordinate.gX === this.farBorder)
+        {
+            console.log("closeButton down")
+            this.mouseDownStatus = 'closeButtonDown'
+            return this;
+        }
+        if (internalCoordinate.gY === this.topDots && internalCoordinate.gX === this.nearBorder)
+        {
+            console.log("memoryButton down");
+            this.mouseDownStatus = 'memoryButtonDown';
+            return this;
+        }
+        if (internalCoordinate.gY === this.topData && internalCoordinate.gX === this.nearBorder)
+        {
+            console.log("match button down");
+            this.mouseDownStatus = 'matchButtonDown';
+            return this;
+        }
+        if (internalCoordinate.gX >= this.nearData && internalCoordinate.gX <= this.farData &&
+            internalCoordinate.gY >= this.topData && internalCoordinate.gY <= this.bottomData)
+        {
+            // Painting
+            console.log("CellRuleCangas.onMouseDown in the data area");
+            return null;
+        }
+        return null;
+    }
+
+    onLayoutMouseMove(grid: Grid, layoutArea: CellRectBoundary, gridCoordinate: GridCoordinate)
+    {
+        console.debug("CellRuleCanvas.onLayoutMouseMove()", gridCoordinate);
+        if (this.mouseDownStatus == "resizing")
+        {
+            let gXOffset: GU = gridCoordinate.gX - layoutArea.gu_x as GU;
+            let gYOffset: GU = gridCoordinate.gY - layoutArea.gu_y as GU;
+            
+            // Note: the substition for 4 here is to make sure the rule grid is at least 3 squares wide to leave room
+            //       for the border on both sides and the dots on both sides and 1 for the rule itself
+            let newGridWidth = this.gu_width + ( (gXOffset < 4 ? 4: gXOffset) - this.farBorder);
+            let newGridHeight = this.gu_height + ( (gYOffset < 4 ? 4: gYOffset) - this.bottomBorder);
+            if (this.gu_width != newGridWidth || this.gu_height !== newGridHeight)
+            {
+                console.debug("grid dimensions changed gridWidth: " + this.gu_width + "->" + newGridWidth + ", gridHeight: " + this.gu_height + "->" + newGridHeight)
+            }
+            this.gu_width = newGridWidth as GU;
+            this.gu_height = newGridHeight as GU;
+        }
+    }
+
+    onLayoutMouseUp(grid: Grid, layoutArea: CellRectBoundary, gridCoordinate: GridCoordinate)
+    {
+        let internalCoordinate = layoutArea.toInternalCoordinate(gridCoordinate)
+        console.debug("CellRuleCanvas.onLayoutMouseUp()", gridCoordinate);
+        if (this.mouseDownStatus === 'addButtonDown' &&
+            !DragAndDropGrid.getInstance().is_dragging() &&
+            internalCoordinate.gY === this.bottomBorder &&
+            internalCoordinate.gX === this.nearBorder)
+        {
+            console.log("addButton clicked")
+            this.onAddEvent.dispatchEvent(this);
+        }
+        else if (this.mouseDownStatus === 'closeButtonDown' &&
+                 !DragAndDropGrid.getInstance().is_dragging() &&
+                 internalCoordinate.gY === this.topBorder &&
+                 internalCoordinate.gX === this.farBorder)
+        {
+            console.log("closeButton clicked");
+            this.onCloseEvent.dispatchEvent(this);
+        }
+        else if (this.mouseDownStatus === 'memoryButtonDown' &&
+                !DragAndDropGrid.getInstance().is_dragging() &&
+                internalCoordinate.gY === this.topDots &&
+                internalCoordinate.gX === this.nearBorder)
+        {
+            console.log("memoryState clicked");
+            this.memoryState = (this.memoryState + 1) % CellRuleCanvas.TOGGLED_MEMORY_STATES;
+        }
+        else if (this.mouseDownStatus === 'matchButtonDown' &&
+                 !DragAndDropGrid.getInstance().is_dragging() &&
+                 internalCoordinate.gY === this.topData &&
+                 internalCoordinate.gX === this.nearBorder)
+        {
+            console.log("matchButton clicked")
+            this.toggleMatchButton = ! this.toggleMatchButton;
+        }
+        this.mouseDownStatus = null;
+    }
+
+    getValidLayoutInteractions(grid: Grid, layoutArea: CellRectBoundary, gridCoordinate: GridCoordinate): InteractionOptions {
+        let internalCoordinate = layoutArea.toInternalCoordinate(gridCoordinate);
+        console.log("CellRuleCanvas.getValidLayoutInteractions")
+        if (internalCoordinate === null)
+        {
+            return InteractionOptions.None;
+        }
+        if ( internalCoordinate.gY === this.bottomBorder && internalCoordinate.gX === this.farBorder)
+        {
+            return InteractionOptions.Click;
+        }
+        if (internalCoordinate.gX === this.topBorder && internalCoordinate.gY === this.nearBorder)
+        {
+            // Painting
+            return InteractionOptions.PaintCell;
+        }
+        if ( internalCoordinate.gY === this.bottomBorder && internalCoordinate.gX === this.nearBorder)
+        {
+            return InteractionOptions.Click;
+        }
+        if (internalCoordinate.gY === this.topBorder && internalCoordinate.gX === this.farBorder)
+        {
+            return InteractionOptions.Click;
+        }
+        if (internalCoordinate.gY === this.topDots && internalCoordinate.gX === this.nearBorder)
+        {
+            return InteractionOptions.Click;
+        }
+        if (internalCoordinate.gY === this.topData && internalCoordinate.gX === this.nearBorder)
+        {
+            return InteractionOptions.Click;
+        }
+        if (internalCoordinate.gX >= this.nearData && internalCoordinate.gX <= this.farData &&
+            internalCoordinate.gY >= this.topData && internalCoordinate.gY <= this.bottomData)
+        {
+            // Painting
+            console.log("CellRuleCangas.onMouseDown in the data area");
+            return InteractionOptions.PaintBorder | InteractionOptions.PaintCell;
+        }
+        return InteractionOptions.None;
     }
 
 }

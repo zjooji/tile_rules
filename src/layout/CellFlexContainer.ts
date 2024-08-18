@@ -55,13 +55,18 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexE
         this.elements.splice(index, 0, element)
     }
 
-    public forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void )
+    public forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => undefined|boolean ): undefined|boolean
     {
+        let continueLoop = true;
         for (let element of this.elements)
         {
-            element.forElementsDepthFirst(iteratorCallback);
+            continueLoop = element.forElementsDepthFirst(iteratorCallback);
+            if (continueLoop === false)
+            {
+                return false;
+            }
         }
-        iteratorCallback(this);
+        return iteratorCallback(this);
     }
 
     public toJson(): { name: string; className: string; state: any; } {

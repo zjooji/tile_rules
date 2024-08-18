@@ -4,6 +4,8 @@ import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
 import { GridCell, MatchIterator } from "./utils";
 import { MatchDefinition } from "../engine/MatchDefinition";
+import { InteractionOptions } from '../common';
+import { MouseDownOwner } from '../MouseDownOwner';
 
 export interface Grid
 {
@@ -17,6 +19,8 @@ export interface Grid
     // TODO: Once the implementation for a paint grid and proper rules has been completed
     //       this should be removed. Don't rely on it for anything fundamental
     update(gu_x: number, gu_y: number, cell: FuncCell): void;
+
+    onMouseDown(gu_x: GU, gu_y: GU): MouseDownOwner|null;
     // Important for processing things like function calls as doing it after applying all
     // rules is could have issues when a rule requires writing to two grids
     // but one of them fails. If this grid was calling a function for sending
@@ -28,4 +32,5 @@ export interface Grid
     // so loading a grid doesn't create an instance it loads the existing grid into one
     loadStateFromJson(version: number, jsonState: any): void;
     gridDimensions(): CellRectBoundary;
+    getValidInteractions(gu: GU, gu_y: GU): InteractionOptions
 }

@@ -1,12 +1,13 @@
 import { CellRectBoundary } from "../CellRectBoundary";
 import { COLOR_GREY, GU } from "../constants";
-import { DEFAULT_GRID_DIMENSIONS } from "../common";
+import { DEFAULT_GRID_DIMENSIONS, InteractionOptions } from "../common";
 import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
 import { MatchResult } from "../engine/MatchResult";
 import { Grid } from "./Grid";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
 import { MatchComparer, MatchDefinition } from "../engine/MatchDefinition";
+import { MouseDownOwner } from "../MouseDownOwner";
 
 export const BINARY_ON_CELL = FuncCell.forFilledCell(COLOR_GREY, "black")//FuncCell.forImageCell(COLOR_GREY, "tick");
 export const BINARY_OFF_CELL = FuncCell.forFilledCell(COLOR_GREY, "white")//FuncCell.forImageCell(COLOR_GREY, "cross");
@@ -72,6 +73,14 @@ export abstract class BinaryGrid implements Grid
 {
     constructor(public id: string)
     {
+    }
+
+    onMouseDown(gu_x: GU, gu_y: GU): MouseDownOwner {
+        return null;
+    }
+
+    getValidInteractions(gu: GU, gu_y: GU): InteractionOptions {
+        return InteractionOptions.Dropper;
     }
 
 

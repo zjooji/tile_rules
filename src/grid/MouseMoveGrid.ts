@@ -1,6 +1,6 @@
 import { CellRectBoundary } from "../CellRectBoundary";
 import { GridCoordinate, GRID_HEIGHT, GRID_WIDTH, GU } from "../constants";
-import { DEFAULT_CELL, ACTIVE_CELL, findMatches, DEFAULT_GRID_DIMENSIONS } from "../common";
+import { DEFAULT_CELL, ACTIVE_CELL, findMatches, DEFAULT_GRID_DIMENSIONS, InteractionOptions } from "../common";
 import { FuncCell } from "../cell/FuncCell";
 import { GridModifer } from "../engine/GridModifier";
 import { MatchResult } from "../engine/MatchResult";
@@ -8,6 +8,7 @@ import { Grid } from "./Grid";
 import { getEditorGridCoordinate, editorGrid } from "../tile_rules";
 import { GridCell, MatchIterator, matchResultArrayIterator, verticalGridCellIterator, wrapIteratorSource } from "./utils";
 import { MatchComparer, MatchDefinition } from "../engine/MatchDefinition";
+import { MouseDownOwner } from "../MouseDownOwner";
 
 let next: () => MatchResult|undefined;
 
@@ -193,5 +194,13 @@ export class MouseMoveGrid implements Grid
 
     loadStateFromJson(version: number, jsonData: any): void {
         throw "MouseMoveGrid does not support loadStateFromJson"
+    }
+
+    onMouseDown(gu_x: GU, gu_y: GU): MouseDownOwner {
+        return null;
+    }
+
+    getValidInteractions(gu: GU, gu_y: GU): InteractionOptions {
+        return InteractionOptions.None;
     }
 }

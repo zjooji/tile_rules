@@ -38,8 +38,8 @@ export class SubgridContainer extends CellLayout implements CellFlexElement
         return layoutSubgrid;
     }
 
-    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => void): void {
-        iteratorCallback(this)
+    forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => undefined|boolean): undefined|boolean {
+        return iteratorCallback(this)
     }
 
     public toJson(): { name: string; className: string; state: any; } {
