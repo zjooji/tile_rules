@@ -1,6 +1,6 @@
 import { CellRectBoundary } from "../CellRectBoundary";
 import { createGrid, findMatches, InteractionOptions, WILDCARD_CELL } from "../common";
-import { GU } from '../constants'
+import { COLOR_GREY, GU } from '../constants'
 import { FuncCell } from "../cell/FuncCell";
 import { Grid } from "./Grid";
 import { GridModifer } from "../engine/GridModifier";
@@ -31,9 +31,14 @@ export class ArrayGrid implements Grid
             gu_y = boundingBox ? boundingBox.gu_y : 0 as GU,
             cellsWide = boundingBox ? boundingBox.gu_cellsWide : this.gu_width,
             cellsHigh = boundingBox ? boundingBox.gu_cellsHigh : this.gu_height;
+        let outOfBounds = FuncCell.forImageCell(COLOR_GREY, "outOfBounds");
         for (let gX = gu_x; gX < gu_x + cellsWide; gX++) {
             for (let gY = gu_y; gY < gu_y + cellsHigh; gY++) {
-                let cell = this.activeGrid[gX][gY];
+                let cell = outOfBounds;
+                if (gX < this.gu_width && gY < this.gu_height)
+                {
+                    cell = this.activeGrid[gX][gY]
+                }
                 let result = handler(
                     (gX - gu_x) as GU,
                     (gY - gu_y) as GU,
