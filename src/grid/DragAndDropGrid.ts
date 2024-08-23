@@ -28,7 +28,7 @@ export class DragAndDropGrid implements Grid
         return null;
     }
     getValidInteractions(gu: GU, gu_y: GU): InteractionOptions {
-        return InteractionOptions.Dropper;
+        return InteractionOptions.None;
     }
 
     public static getInstance(): DragAndDropGrid

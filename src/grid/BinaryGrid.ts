@@ -80,7 +80,7 @@ export abstract class BinaryGrid implements Grid
     }
 
     getValidInteractions(gu: GU, gu_y: GU): InteractionOptions {
-        return InteractionOptions.Dropper;
+        return InteractionOptions.None;
     }
 
 
