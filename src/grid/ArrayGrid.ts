@@ -233,8 +233,11 @@ export class ArrayGrid implements Grid
         console.log("finished loading ArrayGrid", this.id);
     }
 
-    getValidInteractions(gu: GU, gu_y: GU): InteractionOptions {
-        return InteractionOptions.PaintBorder | InteractionOptions.PaintCell;
+    getValidInteractions(gX: GU, gY: GU): InteractionOptions {
+        if (gX >= 0 && gX < this.gu_width && gY >= 0 && gY < this.gu_height) {
+            return InteractionOptions.PaintBorder | InteractionOptions.PaintCell;
+        }
+        return InteractionOptions.None;
     }
 
     onMouseDown(gu_x: GU, gu_y: GU): MouseDownOwner|null {

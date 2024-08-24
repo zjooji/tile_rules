@@ -106,14 +106,14 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
             }
             let childGx: GU = (this.topLeftCoordinate.gX + boundaryOffsetGx) as GU;
             let childGy: GU = (this.topLeftCoordinate.gY + boundaryOffsetGy) as GU;
-            let childGridDimensions = this.childGrid.gridDimensions() 
+            let childGridDimensions = this.childGrid.gridDimensions()
             if (childGx >= childGridDimensions.gu_cellsWide || childGy >= childGridDimensions.gu_cellsHigh)
             {
                 return;
             }
             grid[gridGx][gridGy] = this.childGrid.cellAt(childGx, childGy);
         });
-        
+
         // Draw the scrollbars as appropriate
         let drawScrollbars = this.getDrawScrollbars();
         let lastColumn = gu_cellX + this.elementBoundary.gu_cellsWide - 1 as GU;
@@ -307,7 +307,7 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
                     {
                         this.topLeftCoordinate.gY = (this.topLeftCoordinate.gY + 1)  as GU;
                     }
-                    else 
+                    else
                     {
                         this.topLeftCoordinate.gY = Math.ceil((scrollGy + 1) * childMovementPerBarUnit) as GU;
                     }
@@ -352,7 +352,7 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
         else if ( this.getDrawScrollbars().horizontal && downCoordinate.gY === bottomLeft.gY)
         {
             if (bottomLeftCell.getImageId() === 'scrollLeftActive')
-            { 
+            {
                 let scrollGx = this.getHorizontalScrollbarBarGx();
                 let scrollChannelWidth = this.getHorizontalScrollBarChannelWidth();
                 let childMovementPerBarUnit = this.getHorizontalChildMovementPerScrollBarMovement();
@@ -390,7 +390,7 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
                     {
                         this.topLeftCoordinate.gX = (this.topLeftCoordinate.gX + 1)  as GU;
                     }
-                    else 
+                    else
                     {
                         this.topLeftCoordinate.gX = Math.ceil((scrollGx + 1) * childMovementPerBarUnit) as GU;
                     }
@@ -523,7 +523,7 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
         else
         {
             let internalCoordinate = bindingBoundary.toInternalCoordinate(gridCoordinate);
-            return this.childGrid.getValidInteractions(internalCoordinate.gX, internalCoordinate.gY);
+            return this.childGrid.getValidInteractions(this.topLeftCoordinate.gX + internalCoordinate.gX as GU, this.topLeftCoordinate.gY + internalCoordinate.gY as GU);
         }
     }
 
@@ -554,7 +554,7 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
     forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => undefined|boolean): undefined|boolean {
         throw new Error("Method not implemented.");
     }
-    
+
     toJson(): { name: string; className: string; state: any; } {
         throw new Error("Method not implemented.");
     }

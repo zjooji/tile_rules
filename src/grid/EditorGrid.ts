@@ -406,7 +406,8 @@ export class EditorGrid extends ArrayGrid implements MouseDownOwner
         let gridCoordinate: GridCoordinate = {gX: gX, gY: gY}
         if (mainLayout && mainLayout.bindingBoundary.contains(gridCoordinate))
         {
-            return this.selectedSubgrid().grid.getValidInteractions(gX, gY);
+            let interactionCoord = mainLayout.bindingBoundary.toInternalCoordinate({gX: gX, gY: gY});
+            return this.selectedSubgrid().grid.getValidInteractions(interactionCoord.gX, interactionCoord.gY);
         }
         let ruleGridElement = editorGrid.activeGridLayouts["ruleGridElement"];
         if (ruleGridElement && ruleGridElement.bindingBoundary.contains(gridCoordinate))
