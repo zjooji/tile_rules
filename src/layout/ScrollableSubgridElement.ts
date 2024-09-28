@@ -490,6 +490,11 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
 
     onLayoutMouseMove(grid: Grid, layoutArea: CellRectBoundary, coordinate: GridCoordinate): void {
         let internalCoordinate = layoutArea.toInternalCoordinate(coordinate)
+        if (internalCoordinate === null)
+        {
+            console.debug("Skipping onLayoutMouseMove because internalCoordinate is null");
+            return;
+        }
         if (this.mouseDownStatus === "ChildDown" && this.childMouseDownOwner !== null)
         {
             this.childMouseDownOwner.onMouseMove({
