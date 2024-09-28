@@ -316,30 +316,10 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
                 else
                 {
                     let calculatedLocation = Math.ceil((downCoordinate.gY - topRight.gY - 1) * childMovementPerBarUnit) as GU;
-
-                    if (this.topLeftCoordinate.gY === calculatedLocation)
+                    let clickedScrollGy = downCoordinate.gY - topRight.gY - 1  as GU;
+                    if (clickedScrollGy === scrollGy)
                     {
-                        // We should move by at least one grid unit based on where the direction is relative to the
-                        // clicked location
-                        // Not sure if this is normal scrollbar behaviour but it seems more correct to me than just
-                        // staying in the same spot when a user is telling you to move
-                        // Might need to fix this so it's different for drag vs click
-                        let clickedScrollGy = downCoordinate.gY - topRight.gY  as GU;
-                        if (clickedScrollGy < scrollGy && this.topLeftCoordinate.gY > 0)
-                        {
-                            console.debug("Choosing to move up")
-                            this.topLeftCoordinate.gY = this.topLeftCoordinate.gY - 1 as GU;
-                        }
-                        else if (clickedScrollGy > scrollGy &&
-                                 this.topLeftCoordinate.gY + this.getChildDisplayDimensions().gu_cellsHigh < this.childGrid.gridDimensions().gu_cellsHigh)
-                        {
-                            console.debug("Choosing to move down")
-                            this.topLeftCoordinate.gY = this.topLeftCoordinate.gY + 1 as GU;
-                        }
-                        else
-                        {
-                            console.debug("User wants the scrollbar to stay in the same location");
-                        }
+                        console.debug("Clicking the existing bar location, starting vertical drag");
                     }
                     else
                     {
@@ -357,7 +337,7 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
                 let scrollChannelWidth = this.getHorizontalScrollBarChannelWidth();
                 let childMovementPerBarUnit = this.getHorizontalChildMovementPerScrollBarMovement();
                 // Pressing the left arrow
-                if (downCoordinate.gX === bottomLeft.gX && downCoordinate.gY === bottomLeft.gY)
+                if (downCoordinate.gX === bottomLeft.gX)
                 {
                     // The stop bar already at the top
                     if (scrollGx === 0 && this.topLeftCoordinate.gX <= 0)
@@ -377,7 +357,7 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
                     this.mouseDownStatus = "LeftArrow";
                 }
                 // Pressing the right arrow
-                else if  (downCoordinate.gX === (bottomLeft.gX + this.getHorizontalScrollBarChannelWidth() + 1) && downCoordinate.gY === bottomLeft.gY)
+                else if  (downCoordinate.gX === (bottomLeft.gX + this.getHorizontalScrollBarChannelWidth() + 1))
                 {
                     // The stop bar already at the bottom
                     if (scrollGx === scrollChannelWidth &&
@@ -399,29 +379,10 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
                 else
                 {
                     let calculatedLocation = Math.ceil((downCoordinate.gX - bottomLeft.gX - 1) * childMovementPerBarUnit) as GU;
-                    if (this.topLeftCoordinate.gX === calculatedLocation)
+                    let clickedScrollGx = downCoordinate.gX - bottomLeft.gX - 1  as GU;
+                    if (scrollGx === clickedScrollGx)
                     {
-                        // We should move by at least one grid unit based on where the direction is relative to the
-                        // clicked location
-                        // Not sure if this is normal scrollbar behaviour but it seems more correct to me than just
-                        // staying in the same spot when a user is telling you to move
-                        // Might need to fix this so it's different for drag vs click
-                        let clickedScrollGX = downCoordinate.gX - topRight.gX  as GU;
-                        if (clickedScrollGX < scrollGx && this.topLeftCoordinate.gX > 0)
-                        {
-                            console.debug("Choosing to move up")
-                            this.topLeftCoordinate.gX = this.topLeftCoordinate.gX - 1 as GU;
-                        }
-                        else if (clickedScrollGX > scrollGx &&
-                                    this.topLeftCoordinate.gX + this.getChildDisplayDimensions().gu_cellsWide < this.childGrid.gridDimensions().gu_cellsHigh)
-                        {
-                            console.debug("Choosing to move down")
-                            this.topLeftCoordinate.gX = this.topLeftCoordinate.gX + 1 as GU;
-                        }
-                        else
-                        {
-                            console.debug("User wants the scrollbar to stay in the same location");
-                        }
+                        console.debug("Clicking the existing bar location, starting horizontal drag");
                     }
                     else
                     {
@@ -528,13 +489,35 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
     }
 
     onLayoutMouseMove(grid: Grid, layoutArea: CellRectBoundary, coordinate: GridCoordinate): void {
+        let internalCoordinate = layoutArea.toInternalCoordinate(coordinate)
         if (this.mouseDownStatus === "ChildDown" && this.childMouseDownOwner !== null)
         {
-            let internalCoordinate = layoutArea.toInternalCoordinate(coordinate)
             this.childMouseDownOwner.onMouseMove({
                 "gX": internalCoordinate.gX + this.topLeftCoordinate.gX as GU,
                 "gY": internalCoordinate.gY + this.topLeftCoordinate.gY as GU
             });
+        }
+        else if (this.mouseDownStatus === "VerticalBar")
+        {
+            let childMovementPerBarUnit = this.getVerticalChildMovementPerScrollBarMovement();
+            let barGy = internalCoordinate.gY;
+            if (barGy >= this.elementBoundary.bottomRight().gY)
+            {
+                barGy = this.elementBoundary.bottomRight().gY - 1 as GU;
+            }
+            this.topLeftCoordinate.gY = Math.ceil((barGy - this.elementBoundary.topRight().gY - 1) * childMovementPerBarUnit) as GU;
+            this.ensureTopLeftCoordinateWithinBounds();
+        }
+        else if (this.mouseDownStatus === "HorizontalBar")
+        {
+            let childMovementPerBarUnit = this.getHorizontalChildMovementPerScrollBarMovement();
+            let barGx = internalCoordinate.gX;
+            if (barGx >= this.elementBoundary.bottomRight().gX)
+            {
+                barGx = this.elementBoundary.bottomRight().gX - 1 as GU;
+            }
+            this.topLeftCoordinate.gX = Math.ceil((barGx - this.elementBoundary.bottomLeft().gX - 1) * childMovementPerBarUnit) as GU;
+            this.ensureTopLeftCoordinateWithinBounds();
         }
     }
 
