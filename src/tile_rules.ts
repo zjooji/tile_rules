@@ -99,17 +99,17 @@ function andMatchResults(matchset1: MatchResult[], matchset2: MatchIterator): Ma
     let currentValue2 = matchset2.next()
     while (index1 < matchset1.length && !currentValue2.done)
     {
-        if (matchset1[index1].gY > currentValue2.value.gY)
+        if (matchset1[index1].gX > currentValue2.value.gX)
         {
             currentValue2 = matchset2.next();
         }
-        else if (matchset1[index1].gY <= currentValue2.value.gY &&
-                 matchset1[index1].gX > currentValue2.value.gX)
+        else if (matchset1[index1].gX === currentValue2.value.gX &&
+                 matchset1[index1].gY > currentValue2.value.gY)
         {
             currentValue2 = matchset2.next();
         }
-        else if (matchset1[index1].gY === currentValue2.value.gY &&
-                 matchset1[index1].gX === currentValue2.value.gX)
+        else if (matchset1[index1].gX === currentValue2.value.gX &&
+                 matchset1[index1].gY === currentValue2.value.gY)
         {
             matches.push(matchset1[index1]);
             index1 += 1;
