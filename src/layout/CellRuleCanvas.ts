@@ -455,7 +455,7 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
         if (internalCoordinate.gX === this.topBorder && internalCoordinate.gY === this.nearBorder)
         {
             // Painting
-            return InteractionOptions.PaintCell;
+            return InteractionOptions.PaintGridId;
         }
         if ( internalCoordinate.gY === this.bottomBorder && internalCoordinate.gX === this.nearBorder)
         {

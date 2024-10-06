@@ -186,12 +186,14 @@ function runApp() {
         }
         if (toolImageId === "pencilTool")
         {
-            if (! (validInteractions & InteractionOptions.PaintCell))
+            let assignedCell = mouseMappings.cellFrom(editorGrid, buttonOffset as GU, 0 as GU)
+            let cellPaintValid = validInteractions & InteractionOptions.PaintCell
+            let gridPaintValid = validInteractions & InteractionOptions.PaintGridId && assignedCell.isImage();
+            if (! (cellPaintValid || gridPaintValid))
             {
                 console.debug("Ignoring pencilTool as grid cell does not allow draw");
                 return;
             }
-            let assignedCell = mouseMappings.cellFrom(editorGrid, buttonOffset as GU, 0 as GU)
             editorGrid.update(gu_coordinate.gX, gu_coordinate.gY, assignedCell);
             return;
         }

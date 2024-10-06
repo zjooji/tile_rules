@@ -56,7 +56,8 @@ export enum InteractionOptions {
     PaintCell = 1 << 0,
     PaintBorder = 1 << 1,
     Click = 1 << 2,
-    Resize = 1 << 3
+    Resize = 1 << 3,
+    PaintGridId = 1 << 4
 };
 
 export function findMatches(grid: Grid, matchDefinitions: MatchDefinition[], applyBoundary: CellRectBoundary|undefined, boundingBox: CellRectBoundary|undefined):  Array<() => MatchIterator>
