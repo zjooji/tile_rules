@@ -79,8 +79,8 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
     private static readonly CELL_RULE_GRID_POSITION: FuncCell = FuncCell.forImageCell("white", "gridPosition");
     public static readonly MEMORY_STATE_NOT_EXISTS: number = 0;
     public static readonly MEMORY_NONE: number = 1;
-    private static readonly CELL_RULE_NOT_EXISTS: FuncCell = FuncCell.forImageCell("white", "cross", "yellow")
-    private static readonly CELL_RULE_MEMORY_1: FuncCell = FuncCell.forFilledCell("white", "yellow")
+    private static readonly CELL_RULE_NOT_EXISTS: FuncCell = FuncCell.forImageCell("white", "notExistsMatch", "yellow");
+    private static readonly CELL_RULE_MEMORY_1: FuncCell = FuncCell.forImageCell("white", "existsMatch", "yellow");
     private static readonly CELL_RULE_MEMORY_2: FuncCell = FuncCell.forImageCell("white", "memory1", "yellow");
     private static readonly CELL_RULE_MEMORY_3: FuncCell = FuncCell.forImageCell("white", "memory2", "yellow");
     private static readonly CELL_RULE_MEMORY_4: FuncCell = FuncCell.forImageCell("white", "memory3", "yellow");
