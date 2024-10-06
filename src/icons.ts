@@ -739,9 +739,8 @@ export let icons = {
                 grid[i][j] = paintGrid.cellAt(i, j).toJson().state.fillColour;
             }
         }
-        var json_div = document.createElement('div');
-        json_div.innerText = JSON.stringify(grid);
-        document.querySelector('body').prepend(json_div);
+        console.info("Writing grid json data to console:")
+        console.info(JSON.stringify(grid));
     },
     saveImage(width: number = 16, height: number = 16) {
         let canvasElement: HTMLCanvasElement = createOrGetIconCanvas(width, height);
