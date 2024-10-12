@@ -1,3 +1,4 @@
+import {MAIN_GRID_HEIGHT, MAIN_GRID_WIDTH} from "../constants";
 import { ArrayGrid } from "./ArrayGrid";
 import { FuncCell } from "../cell/FuncCell";
 import { CellRectBoundary } from "../CellRectBoundary";
@@ -19,9 +20,9 @@ import { newCellLayoutFromJson } from "../layout/serialization";
 import { LayoutBinding } from "../layout/LayoutBinding";
 import { clearLayoutRegistry, getLayout, logRegistry } from "../layout/layout_registry";
 import { INamedLayout } from "../layout/INamedLayout";
-import { addGrid, getSubgridById, MAIN_GRID_HEIGHT, MAIN_GRID_WIDTH } from "./grid_provider";
 import { ScrollableSubgridElement } from "../layout/ScrollableSubgridElement";
 import { RuleGrid } from "./RuleGrid";
+import { addGrid, getSubgridById, GridListGrid } from "./GridListGrid"
 import { editorGrid } from "../tile_rules";
 import { MouseDownOwner } from "../MouseDownOwner";
 import { Grid } from "./Grid";
@@ -95,7 +96,9 @@ export function addGridTab(iconCell: FuncCell)
     gridTabsRow.addElement(new SingleCell(iconCell, iconCell.getImageId() + "Tab"));
 }
 
+addGridTab(FuncCell.forImageCell(COLOR_GREY, "gridList"));
 addGridTab(FuncCell.forImageCell(COLOR_GREY, "rulesList"));
+addGridTab(FuncCell.forImageCell(COLOR_GREY, "searchGrid"));
 addGridTab(FuncCell.forImageCell(COLOR_GREY, "mouseMove"));
 addGridTab(FuncCell.forImageCell(COLOR_GREY, "wKey"));
 addGridTab(FuncCell.forImageCell(COLOR_GREY, "sKey"));
@@ -124,7 +127,7 @@ export let paintGrid = new ArrayGrid(
     (gX: number, gY: number) => FuncCell.forFilledCell(COLOR_GREY, "white")
 );
 
-
+addGrid(GridListGrid.getInstance())
 let paintSubgrid = new Subgrid(paintGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height));
 addGrid(paintGrid, paintSubgrid);
 // TODO: if we adjust this we had better have improved handling for running rules as
@@ -145,6 +148,8 @@ addGrid(SingleKeyDownGrid.getKeyDownGridFor("w"));
 addGrid(SingleKeyDownGrid.getKeyDownGridFor("s"));
 addGrid(SingleKeyDownGrid.getKeyDownGridFor("a"));
 addGrid(SingleKeyDownGrid.getKeyDownGridFor("d"));
+let searchGrid = new ArrayGrid("searchGrid", 4 as GU, 100 as GU, (gx: GU, gy: GU) => FuncCell.forFilledCell(COLOR_GREY, "white"));
+addGrid(searchGrid);
 
 let _mainContainer = new SubgridContainer("main", paintSubgrid);
 

@@ -9,7 +9,7 @@
 //       which means you often end up with undefined imports if you don't do this first
 import { DebugOptions, paintGrid, EditorGrid, addGridTab, rulesArrayGrid } from './grid/EditorGrid';
 import { addRule } from './grid/RuleGrid';
-import { getSubgridById, addGrid, eachKnownSubgrid } from './grid/grid_provider';
+import { getSubgridById, addGrid, eachKnownSubgrid } from './grid/GridListGrid';
 import { COLOR_GREY, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, PX, GU} from './constants';
 import { GridMouseEvent, InteractionOptions, MouseAction } from './common';
 import { FuncCell } from './cell/FuncCell';
@@ -420,7 +420,7 @@ function runApp() {
             e, editorGrid.activeGridLayouts['editor'].bindingBoundary,
             (gu_coordinate: GridCoordinate) => handleMouseMove(gu_coordinate, e))
     }
-    
+
     domCanvas.onwheel = function(e: WheelEvent)
     {
         console.debug("onwheel event", e.deltaY)

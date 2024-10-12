@@ -3,7 +3,7 @@ import { CellRectBoundary } from "../CellRectBoundary";
 import { GridCoordinate, GU } from "../constants";
 import { MatchResult } from "../engine/MatchResult";
 import { Grid } from "./Grid";
-import { getSubgridById } from "./grid_provider";
+import { getSubgridById } from "./GridListGrid";
 
 
 export interface MatchIterator

@@ -14,7 +14,7 @@ import { getLayout } from "../layout/layout_registry";
 import { newCellLayoutFromJson } from "../layout/serialization";
 import { ArrayGrid } from "./ArrayGrid";
 import { Subgrid } from "./Subgrid";
-import { addGrid } from "./grid_provider";
+import { addGrid } from "./GridListGrid";
 
 let _ruleContainer = new CellFlexContainer(CellFlexDirection.Column, 'rules');
 export function addRule()

@@ -1,7 +1,7 @@
 import { DEFAULT_SERIALIZATION_VERSION, LOCAL_STATE_STORAGE_KEY } from './constants';
 import { FuncCell } from "./cell/FuncCell";
 import { Subgrid } from "./grid/Subgrid";
-import { addGrid, eachKnownSubgrid, getSubgridById } from "./grid/grid_provider";
+import { addGrid, eachKnownSubgrid, getSubgridById } from "./grid/GridListGrid";
 import { IMAGE_SAVE_ATTRIBUTE } from "./grid/utils";
 import { ArrayGrid } from "./grid/ArrayGrid";
 import { COLOR_GREY, GU } from "./constants";

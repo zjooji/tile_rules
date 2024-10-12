@@ -8,6 +8,8 @@ export type GU = number & {__brand: "GU"}
 
 export const GRID_WIDTH: GU = 90 as GU;
 export const GRID_HEIGHT: GU = 200 as GU;
+export const MAIN_GRID_HEIGHT: GU = 37 as GU;
+export const MAIN_GRID_WIDTH: GU = 35 as GU;
 export const DEFAULT_SERIALIZATION_VERSION = 2;
 export const LOCAL_STATE_STORAGE_KEY = "actisketch.currentState";
 

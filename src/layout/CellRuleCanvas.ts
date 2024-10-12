@@ -388,7 +388,7 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
         {
             let gXOffset: GU = gridCoordinate.gX - layoutArea.gu_x as GU;
             let gYOffset: GU = gridCoordinate.gY - layoutArea.gu_y as GU;
-            
+
             // Note: the substition for 4 here is to make sure the rule grid is at least 3 squares wide to leave room
             //       for the border on both sides and the dots on both sides and 1 for the rule itself
             let newGridWidth = this.gu_width + ( (gXOffset < 4 ? 4: gXOffset) - this.farBorder);

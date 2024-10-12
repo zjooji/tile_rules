@@ -1,7 +1,7 @@
 import { CellRectBoundary } from "../CellRectBoundary";
 import { FuncCell } from "../cell/FuncCell";
 import { GU } from "../constants";
-import { getSubgridById } from "./grid_provider";
+import { getSubgridById } from "./GridListGrid";
 import { Grid } from "./Grid";
 
 export class Subgrid {
