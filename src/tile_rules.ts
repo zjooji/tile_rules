@@ -303,13 +303,53 @@ function runApp() {
         let gridTabDown = gridTabsBoundary.matchingCell(editorGrid, canvasCoordinate);
         if (gridTabDown && pressedButton === 1 && gridTabDown.isImage())
         {
+            let gridDownCoordinate = gridTabsBoundary.absoluteGridCoordinate(canvasCoordinate);
+            if (gridTabDown.getImageId() === "crossBox")
+            {
+                console.debug("Removing gridTab")
+                let gridTabsRowLayout = editorGrid.activeGridLayouts["gridTabsRow"].layout as CellFlexContainer;
+                let removeTabName: string|null = null;
+                let previousTabName: string|null = null;
+                let followingTabName: string|null = null;
+                gridTabsRowLayout.forElementsDepthFirst((gridTab: CellFlexElement) => {
+                    if (gridTab.name.startsWith("gridTab_"))
+                    {
+                        if (editorGrid.activeGridLayouts[gridTab.name].bindingBoundary.contains(gridDownCoordinate))
+                        {
+                            removeTabName = gridTab.name;
+                        }
+                        else if (removeTabName === null)
+                        {
+                            previousTabName = gridTab.name;
+                        }
+                        else
+                        {
+                            followingTabName = gridTab.name;
+                            return false;
+                        }
+                    }
+
+                    return true;
+                });
+                let removeTabLayout = editorGrid.activeGridLayouts[removeTabName];
+                if (removeTabLayout.bindingBoundary.cellFrom(editorGrid, 1 as GU, 0 as GU).borderColourMatches("green"))
+                {
+                    let newSelectedTab = followingTabName === null ? previousTabName : followingTabName;
+                    let newSelectedTabBinding = editorGrid.activeGridLayouts[newSelectedTab];
+                    let newSelectedTabCell = newSelectedTabBinding.bindingBoundary.cellFrom(editorGrid, 1 as GU, 0 as GU)
+                    editorGrid.update(
+                        newSelectedTabBinding.bindingBoundary.gu_x + 1 as GU, newSelectedTabBinding.bindingBoundary.gu_y,
+                        newSelectedTabCell.withUpdatedBorderColour("green"));
+                }
+                gridTabsRowLayout.removeElement(removeTabName);
+                return
+            }
             editorGrid.forEachInBox(gridTabsBoundary, (gX: GU, gY: GU, cell: FuncCell) => {
                 if (cell.isImage())
                 {
                     gridTabsBoundary.update(editorGrid, gX, gY, cell.withUpdatedBorderColour(COLOR_GREY));
                 }
             });
-            let gridDownCoordinate = gridTabsBoundary.absoluteGridCoordinate(canvasCoordinate);
             editorGrid.update(gridDownCoordinate.gX, gridDownCoordinate.gY, gridTabDown.withUpdatedBorderColour("green"));
         }
 

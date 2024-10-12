@@ -55,6 +55,31 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexE
         this.elements.splice(index, 0, element)
     }
 
+    public removeElement(elementName: string): boolean
+    {
+        let foundIndex: number = -1;
+        for (let i = 0; i < this.elements.length; i++)
+        {
+            if (this.elements[i].name === elementName)
+            {
+                foundIndex = i;
+                break;
+            }
+        }
+        if (foundIndex < 0)
+        {
+            return false;
+        }
+        let newElements = Array<CellFlexElement>(this.elements.length - 1);
+        for (let i = 0; i < newElements.length; i++)
+        {
+            let elementOffset = i < foundIndex ? 0 : 1;
+            newElements[i] = this.elements[i + elementOffset];
+        }
+        this.elements = newElements;
+        return true;
+    }
+
     public forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => undefined|boolean ): undefined|boolean
     {
         let continueLoop = true;

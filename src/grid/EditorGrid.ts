@@ -92,8 +92,14 @@ _aboveGridRow.addElement(_gridTabsRow)
 export function addGridTab(iconCell: FuncCell)
 {
     let gridTabsRow = getLayout('gridTabsRow') as CellFlexContainer
-    gridTabsRow.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
-    gridTabsRow.addElement(new SingleCell(iconCell, iconCell.getImageId() + "Tab"));
+    let gridTab = new CellFlexContainer(CellFlexDirection.Row, "gridTab_" + iconCell.getImageId());
+    gridTab.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
+    gridTab.addElement(new SingleCell(iconCell, iconCell.getImageId() + "Tab"));
+    if (iconCell.getImageId() !== "gridList")
+    {
+        gridTab.addElement(new SingleCell(FuncCell.forImageCell("cyan", "crossBox", "cyan")));
+    }
+    gridTabsRow.addElement(gridTab);
 }
 
 addGridTab(FuncCell.forImageCell(COLOR_GREY, "gridList"));
