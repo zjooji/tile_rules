@@ -5,7 +5,7 @@ import { CellRectBoundary } from "../CellRectBoundary";
 import { InteractionOptions, createGrid, findMatches } from "../common";
 import { COLOR_GREY, GRID_WIDTH, GRID_HEIGHT, GU, GridCoordinate } from "../constants";
 import { CellFlexContainer } from "../layout/CellFlexContainer";
-import { CellFlexDirection } from "../layout/CellFlexTypes";
+import { CellFlexDirection, CellFlexElement } from "../layout/CellFlexTypes";
 import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 import { SingleCell } from "../layout/SingleCell";
 import { Subgrid } from "./Subgrid";
@@ -93,7 +93,7 @@ export function addGridTab(iconCell: FuncCell)
     let gridTabsRow = getLayout('gridTabsRow') as CellFlexContainer
     let gridTab = new CellFlexContainer(CellFlexDirection.Row, "gridTab_" + iconCell.getImageId());
     gridTab.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
-    gridTab.addElement(new SingleCell(iconCell, iconCell.getImageId() + "Tab"));
+    gridTab.addElement(new SingleCell(iconCell, "gridTabIcon_" + iconCell.getImageId()));
     if (iconCell.getImageId() !== "gridList")
     {
         gridTab.addElement(new SingleCell(FuncCell.forImageCell("cyan", "crossBox", "cyan")));
@@ -271,6 +271,38 @@ export class EditorGrid extends ArrayGrid implements MouseDownOwner
         return selectedGrid || paintSubgrid;
     }
 
+    openGridTab(gridId: string): void
+    {
+        let gridTabsRow = getLayout('gridTabsRow') as CellFlexContainer
+        let gridTabLocation: GridCoordinate|null = null;
+        gridTabsRow.forElementsDepthFirst((element: CellFlexElement) => {
+            if (element.name.startsWith("gridTabIcon_"))
+            {
+                let iconBinding = this.activeGridLayouts[element.name];
+                let iconCell = iconBinding && iconBinding.bindingBoundary.cellFrom(this, 0 as GU, 0 as GU);
+                if (iconCell && iconCell.getImageId() == gridId)
+                {
+                    gridTabLocation = {gX: iconBinding.bindingBoundary.gu_x, gY: iconBinding.bindingBoundary.gu_y}
+                }
+                else if (iconCell && iconCell.borderColourMatches("green"))
+                {
+                    this.update(
+                        iconBinding.bindingBoundary.gu_x, iconBinding.bindingBoundary.gu_y,
+                        iconCell.withUpdatedBorderColour(COLOR_GREY));
+                }
+            }
+            return true;
+        });
+        if (gridTabLocation)
+        {
+            let gridTabCell = this.cellAt(gridTabLocation.gX, gridTabLocation.gY);
+            this.update(gridTabLocation.gX, gridTabLocation.gY, gridTabCell.withUpdatedBorderColour("green"));
+            return;
+        }
+        // Grid tab doesn't exist so add it with the tab selected
+        addGridTab(FuncCell.forImageCell("green", gridId));
+    }
+
     applyRules(gridModifiers: GridModifer[]): void {
         for (let x = 0; x < this.gu_width; x++)
         {
@@ -432,7 +464,7 @@ export class EditorGrid extends ArrayGrid implements MouseDownOwner
 
         if (mainLayout && mainLayout.bindingBoundary.contains(downCoordinate))
         {
-            let owner = this.selectedSubgrid().grid.onMouseDown(gX, gY);
+            let owner = (mainLayout.layout as SubgridContainer).onLayoutMouseDown(this, mainLayout.bindingBoundary, downCoordinate);
             if (owner !== null)
             {
                 this.mouseDownLayoutId = "main";
@@ -457,8 +489,8 @@ export class EditorGrid extends ArrayGrid implements MouseDownOwner
         let mouseDownLayout = this.activeGridLayouts[this.mouseDownLayoutId];
         if (this.mouseDownLayoutId === "main" && mouseDownLayout)
         {
-            let internalCoordinate = mouseDownLayout.bindingBoundary.toInternalCoordinate(gridCoordinate);
-            this.selectedSubgrid().grid.onMouseDown(internalCoordinate.gX, internalCoordinate.gY);
+            let mainLayout = mouseDownLayout.layout as SubgridContainer;
+            mainLayout.onLayoutMouseMove(this, mouseDownLayout.bindingBoundary, gridCoordinate);
         }
         else if (mouseDownLayout && (mouseDownLayout.layout as any).onLayoutMouseMove)
         {
@@ -475,8 +507,8 @@ export class EditorGrid extends ArrayGrid implements MouseDownOwner
         let mouseDownLayout = this.activeGridLayouts[this.mouseDownLayoutId];
         if (this.mouseDownLayoutId === "main" && mouseDownLayout)
         {
-            let internalCoordinate = mouseDownLayout.bindingBoundary.toInternalCoordinate(gridCoordinate);
-            this.selectedSubgrid().grid.onMouseDown(internalCoordinate.gX, internalCoordinate.gY);
+            let mainLayout = mouseDownLayout.layout as SubgridContainer;
+            mainLayout.onLayoutMouseUp(this, mouseDownLayout.bindingBoundary, gridCoordinate);
         }
         else if (mouseDownLayout && (mouseDownLayout.layout as any).onLayoutMouseUp)
         {

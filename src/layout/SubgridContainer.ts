@@ -3,18 +3,49 @@ import { CellRectBoundary } from "../CellRectBoundary";
 import { CellFlexElement } from "./CellFlexTypes";
 import { FuncCell } from "../cell/FuncCell";
 import { Subgrid } from "../grid/Subgrid";
-import { GU } from "../constants";
+import { GridCoordinate, GU } from "../constants";
 import { LayoutBinding } from "./LayoutBinding";
+import { ILayoutMouseDownOwner } from "./ILayoutMouseDownOwner";
+import { Grid } from "../grid/Grid";
+import { MouseDownOwner } from "../MouseDownOwner";
 
-export class SubgridContainer extends CellLayout implements CellFlexElement
+export class SubgridContainer extends CellLayout implements CellFlexElement, ILayoutMouseDownOwner
 {
 
     public subgrid: Subgrid;
+    private mouseDownOwner: MouseDownOwner|null = null;
 
     constructor(name: string, subgrid: Subgrid)
     {
         super(name)
         this.subgrid = subgrid;
+    }
+
+    onLayoutMouseMove(grid: Grid, layoutArea: CellRectBoundary, gridCoordinate: GridCoordinate): void {
+        if (this.mouseDownOwner !== null)
+        {
+            let internalCoordinate = layoutArea.toInternalCoordinate(gridCoordinate);
+            this.mouseDownOwner.onMouseMove(internalCoordinate)
+        }
+    }
+    onLayoutMouseUp(grid: Grid, layoutArea: CellRectBoundary, gridCoordinate: GridCoordinate): void {
+        if (this.mouseDownOwner !== null)
+        {
+            let internalCoordinate = layoutArea.toInternalCoordinate(gridCoordinate);
+            this.mouseDownOwner.onMouseUp(internalCoordinate)
+            this.mouseDownOwner = null;
+        }
+    }
+
+    onLayoutMouseDown(grid: Grid, bindingBoundary: CellRectBoundary, downCoordinate: GridCoordinate): ILayoutMouseDownOwner|null
+    {
+        let internalCoordinate = bindingBoundary.toInternalCoordinate(downCoordinate);
+        this.mouseDownOwner = this.subgrid.grid.onMouseDown(internalCoordinate.gX, internalCoordinate.gY);
+        if (this.mouseDownOwner === null)
+        {
+            return null;
+        }
+        return this;
     }
 
     updateGrid(ro_priorGrid: FuncCell[][], ro_priorLayoutLookup: { [index: string]: LayoutBinding; },
