@@ -23,7 +23,6 @@ import { INamedLayout } from "../layout/INamedLayout";
 import { ScrollableSubgridElement } from "../layout/ScrollableSubgridElement";
 import { RuleGrid } from "./RuleGrid";
 import { addGrid, getSubgridById, GridListGrid } from "./GridListGrid"
-import { editorGrid } from "../tile_rules";
 import { MouseDownOwner } from "../MouseDownOwner";
 import { Grid } from "./Grid";
 import { ILayoutMouseDownOwner } from "../layout/ILayoutMouseDownOwner";
@@ -401,7 +400,7 @@ export class EditorGrid extends ArrayGrid implements MouseDownOwner
             this.selectedSubgrid().grid.update(internalCoordinate.gX, internalCoordinate.gY, cell)
             return;
         }
-        let ruleGridElement = editorGrid.activeGridLayouts["ruleGridElement"];
+        let ruleGridElement = this.activeGridLayouts["ruleGridElement"];
         if (ruleGridElement && ruleGridElement.bindingBoundary.contains(updateCoordinate))
         {
             console.debug("Updating ScrollableSubgridElement");
@@ -420,7 +419,7 @@ export class EditorGrid extends ArrayGrid implements MouseDownOwner
             let interactionCoord = mainLayout.bindingBoundary.toInternalCoordinate({gX: gX, gY: gY});
             return this.selectedSubgrid().grid.getValidInteractions(interactionCoord.gX, interactionCoord.gY);
         }
-        let ruleGridElement = editorGrid.activeGridLayouts["ruleGridElement"];
+        let ruleGridElement = this.activeGridLayouts["ruleGridElement"];
         if (ruleGridElement && ruleGridElement.bindingBoundary.contains(gridCoordinate))
         {
             return (ruleGridElement.layout as ScrollableSubgridElement).getValidLayoutInteractions(this, ruleGridElement.bindingBoundary, gridCoordinate);
@@ -440,7 +439,7 @@ export class EditorGrid extends ArrayGrid implements MouseDownOwner
                 return this;
             }
         }
-        let ruleGridElement = editorGrid.activeGridLayouts["ruleGridElement"];
+        let ruleGridElement = this.activeGridLayouts["ruleGridElement"];
         if (ruleGridElement && ruleGridElement.bindingBoundary.contains(downCoordinate))
         {
             let owner = (ruleGridElement.layout as ScrollableSubgridElement).onLayoutMouseDown(this, ruleGridElement.bindingBoundary, downCoordinate);
