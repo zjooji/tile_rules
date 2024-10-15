@@ -68,13 +68,14 @@ export class DragAndDropGrid implements Grid
 
     doDrop(endCoordinate: GridCoordinate)
     {
+        this.currentPosition = endCoordinate;
         if (endCoordinate.gX < editorGrid.gu_width + 1)
         {
             let cellToTheRight = editorGrid.cellAt((endCoordinate.gX + 1) as GU, endCoordinate.gY);
             let dropLeft = FuncCell.forImageCell(COLOR_GREY, "dropLeft");
             if (cellToTheRight.getImageId() == dropLeft.getImageId() )
             {
-                console.log("Dropping", this.heldCell);
+                console.log("Dropping", this.heldCell, endCoordinate);
                 let cellAtEnd: any = editorGrid.cellAt(endCoordinate.gX, endCoordinate.gY);
                 let cellToDrop = this.heldCell;
                 if (cellAtEnd.borderColour !== undefined)

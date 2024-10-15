@@ -360,7 +360,6 @@ function runApp() {
     }
 
     let downEvents: {[button: number]: MouseEvent|undefined} = {};
-    let isDragging: boolean|undefined = undefined;
     domCanvas.onmousedown = function(e: MouseEvent) {
         e.preventDefault();
         downEvents[e.button] = e;
@@ -370,13 +369,9 @@ function runApp() {
     document.onmouseup = function(e: MouseEvent) {
         let pressedButton = getButtonOffset(e.button);
         let mouseMappings = editorGrid.activeGridLayouts["mouseMappings"].bindingBoundary;
+        let upCoordinate = getEditorGridCoordinate(e);
         // If the dropper is activated just set the value and swap back to the drawing tool
-        if (mouseDownOwner !== null)
-        {
-            mouseDownOwner.onMouseUp(getEditorGridCoordinate(e));
-            mouseDownOwner = null;
-        }
-        else if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")))
+        if (mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")))
         {
             let editorGridCoordinate = getEditorGridCoordinate(e);
             let cellUnderMouse = editorGrid.cellAt(editorGridCoordinate.gX, editorGridCoordinate.gY);
@@ -385,16 +380,22 @@ function runApp() {
             // Reset back to the pen again after the dropper has chosen something
             editorGrid.update(mouseMappings.gu_x, mouseMappings.gu_y, FuncCell.forImageCell(COLOR_GREY, "pencilTool"))
         }
+        else if (DragAndDropGrid.getInstance().is_dragging())
+        {
+            console.debug("Dropping at ", upCoordinate);
+            DragAndDropGrid.getInstance().doDrop(upCoordinate);
+        }
+
+        if (mouseDownOwner !== null)
+        {
+            mouseDownOwner.onMouseUp(getEditorGridCoordinate(e));
+            mouseDownOwner = null;
+        }
         else
         {
             console.debug("checking for tile_rules.click", e)
             let downCoordinate = downEvents[e.button] && getEditorGridCoordinate(downEvents[e.button]);
-            let upCoordinate = getEditorGridCoordinate(e);
-            if (isDragging)
-            {
-                DragAndDropGrid.getInstance().doDrop(upCoordinate);
-            }
-            else if (downCoordinate && upCoordinate &&
+            if (downCoordinate && upCoordinate &&
                     downCoordinate.gX === upCoordinate.gX &&
                     downCoordinate.gY === upCoordinate.gY)
             {
@@ -402,12 +403,8 @@ function runApp() {
                 // was clicked in the canvas or not
                 processClickEvents(downEvents[e.button]);
             }
-
-            if (e.button === 0)
-            {
-                isDragging = undefined;
-            }
         }
+
         downEvents[e.button] = undefined;
     };
 
@@ -431,11 +428,10 @@ function runApp() {
             {
                 mouseMappings.update(editorGrid, 0 as GU, 0 as GU, FuncCell.forImageCell(COLOR_GREY, "dropper"));
             }
-            else if (isDragging === undefined &&
-                     !mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")) &&
+            else if (!mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")) &&
                      !mouseMappings.cellFrom(editorGrid, 1 as GU, 0 as GU).contentEquals(editorGrid.cellAt(downCoordinate.gX, downCoordinate.gY)))
             {
-                isDragging = DragAndDropGrid.getInstance().startDrag(downCoordinate);
+                let isDragging = DragAndDropGrid.getInstance().startDrag(downCoordinate);
                 console.debug("Dragging -> ", isDragging)
             }
         }
@@ -446,7 +442,7 @@ function runApp() {
             e.buttons === 4 ? 1 as GU:
             null
         )
-        if (isDragging && gu_coordinate)
+        if (DragAndDropGrid.getInstance().is_dragging() && gu_coordinate)
         {
             DragAndDropGrid.getInstance().doDrag(gu_coordinate)
         }

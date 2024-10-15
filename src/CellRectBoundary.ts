@@ -129,6 +129,11 @@ export class CellRectBoundary {
         return {gX: (gridCoordinate.gX - this.gu_x) as GU, gY: (gridCoordinate.gY - this.gu_y) as GU}
     }
 
+    public toExternalCoordinate(gridCoordinate: GridCoordinate): GridCoordinate|null
+    {
+        return {gX: (gridCoordinate.gX + this.gu_x) as GU, gY: (gridCoordinate.gY + this.gu_y) as GU}
+    }
+
     public matchingCell(grid: Grid, canvasCoordinate: CanvasCoordinate): FuncCell | null {
         let gridCoordinate = this.absoluteGridCoordinate(canvasCoordinate)
         if (gridCoordinate === null)
