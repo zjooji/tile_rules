@@ -102,13 +102,11 @@ export function addGridTab(iconCell: FuncCell)
 }
 
 addGridTab(FuncCell.forImageCell(COLOR_GREY, "gridList"));
-addGridTab(FuncCell.forImageCell(COLOR_GREY, "rulesList"));
-addGridTab(FuncCell.forImageCell(COLOR_GREY, "searchGrid"));
 addGridTab(FuncCell.forImageCell(COLOR_GREY, "mouseMove"));
 addGridTab(FuncCell.forImageCell(COLOR_GREY, "wKey"));
 addGridTab(FuncCell.forImageCell(COLOR_GREY, "sKey"));
 addGridTab(FuncCell.forImageCell(COLOR_GREY, "aKey"));
-addGridTab(FuncCell.forImageCell(COLOR_GREY, "dKey"))
+addGridTab(FuncCell.forImageCell(COLOR_GREY, "dKey"));
 addGridTab(FuncCell.forImageCell("green", "paintCanvas"));
 
 _aboveGridRow.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")))
