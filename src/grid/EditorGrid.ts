@@ -182,7 +182,7 @@ rulePanel.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
 
 let ruleGridElement = new ScrollableSubgridElement(
      "ruleGridElement",
-     new CellRectBoundary(0 as GU, 0 as GU, 20 as GU, MAIN_GRID_HEIGHT - 2 as GU),
+     new CellRectBoundary(0 as GU, 0 as GU, 20 as GU, MAIN_GRID_HEIGHT - 3 as GU),
      rulesArrayGrid);
 
 //rulePanel.addElement(_ruleContainer)

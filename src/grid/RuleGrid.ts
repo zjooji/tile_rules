@@ -26,7 +26,7 @@ export function addRule()
     let ruleContainer = getLayout('rules') as CellFlexContainer
     ruleContainer.addElement(newRuleLayout)
 }
-for (let i: number = 0; i < 5; i++)
+for (let i: number = 0; i < 4; i++)
 {
     addRule()
 }
