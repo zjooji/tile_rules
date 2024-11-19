@@ -161,10 +161,10 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexE
             gu_height = gu_maxOrthoganalSize;
             for (let elementGrid of elementGrids)
             {
-                for (let x = elementGrid.gu_x; x < elementGrid.gu_x + elementGrid.gu_cellsWide; x++)
+                for (let x = elementGrid.gu_x; x < elementGrid.gu_x + elementGrid.gu_cellsWide && x >= 0 && x < grid.length; x++)
                 {
                     let maxY = gu_cellY + gu_maxOrthoganalSize;
-                    for (let y = gu_cellY + elementGrid.gu_cellsHigh; y < maxY ; y++)
+                    for (let y = gu_cellY + elementGrid.gu_cellsHigh; y < maxY && y >= 0 && y < grid[x].length; y++)
                     {
                         grid[x][y] = this.defaultCell;
                     }
@@ -180,9 +180,12 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexE
                 for (let y = elementGrid.gu_y; y < elementGrid.gu_y + elementGrid.gu_cellsHigh; y++)
                 {
                     let maxX = gu_cellX + gu_maxOrthoganalSize;
-                    for (let x = gu_cellX + elementGrid.gu_cellsWide; x < maxX ; x++)
+                    for (let x = gu_cellX + elementGrid.gu_cellsWide; x < maxX && x > 0 && x < grid.length; x++)
                     {
-                        grid[x][y] = this.defaultCell;
+                        if (y >= 0 && y < grid[x].length)
+                        {
+                            grid[x][y] = this.defaultCell;
+                        }
                     }
                 }
             }

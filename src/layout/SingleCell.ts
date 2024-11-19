@@ -27,7 +27,10 @@ export class SingleCell extends CellLayout implements IUpdateGrid {
         {
             newGridValue = ro_priorGrid[priorLayout.bindingBoundary.gu_x][priorLayout.bindingBoundary.gu_y];
         }
-        grid[gu_cellX][gu_cellY] = newGridValue;
+        if (gu_cellX >= 0 && gu_cellX < grid.length && gu_cellY >= 0 && gu_cellY < grid[gu_cellX].length)
+        {
+            grid[gu_cellX][gu_cellY] = newGridValue;
+        }
         //PERF: Would be interesting to test if it pays for itself to keep a list of all the possible cellAreas we might be able to reference them here
         //      rather than creating a new cellArea object for everytime a cell is updated
         let layoutSubgrid: CellRectBoundary;

@@ -104,10 +104,16 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
             maxPriorDataX = priorLayout.bindingBoundary.gu_cellsWide - 3;
             maxPriorDataY = priorLayout.bindingBoundary.gu_cellsHigh - 3;
         }
-        // The 4 is to account for the border size + the dots around the outside
-        for (let gu_y = 0 as GU; gu_y < this.gu_height; gu_y++)
+        let maxWriteY = 0;
+        if (grid.length > 0)
         {
-            for (let gu_x = 0 as GU; gu_x < this.gu_width; gu_x++)
+            maxWriteY = this.gu_height <= grid[0].length ? this.gu_height : grid[0].length;
+        }
+        let maxWriteX = this.gu_width <= grid.length ? this.gu_width : grid.length;
+        // The 4 is to account for the border size + the dots around the outside
+        for (let gu_y = 0 as GU; gu_y < maxWriteY; gu_y++)
+        {
+            for (let gu_x = 0 as GU; gu_x < maxWriteX; gu_x++)
             {
                 let gridX = gu_cellX + gu_x;
                 let gridY = gu_cellY + gu_y;

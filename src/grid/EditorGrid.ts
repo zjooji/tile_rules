@@ -154,7 +154,7 @@ addGrid(SingleKeyDownGrid.getKeyDownGridFor("d"));
 let searchGrid = new ArrayGrid("searchGrid", 4 as GU, 100 as GU, (gx: GU, gy: GU) => FuncCell.forFilledCell(COLOR_GREY, "white"));
 addGrid(searchGrid);
 
-let _mainContainer = new SubgridContainer("main", paintSubgrid);
+let _mainContainer = new SubgridContainer("main", paintSubgrid, new CellRectBoundary(0 as GU, 0 as GU, MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT));
 
 contentContainer.addElement(_mainContainer);
 contentContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white"))) // Padding

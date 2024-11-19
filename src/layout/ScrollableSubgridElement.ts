@@ -52,12 +52,27 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
 
     updateGrid(ro_priorGrid: FuncCell[][], ro_priorLayoutLookup: { [index: string]: LayoutBinding; }, grid: FuncCell[][], gu_cellX: GU, gu_cellY: GU, out_LayoutLookup: { [index: string]: LayoutBinding; }): CellRectBoundary {
         this.requireValidDisplayBoundary();
+        let updateGridCell = function(gX: number, gY: number, value: FuncCell)
+        {
+            if (gX >= 0 && gX < grid.length && gY >= 0 && gY < grid[gX].length)
+            {
+                grid[gX][gY] = value;
+            }
+        }
+        let getPriorGridCell = function(gX: number, gY: number)
+        {
+            if (gX >= 0 && gX < ro_priorGrid.length && gY >= 0 && gY < ro_priorGrid[gX].length)
+            {
+                return ro_priorGrid[gX][gY];
+            }
+            return FuncCell.forImageCell(COLOR_GREY, "outOfBounds");
+        }
         ///*
         let priorLayout = ro_priorLayoutLookup[this.name];
         if (priorLayout !== undefined)
         {
             let priorBottomRight = priorLayout.bindingBoundary.bottomRight();
-            let priorVerticalScroll = ro_priorGrid[priorBottomRight.gX][priorBottomRight.gY].getImageId() === 'scrollDownActive';
+            let priorVerticalScroll = getPriorGridCell(priorBottomRight.gX, priorBottomRight.gY).getImageId() === 'scrollDownActive';
             let priorWidth = priorLayout.bindingBoundary.gu_cellsWide;
             let childGridDimensions = this.childGrid.gridDimensions();
             if (priorVerticalScroll)
@@ -73,7 +88,7 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
                 priorWidth = 0 as GU;
             }
             let priorBottomLeft = priorLayout.bindingBoundary.bottomLeft();
-            let priorHorizontalSroll = ro_priorGrid[priorBottomLeft.gX][priorBottomLeft.gY].getImageId() === 'scrollLeftActive';
+            let priorHorizontalSroll = getPriorGridCell(priorBottomLeft.gX, priorBottomLeft.gY).getImageId() === 'scrollLeftActive';
             let priorHeight = priorLayout.bindingBoundary.gu_cellsHigh;
             if (priorHorizontalSroll)
             {
@@ -91,7 +106,7 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
                 this.priorTopLeftCoordinate.gX, this.priorTopLeftCoordinate.gY,
                 priorWidth, priorHeight);
             // priorElementDimensions.forEachGU((gX: GU, gY: GU) => {
-            //     this.childGrid.update(gX, gY, ro_priorGrid[gX + priorLayout.bindingBoundary.gu_x][gY + priorLayout.bindingBoundary.gu_y]);
+        //     this.childGrid.update(gX, gY, ro_priorGrid[gX + priorLayout.bindingBoundary.gu_x][gY + priorLayout.bindingBoundary.gu_y]);
             // })
         }
         //*/
@@ -111,7 +126,7 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
             {
                 return;
             }
-            grid[gridGx][gridGy] = this.childGrid.cellAt(childGx, childGy);
+            updateGridCell(gridGx, gridGy, this.childGrid.cellAt(childGx, childGy));
         });
 
         // Draw the scrollbars as appropriate
@@ -124,7 +139,7 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
             let verticalScrollDown = {gX: lastColumn, gY: lastRow};
             for (let gY = gu_cellY + 1 as GU; gY < verticalScrollDown.gY; gY++)
             {
-                grid[verticalScrollUp.gX][gY] = FuncCell.forImageCell(COLOR_GREY, "scrollVerticalEmpty");
+                updateGridCell(verticalScrollUp.gX, gY, FuncCell.forImageCell(COLOR_GREY, "scrollVerticalEmpty"));
             }
             let verticalScrollbarOffset = this.getVerticalScrollbarBarGy();
             if (verticalScrollbarOffset === null)
@@ -132,9 +147,9 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
                 console.warn("Unexpectedly found missing verticalScrollbarOffset but vertical scrollbar");
                 verticalScrollbarOffset = 0 as GU;
             }
-            grid[verticalScrollUp.gX][gu_cellY + 1 + verticalScrollbarOffset] = FuncCell.forImageCell(COLOR_GREY, "scrollVerticalBar");
-            grid[verticalScrollUp.gX][verticalScrollUp.gY] = FuncCell.forImageCell(COLOR_GREY, "scrollUpActive")
-            grid[verticalScrollDown.gX][verticalScrollDown.gY] = FuncCell.forImageCell(COLOR_GREY, "scrollDownActive")
+            updateGridCell(verticalScrollUp.gX, gu_cellY + 1 + verticalScrollbarOffset, FuncCell.forImageCell(COLOR_GREY, "scrollVerticalBar"));
+            updateGridCell(verticalScrollUp.gX, verticalScrollUp.gY, FuncCell.forImageCell(COLOR_GREY, "scrollUpActive"));
+            updateGridCell(verticalScrollDown.gX, verticalScrollDown.gY, FuncCell.forImageCell(COLOR_GREY, "scrollDownActive"));
         }
         if (drawScrollbars.horizontal)
         {
@@ -146,7 +161,7 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
             }
             for (let gX = gu_cellX + 1 as GU; gX < horizontalScrollRight.gX; gX++)
             {
-                grid[gX][horizontalScrollLeft.gY] = FuncCell.forImageCell(COLOR_GREY, "scrollHorizontalEmpty");
+                updateGridCell(gX, horizontalScrollLeft.gY, FuncCell.forImageCell(COLOR_GREY, "scrollHorizontalEmpty"));
             }
             let horizontalScrollBarOffset = this.getHorizontalScrollbarBarGx();
             if (horizontalScrollBarOffset === null)
@@ -154,9 +169,9 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
                 console.warn("Unexpectedly found missing horizontalScrollBarOffset but horizontal scrollbar");
                 horizontalScrollBarOffset = 0 as GU;
             }
-            grid[horizontalScrollBarOffset + gu_cellX + 1][horizontalScrollLeft.gY] = FuncCell.forImageCell(COLOR_GREY, "scrollHorizontalBar");
-            grid[horizontalScrollLeft.gX][horizontalScrollLeft.gY] = FuncCell.forImageCell(COLOR_GREY, "scrollLeftActive")
-            grid[horizontalScrollRight.gX][horizontalScrollRight.gY] = FuncCell.forImageCell(COLOR_GREY, "scrollRightActive")
+            updateGridCell(horizontalScrollBarOffset + gu_cellX + 1, horizontalScrollLeft.gY, FuncCell.forImageCell(COLOR_GREY, "scrollHorizontalBar"));
+            updateGridCell(horizontalScrollLeft.gX, horizontalScrollLeft.gY, FuncCell.forImageCell(COLOR_GREY, "scrollLeftActive"));
+            updateGridCell(horizontalScrollRight.gX, horizontalScrollRight.gY, FuncCell.forImageCell(COLOR_GREY, "scrollRightActive"));
         }
         let layoutBoundary = new CellRectBoundary(gu_cellX, gu_cellY, this.elementBoundary.gu_cellsWide, this.elementBoundary.gu_cellsHigh);
         out_LayoutLookup[this.name] = new LayoutBinding(this, layoutBoundary, grid);

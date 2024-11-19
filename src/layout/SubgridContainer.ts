@@ -3,7 +3,7 @@ import { CellRectBoundary } from "../CellRectBoundary";
 import { CellFlexElement } from "./CellFlexTypes";
 import { FuncCell } from "../cell/FuncCell";
 import { Subgrid } from "../grid/Subgrid";
-import { GridCoordinate, GU } from "../constants";
+import { GridCoordinate, GU, MAIN_GRID_HEIGHT, MAIN_GRID_WIDTH } from "../constants";
 import { LayoutBinding } from "./LayoutBinding";
 import { ILayoutMouseDownOwner } from "./ILayoutMouseDownOwner";
 import { Grid } from "../grid/Grid";
@@ -13,12 +13,14 @@ export class SubgridContainer extends CellLayout implements CellFlexElement, ILa
 {
 
     public subgrid: Subgrid;
+    public visibleExtent: CellRectBoundary;
     private mouseDownOwner: MouseDownOwner|null = null;
 
-    constructor(name: string, subgrid: Subgrid)
+    constructor(name: string, subgrid: Subgrid, visibleExtent: CellRectBoundary)
     {
         super(name)
         this.subgrid = subgrid;
+        this.visibleExtent = visibleExtent;
     }
 
     onLayoutMouseMove(grid: Grid, layoutArea: CellRectBoundary, gridCoordinate: GridCoordinate): void {
@@ -51,16 +53,26 @@ export class SubgridContainer extends CellLayout implements CellFlexElement, ILa
     updateGrid(ro_priorGrid: FuncCell[][], ro_priorLayoutLookup: { [index: string]: LayoutBinding; },
                grid: FuncCell[][], gu_cellX: GU, gu_cellY: GU,
                out_LayoutLookup: { [index: string]: LayoutBinding;}): CellRectBoundary {
-        LayoutBinding
+        let maxGx = grid.length <= this.visibleExtent.bottomRight().gX + gu_cellX ? grid.length: this.visibleExtent.bottomRight().gX + gu_cellX;
+        let maxGy = 0;
+        if (maxGx > 0)
+        {
+            maxGy = grid[0].length <= this.visibleExtent.bottomRight().gY + gu_cellY ? grid[0].length : this.visibleExtent.bottomRight().gY + gu_cellY;
+        }
+        let minGx = this.visibleExtent.gu_x > 0 ? this.visibleExtent.gu_x : 0;
+        let minGy = this.visibleExtent.gu_y > 0 ? this.visibleExtent.gu_y : 0;
         this.subgrid.grid.forEachInBox(this.subgrid.boundary, (sgX: number, sgY: number, cell: FuncCell) => {
             let gX = sgX + gu_cellX;
             let gY = sgY + gu_cellY;
-            grid[gX][gY] = cell;
+            if (gX >= minGx && gX < maxGx && gY >= minGy && gY < maxGy)
+            {
+                grid[gX][gY] = cell;
+            }
         })
         let layoutSubgrid = new CellRectBoundary(
             gu_cellX, gu_cellY,
-            this.subgrid.boundary.gu_cellsWide,
-            this.subgrid.boundary.gu_cellsHigh);
+            this.visibleExtent.gu_cellsWide,
+            this.visibleExtent.gu_cellsHigh);
         out_LayoutLookup[this.name] = new LayoutBinding(
             this,
             layoutSubgrid,
@@ -85,6 +97,7 @@ export class SubgridContainer extends CellLayout implements CellFlexElement, ILa
 
     public static createFromJson(version: number, name: string, jsonData: any): CellFlexElement
     {
-        return new SubgridContainer(name, Subgrid.createFromJson(version, jsonData.subgrid))
+        return new SubgridContainer(name, Subgrid.createFromJson(version, jsonData.subgrid),
+                                    new CellRectBoundary(0 as GU, 0 as GU, MAIN_GRID_WIDTH, MAIN_GRID_HEIGHT));
     }
 }
