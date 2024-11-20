@@ -53,11 +53,11 @@ export class SubgridContainer extends CellLayout implements CellFlexElement, ILa
     updateGrid(ro_priorGrid: FuncCell[][], ro_priorLayoutLookup: { [index: string]: LayoutBinding; },
                grid: FuncCell[][], gu_cellX: GU, gu_cellY: GU,
                out_LayoutLookup: { [index: string]: LayoutBinding;}): CellRectBoundary {
-        let maxGx = grid.length <= this.visibleExtent.bottomRight().gX + gu_cellX ? grid.length: this.visibleExtent.bottomRight().gX + gu_cellX;
+        let maxGx = grid.length <= this.visibleExtent.gu_cellsWide + gu_cellX ? grid.length: this.visibleExtent.gu_cellsWide + gu_cellX;
         let maxGy = 0;
         if (maxGx > 0)
         {
-            maxGy = grid[0].length <= this.visibleExtent.bottomRight().gY + gu_cellY ? grid[0].length : this.visibleExtent.bottomRight().gY + gu_cellY;
+            maxGy = grid[0].length <= this.visibleExtent.gu_cellsHigh + gu_cellY ? grid[0].length : this.visibleExtent.gu_cellsHigh + gu_cellY;
         }
         let minGx = this.visibleExtent.gu_x > 0 ? this.visibleExtent.gu_x : 0;
         let minGy = this.visibleExtent.gu_y > 0 ? this.visibleExtent.gu_y : 0;
