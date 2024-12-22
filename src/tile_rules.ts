@@ -10,7 +10,7 @@
 import { DebugOptions, paintGrid, EditorGrid, addGridTab, rulesArrayGrid } from './grid/EditorGrid';
 import { addRule } from './grid/RuleGrid';
 import { getSubgridById, addGrid, eachKnownSubgrid } from './grid/GridListGrid';
-import { COLOR_GREY, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, PX, GU} from './constants';
+import { COLOR_GREY, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, PX, GU, px_cellWidth, px_cellHeight} from './constants';
 import { GridMouseEvent, InteractionOptions, MouseAction } from './common';
 import { FuncCell } from './cell/FuncCell';
 import { GridModifer } from './engine/GridModifier';
@@ -503,8 +503,14 @@ function runApp() {
 
         ctxt.clearRect(0, 0, domCanvas.width, domCanvas.height);
         // Run update for the editorContainer >
+        let canvasRects = ctxt.canvas.getBoundingClientRect();
+        let lastVisibleGx = Math.ceil(canvasRects.width / px_cellWidth)
+        let lastVisibleGy = Math.ceil(canvasRects.height / px_cellHeight)
         editorGrid.forEachInBox(undefined, (gX: number, gY: number, cell: FuncCell) =>{
-            cell.draw(ctxt, gX, gY);
+            if (gX < lastVisibleGx && gY < lastVisibleGy)
+            {
+                cell.draw(ctxt, gX, gY);
+            }
         })
 
         let debugState: DebugOptions = (
