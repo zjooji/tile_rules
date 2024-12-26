@@ -13,7 +13,7 @@ export class MouseMoveInterpolater
         let px_cursorLocation = getEventCanvasCoordinate(e);
         if (this.px_prevCursorLocation !== undefined)
         {
-            let interpolatedPoints = this.interpolate(this.px_prevCursorLocation, px_cursorLocation, gridBoundary); 
+            let interpolatedPoints = this.interpolate(this.px_prevCursorLocation, px_cursorLocation, gridBoundary);
             for (let gu_coordinate of interpolatedPoints)
             {
                 moveEventHandler(gu_coordinate);
@@ -75,19 +75,27 @@ export class MouseMoveInterpolater
         if (totalYSteps === 0)
         {
             // Then we have a straight left/right scenario
-            for (let gu_x = 1 as GU; gu_x < totalXSteps; gu_x++)
+            for (let gu_x = 0 as GU; gu_x < totalXSteps; gu_x++)
             {
                 stepGuPoint.gX = (stepGuPoint.gX + xDirection) as GU;
                 interpolatedGuPoints.push({gX: stepGuPoint.gX, gY: stepGuPoint.gY});
+            }
+            if (stepGuPoint.gX !== toGuPoint.gX)
+            {
+                console.warn("End stepGuPoint.gX  it not the same as toGuPoint.gX", stepGuPoint.gX, toGuPoint.gX);
             }
         }
         else if (totalXSteps === 0)
         {
             // Then we have a straight up/down scenario
-            for (let gu_y = 1 as GU; gu_y < totalYSteps; gu_y++)
+            for (let gu_y = 0 as GU; gu_y < totalYSteps; gu_y++)
             {
                 stepGuPoint.gY = (stepGuPoint.gY + yDirection) as GU
                 interpolatedGuPoints.push({gX: stepGuPoint.gX, gY: stepGuPoint.gY});
+            }
+            if (stepGuPoint.gY !== toGuPoint.gY)
+            {
+                console.warn("End stepGuPoint.gY is not the same as toGuPoint.gY", stepGuPoint.gY, toGuPoint.gY);
             }
         }
         else
