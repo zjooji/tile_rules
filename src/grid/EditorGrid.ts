@@ -27,6 +27,7 @@ import { MouseDownOwner } from "../MouseDownOwner";
 import { Grid } from "./Grid";
 import { ILayoutMouseDownOwner } from "../layout/ILayoutMouseDownOwner";
 import { MouseInterpolateGrid } from "./MouseInterpolateGrid";
+import { MouseButtonGrid } from "./MouseButtonGrid";
 
 let _editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor");
 let _topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -156,6 +157,10 @@ addGrid(SingleKeyDownGrid.getKeyDownGridFor("w"));
 addGrid(SingleKeyDownGrid.getKeyDownGridFor("s"));
 addGrid(SingleKeyDownGrid.getKeyDownGridFor("a"));
 addGrid(SingleKeyDownGrid.getKeyDownGridFor("d"));
+addGrid(MouseButtonGrid.getButtonDownGridFor(1));
+addGrid(MouseButtonGrid.getButtonDownGridFor(2));
+addGrid(MouseButtonGrid.getButtonDownGridFor(3));
+
 let searchGrid = new ArrayGrid("searchGrid", 4 as GU, 100 as GU, (gx: GU, gy: GU) => FuncCell.forFilledCell(COLOR_GREY, "white"));
 addGrid(searchGrid);
 
