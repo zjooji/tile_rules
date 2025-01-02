@@ -9,11 +9,11 @@
 
         #canvasContainer {
             width: 100vw;
-            /* TODO: figure out why scrollbars appear when we use 100vh*/
-            height: 99vh;
+            /* TODO: figure out why scrollbars appear when we use 100vh unless we subtract 3px*/
+            height: calc(100vh - 3px);
             margin: 0px;
             padding: 0px;
-            max-width: 100%;
+            max-width: calc(100vw - 0px);
         }
 
         #glCanvas {
@@ -50,6 +50,7 @@
         <img id="target" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAP0lEQVQ4jWP4TyFgoKkBDAwM/xkY8NtBOwNgmgkZQn0X4LUNixwDsiQ+J+OSp54BFHsBl4YhGI1UNYAYQLEBAEc3hKZ3dq0mAAAAAElFTkSuQmCC">
         <img id="centerDot" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAC1JREFUOE9j/P///38GCgDjqAEMgzwMGBkZwRGML6bxeoFiA4hJX4M8EEeIFwA1A0XR1VfTsAAAAABJRU5ErkJggg==">
         <img id="mouseMove" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAG5JREFUOE+1U9sKQCEIa///0R4MFtGxaUS+FFTTXYKZWbsoKAAALcPfAvhjlgKRE1SYvQM4pjALxv26OqVV2E6B3ShWBuBA4y5tjCagiPIsysFvTJGH0IVZwCwL72yshKi7svsLxzmIOl59piqFD2K+gdGivVP/AAAAAElFTkSuQmCC">
+        <img id="mouseInterpolate" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAb0lEQVQ4T82TQRKAMAgDzf8frXJIB2uwQS/21OmQJVDAfp7tw0EGALihVvwBCDGDq7sy2gJkhyMZS+g4ICgg0kG2msHq/WeAahzUV7K0yxy48ySb+EYcmpaDnJkJLYAaIAvwJCwB80LZy+Q2cY47ANuwltHfnW1iAAAAAElFTkSuQmCC">
         <img id="paintCanvas" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAIxJREFUOE+1k1EKwDAIQ+ed9r+z7393stjVIlZNYWw/hUFfkxiJmfn48BECENGCt2+WALnsBSpQ/28DVIgYtpAJsFIn3SiwAPGk6jrAS41gPogSkA1F45Sx/QfwKadqRj5LBingfl7WdfZjz4KNHgGEurTaz274KXuAVgM2sepAlE9a5WiJIptwG9GmNxMkp9H8y4ZXAAAAAElFTkSuQmCC">
         <img id="rulesList" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAFhJREFUOE9j/P///38GCgAj1QxgZGSEuwPZUSBxGB+bGrgLYAqRaWSfgQxBVwOSRzEApoEsF5AbjiQFIt4wIMYFeMOAWAPQw4kkL2CzhHoGjCYkYiIRuxoAicKN0YICKeYAAAAASUVORK5CYII=">
         <img id="dropLeft" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAFhJREFUOE9jZKAQMP7///8/IyMjI7nmDC4D/jMwMIC8gk4j+w4mBxcjxQsgzSCAEl7oBiDbgM7GGs7IBsBsQLcFWRzDEKq6gFBSIBgGNI8FgoFIyAvD1QAAjFVODgL9aFgAAAAASUVORK5CYII=">

@@ -26,6 +26,7 @@ import { addGrid, getSubgridById, GridListGrid } from "./GridListGrid"
 import { MouseDownOwner } from "../MouseDownOwner";
 import { Grid } from "./Grid";
 import { ILayoutMouseDownOwner } from "../layout/ILayoutMouseDownOwner";
+import { MouseInterpolateGrid } from "./MouseInterpolateGrid";
 
 let _editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor");
 let _topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -146,6 +147,10 @@ addGrid(rulesArrayGrid, rulesArraySubgrid);
 let mouseMoveGrid = MouseMoveGrid.getInstance();
 let mouseMoveSubgrid = new Subgrid(mouseMoveGrid, new CellRectBoundary(1 as GU, 3 as GU, paintGrid.gu_width, paintGrid.gu_height));
 addGrid(mouseMoveGrid, mouseMoveSubgrid);
+
+let mouseInterpolateGrid = MouseInterpolateGrid.getInstance();
+let mouseInterpolateSubgrid = new Subgrid(mouseInterpolateGrid, new CellRectBoundary(1 as GU, 3 as GU, paintGrid.gu_width, paintGrid.gu_height));
+addGrid(mouseInterpolateGrid, mouseInterpolateSubgrid);
 
 addGrid(SingleKeyDownGrid.getKeyDownGridFor("w"));
 addGrid(SingleKeyDownGrid.getKeyDownGridFor("s"));
