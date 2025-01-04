@@ -45,7 +45,10 @@ export class MouseInterpolateGrid extends ArrayGrid
                 for (let i = 0; i < interpolations.length; i++)
                 {
                     let interpolatedPosition = interpolations[i];
-                    self.inactiveGrid[interpolatedPosition.gX][interpolatedPosition.gY] = ACTIVE_CELL;
+                    if (interpolatedPosition)
+                    {
+                        self.inactiveGrid[interpolatedPosition.gX][interpolatedPosition.gY] = ACTIVE_CELL;
+                    }
                 }
             }
         }
