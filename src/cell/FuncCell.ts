@@ -9,7 +9,7 @@ let fillFuncLookup: {[fillColour: string]: drawFunction} = {};
 let imageFuncLookup: {[imageId: string]: {[backgroundColour: string]: drawFunction}} = {};
 let funcCellLookup: WeakMap<drawFunction,WeakMap<drawFunction, FuncCell>> = new WeakMap();
 let funcNameLookup: WeakMap<drawFunction, {funcType: "fill", fillColour: string} |
-                                          {funcType: "border", borderColour: string} | 
+                                          {funcType: "border", borderColour: string} |
                                           {funcType: "image", imageId: string, backgroundColour: string}> = new WeakMap();
 
 const SINGLE_CELL_RETURN = {width: 1, height: 1}
@@ -61,7 +61,7 @@ export class FuncCell implements IDrawable, IJsonSerializable
     }
 
     public static forFilledCell(borderColour: string = COLOR_GREY, fillColour: string = "white"): FuncCell
-    {   
+    {
         let drawBorderFunc = this.createOrGetDrawBorderFunc(borderColour);
         let drawFillFunc: drawFunction|undefined = fillFuncLookup[fillColour];
         if (drawFillFunc === undefined)
