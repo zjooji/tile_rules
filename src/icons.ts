@@ -720,25 +720,40 @@ export let icons = {
         }
         ctxt.putImageData(imageData, 0, 0);
     },
-    save(width: number = 16, height: number = 16) {
+    save(transparent: string = undefined, width: number = 16, height: number = 16) {
         var grid = [];
+        let transparentRGBA: [number, number, number, number] = [undefined, undefined, undefined, undefined];
+        if (transparent)
+        {
+            transparentRGBA = hexToRGBA(colourNameToHex(transparent));
+        }
         for (var i = 0 as GU; i < width; i++) {
             for (var j = 0 as GU; j < height; j++) {
                 if (j === 0) {
                     grid[i] = [];
                 }
-
-                grid[i][j] = paintGrid.cellAt(i, j).toJson().state.fillColour;
+                let fillColour = paintGrid.cellAt(i, j).toJson().state.fillColour
+                let fillRGBA = hexToRGBA(colourNameToHex(fillColour));
+                if (fillRGBA[0] === transparentRGBA[0] && fillRGBA[1] === transparentRGBA[1] && fillRGBA[2] === transparentRGBA[2])
+                {
+                    fillColour = "#FFFFFF00"
+                }
+                grid[i][j] = fillColour;
             }
         }
         console.info("Writing grid json data to console:")
         console.info(JSON.stringify(grid));
     },
-    saveImage(width: number = 16, height: number = 16) {
+    saveImage(transparent: string = undefined, width: number = 16, height: number = 16) {
         let canvasElement: HTMLCanvasElement = createOrGetIconCanvas(width, height);
         let ctxt = canvasElement.getContext('2d');
         let imageData = ctxt.getImageData(0, 0 , width, height);
         let data = imageData.data
+        let transparentRGBA: [number, number, number, number] = [undefined, undefined, undefined, undefined];
+        if (transparent)
+        {
+            transparentRGBA = hexToRGBA(colourNameToHex(transparent))
+        }
         for (let x = 0 as GU; x < width; x++) {
             for (let y = 0 as GU; y < height; y++) {
                 let fillColour = paintGrid.cellAt(x, y).toJson().state.fillColour;
@@ -748,6 +763,12 @@ export let icons = {
                 //data[imageIndex + 2] = 255;
                 //data[imageIndex + 3] = 255;
                 let values = hexToRGBA(colourNameToHex(fillColour))
+                if (values[0] === transparentRGBA[0] &&
+                    values[1] === transparentRGBA[1] &&
+                    values[2] === transparentRGBA[2])
+                {
+                    values = hexToRGBA("#FFFFFF00");
+                }
                 data[imageIndex] = values[0];
                 data[imageIndex + 1] = values[1];
                 data[imageIndex + 2] = values[2];
