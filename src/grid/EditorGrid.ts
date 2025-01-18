@@ -58,8 +58,10 @@ _palleteContainer.addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "
                 .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "blue")))
                 .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "yellow")))
                 .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "pink")))
+                .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "purple")))
                 .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "cyan")))
                 .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, COLOR_GREY)))
+                .addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "#bda93c")))
                 .addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "centerDot")));
 _topRowContainer.addElement(_palleteContainer);
 _topRowContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
