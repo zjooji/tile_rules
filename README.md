@@ -1,0 +1,1 @@
+If you have issues in firefox try disabling hardware acceleration
