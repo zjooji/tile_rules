@@ -6,11 +6,11 @@ type drawFunction = (ctxt: CanvasRenderingContext2D, pX: PX, pY: PX) => void
 
 let borderFuncLookup: {[borderColour: string]: drawFunction} = {};
 let fillFuncLookup: {[fillColour: string]: drawFunction} = {};
-let imageFuncLookup: {[imageId: string]: {[backgroundColour: string]: drawFunction}} = {};
+let imageFuncLookup: {[imageId: string]: {[backgroundColour: string]: {[metaImageId: string]: drawFunction}}} = {};
 let funcCellLookup: WeakMap<drawFunction,WeakMap<drawFunction, FuncCell>> = new WeakMap();
 let funcNameLookup: WeakMap<drawFunction, {funcType: "fill", fillColour: string} |
                                           {funcType: "border", borderColour: string} |
-                                          {funcType: "image", imageId: string, backgroundColour: string}> = new WeakMap();
+                                          {funcType: "image", imageId: string, backgroundColour: string, metaImageId: string}> = new WeakMap();
 
 const SINGLE_CELL_RETURN = {width: 1, height: 1}
 
@@ -87,40 +87,89 @@ export class FuncCell implements IDrawable, IJsonSerializable
         return FuncCell.createFuncCell(drawBorderFunc, drawFillFunc, {'borderColour': borderColour, 'fillColour': fillColour});
     }
 
-    public static forImageCell(borderColour: string, imageId: string, backgroundColour: string = "purple"): FuncCell
+    public static forImageCell(borderColour: string, imageId: string, backgroundColour: string = "purple", metaImageId: string = ""): FuncCell
     {
         let drawBorderFunc = FuncCell.createOrGetDrawBorderFunc(borderColour)
+        // The lookup is imageId->backgroundColour->metaImageID
         let backgroundColourLookup = imageFuncLookup[imageId]
+        let metaImageIdLookup: {[metaImageId: string]: drawFunction} = {};
+        if (! metaImageId)
+        {
+            // Standardise the value for when the metaImageId has not been set
+            // so the lookup is always the same
+            metaImageId = "";
+        }
         if (backgroundColourLookup !== undefined)
         {
-            let drawImageFunc = backgroundColourLookup[backgroundColour]
-            if (drawImageFunc === undefined)
+            if (backgroundColourLookup[backgroundColour] === undefined)
             {
                 let standardisedColour = standardiseColour(backgroundColour)
-                drawImageFunc = backgroundColourLookup[standardisedColour]
-                if (drawImageFunc !== undefined)
+                if (backgroundColourLookup[standardisedColour] !== undefined)
                 {
-                    backgroundColourLookup[backgroundColour] = drawImageFunc;
+                    metaImageIdLookup = backgroundColourLookup[standardisedColour];
                 }
+                backgroundColourLookup[backgroundColour] = metaImageIdLookup;
             }
-            if (drawImageFunc !== undefined)
+            else
             {
-                let funcCell = FuncCell.getFuncCell(drawBorderFunc, drawImageFunc);
-                if (funcCell === undefined)
-                {
-                    return FuncCell.createFuncCell(drawBorderFunc, drawImageFunc, {
-                        'borderColour': borderColour,
-                        'imageId': imageId,
-                        'backgroundColour': backgroundColour
-                    });
-                }
-                return funcCell;
+                metaImageIdLookup = backgroundColourLookup[backgroundColour];
             }
         }
         else
         {
             imageFuncLookup[imageId] = {}
+            imageFuncLookup[imageId][backgroundColour] = metaImageIdLookup;
         }
+        // If we have an existing FuncCell just return it
+        if (metaImageIdLookup !== undefined && metaImageIdLookup[metaImageId] !== undefined)
+        {
+            let drawImageFunc = metaImageIdLookup[metaImageId]
+            let funcCell = FuncCell.getFuncCell(drawBorderFunc, drawImageFunc);
+            if (funcCell === undefined)
+            {
+                return FuncCell.createFuncCell(drawBorderFunc, drawImageFunc, {
+                    'borderColour': borderColour,
+                    'imageId': imageId,
+                    'backgroundColour': backgroundColour,
+                    'metaImageId': metaImageId,
+                });
+            }
+            return funcCell;
+        }
+        let image = FuncCell.getImageElement(imageId);
+        let drawImageFunc: ((ctxt: CanvasRenderingContext2D, pX: PX, pY: PX) => void);
+        if (metaImageId)
+        {
+            let metaImage = FuncCell.getImageElement(metaImageId);
+            drawImageFunc = (ctxt: CanvasRenderingContext2D, pX: PX, pY: PX) => {
+                ctxt.fillStyle = backgroundColour;
+                ctxt.fillRect(pX + 1, pY + 1, px_cellWidth - 2, px_cellHeight - 2);
+                ctxt.drawImage(image, pX + 1, pY + 1);
+                ctxt.drawImage(metaImage, pX + 1, pY + 1);
+            }
+        }
+        else
+        {
+            drawImageFunc = (ctxt: CanvasRenderingContext2D, pX: PX, pY: PX) => {
+                ctxt.fillStyle = backgroundColour;
+                ctxt.fillRect(pX + 1, pY + 1, px_cellWidth - 2, px_cellHeight - 2);
+                ctxt.drawImage(image, pX + 1, pY + 1);
+            }
+        }
+        imageFuncLookup[imageId][backgroundColour][metaImageId] = drawImageFunc
+        funcNameLookup.set(
+            drawImageFunc,
+            {'funcType': 'image', 'imageId': imageId, 'backgroundColour': backgroundColour, 'metaImageId': metaImageId});
+        return FuncCell.createFuncCell(drawBorderFunc, drawImageFunc, {
+            'borderColour': borderColour,
+            'imageId': imageId,
+            'backgroundColour': backgroundColour,
+            'metaImageId': metaImageId
+        });
+    }
+
+    public static getImageElement(imageId: string): HTMLImageElement
+    {
         let element = document.querySelector('img#' + imageId)
         if (element === null || element === undefined)
         {
@@ -130,21 +179,7 @@ export class FuncCell implements IDrawable, IJsonSerializable
         {
             throw `Unexpected element ${element.tagName} encountered for img#` + imageId;
         }
-        let image = <HTMLImageElement>element;
-        let drawImageFunc = (ctxt: CanvasRenderingContext2D, pX: PX, pY: PX) => {
-            ctxt.fillStyle = backgroundColour;
-            ctxt.fillRect(pX + 1, pY + 1, px_cellWidth - 2, px_cellHeight - 2);
-            ctxt.drawImage(image, pX + 1, pY + 1);
-        }
-        imageFuncLookup[imageId][backgroundColour] = drawImageFunc
-        funcNameLookup.set(
-            drawImageFunc,
-            {'funcType': 'image', 'imageId': imageId, 'backgroundColour': backgroundColour});
-        return FuncCell.createFuncCell(drawBorderFunc, drawImageFunc, {
-            'borderColour': borderColour,
-            'imageId': imageId,
-            'backgroundColour': backgroundColour
-        });
+        return <HTMLImageElement>element;
     }
 
     public withUpdatedBorderColour(borderColour: string): FuncCell
@@ -231,7 +266,7 @@ export class FuncCell implements IDrawable, IJsonSerializable
         }
         if (state.borderColour && state.imageId && state.backgroundColour)
         {
-            return FuncCell.forImageCell(state.borderColour, state.imageId, state.backgroundColour);
+            return FuncCell.forImageCell(state.borderColour, state.imageId, state.backgroundColour, state.metaImageId);
         }
         throw `FuncCell.fromJson failed load from ${JSON.stringify(state)}`;
     }
