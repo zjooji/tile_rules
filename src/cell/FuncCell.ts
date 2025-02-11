@@ -254,7 +254,7 @@ export class FuncCell implements IDrawable, IJsonSerializable
     toJson(): { className: string; state: any; } {
         return {
             className: "FuncCell",
-            state: this.stateJson
+            state: structuredClone(this.stateJson)
         };
     }
 

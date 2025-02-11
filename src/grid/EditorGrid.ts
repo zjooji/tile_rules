@@ -1,4 +1,4 @@
-import {MAIN_GRID_HEIGHT, MAIN_GRID_WIDTH} from "../constants";
+import {DEFAULT_SERIALIZATION_VERSION, MAIN_GRID_HEIGHT, MAIN_GRID_WIDTH} from "../constants";
 import { ArrayGrid } from "./ArrayGrid";
 import { FuncCell } from "../cell/FuncCell";
 import { CellRectBoundary } from "../CellRectBoundary";
@@ -28,6 +28,7 @@ import { Grid } from "./Grid";
 import { ILayoutMouseDownOwner } from "../layout/ILayoutMouseDownOwner";
 import { MouseInterpolateGrid } from "./MouseInterpolateGrid";
 import { MouseButtonGrid } from "./MouseButtonGrid";
+import { DragAndDropGrid } from "./DragAndDropGrid";
 
 let _editorContainer = new CellFlexContainer(CellFlexDirection.Column, "editor");
 let _topRowContainer = new CellFlexContainer(CellFlexDirection.Row);
@@ -188,8 +189,16 @@ debugContainer.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "paus
 debugContainer.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "step")))
 ruleToolsRow.addElement(debugContainer);
 ruleToolsRow.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
+
+let copyContainer = new CellFlexContainer(CellFlexDirection.Row, "copyTools");
+copyContainer.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "copy", "cyan"), "copyButton"));
+copyContainer.addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "white"), "copyTarget"));
+copyContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white"), "copyDropLeft"));
+ruleToolsRow.addElement(copyContainer)
+
 ruleToolsRow.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "plusBox", "cyan"), "addRuleButton"));
 rulePanel.addElement(ruleToolsRow);
+
 rulePanel.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
 
 let ruleGridElement = new ScrollableSubgridElement(
@@ -325,6 +334,15 @@ export class EditorGrid extends ArrayGrid implements MouseDownOwner
         this.inactiveGridLayouts = {}
         let mainContainer = getLayout("main") as SubgridContainer
         mainContainer.subgrid = this.selectedSubgrid();
+        let dropLeftLayout = this.activeGridLayouts["copyDropLeft"]
+        if (DragAndDropGrid.getInstance().is_dragging())
+        {
+            dropLeftLayout.bindingBoundary.update(this, 0 as GU, 0 as GU, FuncCell.forImageCell("white", "dropLeft", "white"));
+        }
+        else
+        {
+            dropLeftLayout.bindingBoundary.update(this, 0 as GU, 0 as GU, FuncCell.forFilledCell("white", "white"));
+        }
         this.applyFlexUpdatesToInactive();
     }
 
@@ -447,6 +465,16 @@ export class EditorGrid extends ArrayGrid implements MouseDownOwner
         {
             console.debug("Updating ScrollableSubgridElement");
             (ruleGridElement.layout as ScrollableSubgridElement).updateCell(ruleGridElement, updateCoordinate, cell);
+            return;
+        }
+        let copyTarget = this.activeGridLayouts["copyTarget"];
+        if (copyTarget && copyTarget.bindingBoundary.contains(updateCoordinate))
+        {
+            console.debug("Updating copyTarget");
+            let cellJson = cell.toJson();
+            cellJson.state.metaImageId = "copy";
+            cellJson.state.backgroundColour = COLOR_GREY;
+            this.activeGrid[gX][gY] = FuncCell.fromJson(DEFAULT_SERIALIZATION_VERSION, cellJson.state);
             return;
         }
         this.throwIfOutOfBounds(gX, gY);

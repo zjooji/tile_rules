@@ -7,6 +7,7 @@ import { GridModifer } from "../engine/GridModifier";
 import { GridCell, MatchIterator, verticalGridCellIterator } from "./utils";
 import { MatchDefinition } from "../engine/MatchDefinition";
 import { MouseDownOwner } from "../MouseDownOwner";
+import { getSubgridById } from "./GridListGrid";
 
 export class ArrayGrid implements Grid
 {
@@ -103,6 +104,12 @@ export class ArrayGrid implements Grid
                         else if (yRef < 0 || yRef > this.inactiveGrid[xRef].length)
                         {
                             console.log(`Attempt made to apply rule modifying out of range y value for (x, y) point (${xRef}, ${yRef})`);
+                        }
+                        else if ( newCellValue.getImageId() && newCellValue.toJson().state.metaImageId === "copy")
+                        {
+                            let imageId = newCellValue.getImageId();
+                            let subgrid = getSubgridById(imageId);
+                            this.inactiveGrid[xRef][yRef] = subgrid.grid.cellAt(xRef as GU, yRef as GU);
                         }
                         // Don't write the wildcards out to the grid as they are meant to just
                         // keep the values intact for now
