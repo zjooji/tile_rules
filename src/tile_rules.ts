@@ -257,6 +257,23 @@ function runApp() {
             return;
         }
 
+        let ruleFilterBoundary = editorGrid.activeGridLayouts["ruleFilterOptions"].bindingBoundary
+        let ruleFilterDown = ruleFilterBoundary.matchingCell(editorGrid, canvasCoordinate);
+        if (ruleFilterDown && pressedButton === 1)
+        {
+            let gridDownCoordinate = ruleFilterBoundary.absoluteGridCoordinate(canvasCoordinate);
+            let downCell = editorGrid.cellAt(gridDownCoordinate.gX, gridDownCoordinate.gY);
+            if (downCell.borderColourMatches("green"))
+            {
+                editorGrid.update(gridDownCoordinate.gX, gridDownCoordinate.gY, ruleFilterDown.withUpdatedBorderColour(COLOR_GREY));
+            }
+            else
+            {
+                editorGrid.update(gridDownCoordinate.gX, gridDownCoordinate.gY, ruleFilterDown.withUpdatedBorderColour("green"));
+            }
+            return;
+        }
+
         let addRuleButtonBoundary = editorGrid.activeGridLayouts["addRuleButton"].bindingBoundary;
         let addRuleButtonDown = addRuleButtonBoundary.matchingCell(editorGrid, canvasCoordinate)
         if (addRuleButtonDown && pressedButton === 1)

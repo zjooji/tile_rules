@@ -196,6 +196,14 @@ copyContainer.addElement(new SingleCell(FuncCell.forFilledCell(COLOR_GREY, "whit
 copyContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white"), "copyDropLeft"));
 ruleToolsRow.addElement(copyContainer)
 
+
+ruleToolsRow.addElement(new SingleCell(FuncCell.forImageCell("white", "filter", "white")));
+let ruleFilterOptions = new CellFlexContainer(CellFlexDirection.Row, "ruleFilterOptions")
+ruleFilterOptions.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "read", "white")))
+ruleFilterOptions.addElement(new SingleCell(FuncCell.forImageCell("green", "write", "white")))
+ruleToolsRow.addElement(ruleFilterOptions)
+ruleToolsRow.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
+
 ruleToolsRow.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "plusBox", "cyan"), "addRuleButton"));
 rulePanel.addElement(ruleToolsRow);
 
