@@ -7,13 +7,21 @@
             padding: 0px;
         }
 
+        /*
+        We make the canvas pixels align with our grid size so the translation
+        to try and make sure one grid unit is one pixel
+        Honestly I haven't really checked if this matters but it good enough
+        so I'm rolling with it.
+        Keep in mind if we change px_cellWidth and px_CellHeight we should
+        probably adjust these values as well
+        */
         #canvasContainer {
-            width: 100vw;
+            width: round(down, 100vw - 0px, 18px);
             /* TODO: figure out why scrollbars appear when we use 100vh unless we subtract 3px*/
-            height: calc(100vh - 3px);
+            height: round(down, 100vh - 3px, 18px);
             margin: 0px;
             padding: 0px;
-            max-width: calc(100vw - 0px);
+            max-width: round(down, 100vw - 0px, 18px);
         }
 
         #glCanvas {
@@ -26,7 +34,7 @@
 </head>
 <body>
     <div id="canvasContainer">
-        <canvas id="glCanvas" height="200" width="200"></canvas>
+        <canvas id="glCanvas"></canvas>
     </div>
     <div id="icons" style="display: none">
         <img id="pencilTool" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAe0lEQVQ4T6WTSRLAIAgEw/8fnQQTLBlWS+7dMAp0v3UdFHUFRDTaYL+WgGEe81NoSSkQWFKiJBUg7ElCQQSvEn4PV9CFWWYEO7AR7MJKMGDO9H8Z7ha/vrdzM4IIhhUkEWwmkK7rJBmcCuYkxamoCJi7c2flKleHeix4AMdrfNHpMZo4AAAAAElFTkSuQmCC">

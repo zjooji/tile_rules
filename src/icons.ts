@@ -803,6 +803,34 @@ export let icons = {
         ctxt.putImageData(imageData, 0, 0);
         console.log(canvasElement.toDataURL('image/png'));
     },
+    saveBorderImage(borderColour: string, width: number = 18, height: number = 18) {
+        let canvasElement: HTMLCanvasElement = createOrGetIconCanvas(width, height);
+        let ctxt = canvasElement.getContext('2d');
+        let imageData = ctxt.getImageData(0, 0 , width, height);
+        let data = imageData.data
+        let borderRGBA = hexToRGBA(colourNameToHex(borderColour));
+        let transparentRGBA = hexToRGBA("#FFFFFF00");
+        for (let x = 0 as GU; x < width; x++) {
+            for (let y = 0 as GU; y < height; y++) {
+                let imageIndex = x * 4 + y * width * 4;
+
+                data[imageIndex] = transparentRGBA[0];
+                data[imageIndex + 1] = transparentRGBA[1];
+                data[imageIndex + 2] = transparentRGBA[2];
+                data[imageIndex + 3] = transparentRGBA[3];
+
+                if (x === 0 || x === width - 1 || y === 0 || y === height - 1)
+                {
+                    data[imageIndex] = borderRGBA[0];
+                    data[imageIndex + 1] = borderRGBA[1];
+                    data[imageIndex + 2] = borderRGBA[2];
+                    data[imageIndex + 3] = borderRGBA[3];
+                }
+            }
+        }
+        ctxt.putImageData(imageData, 0, 0);
+        console.log(canvasElement.toDataURL('image/png'));
+    },
     drawBoundary16x16()
     {
         for (let i = 0 as GU; i < 17; i++)

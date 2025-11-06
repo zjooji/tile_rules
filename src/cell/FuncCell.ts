@@ -1,6 +1,7 @@
 import { px_cellWidth, px_cellHeight, COLOR_GREY, PX, DEFAULT_SERIALIZATION_VERSION } from '../constants'
 import { IDrawable } from "../engine/IDrawable";
 import { IJsonSerializable } from "../engine/IJsonSerializable";
+import { colourNameToHex, hexToRGBA } from '../grid/utils';
 
 type drawFunction = (ctxt: CanvasRenderingContext2D, pX: PX, pY: PX) => void
 
@@ -72,7 +73,7 @@ export class FuncCell implements IDrawable, IJsonSerializable
             {
                 drawFillFunc = (ctxt: CanvasRenderingContext2D, pX: PX, pY: PX) => {
                     ctxt.fillStyle = fillColour;
-                    ctxt.fillRect(pX + 1, pY + 1, px_cellWidth - 2, px_cellHeight - 2);
+                    ctxt.fillRect(pX + 1.0, pY + 1.0, px_cellWidth - 1, px_cellHeight - 1);
                 }
                 fillFuncLookup[standardisedFillColour] = drawFillFunc
                 funcNameLookup.set(drawFillFunc, {'funcType': 'fill', 'fillColour': standardisedFillColour})
@@ -144,8 +145,8 @@ export class FuncCell implements IDrawable, IJsonSerializable
             drawImageFunc = (ctxt: CanvasRenderingContext2D, pX: PX, pY: PX) => {
                 ctxt.fillStyle = backgroundColour;
                 ctxt.fillRect(pX + 1, pY + 1, px_cellWidth - 2, px_cellHeight - 2);
-                ctxt.drawImage(image, pX + 1, pY + 1);
-                ctxt.drawImage(metaImage, pX + 1, pY + 1);
+                ctxt.drawImage(image, pX, pY);
+                ctxt.drawImage(metaImage, pX, pY);
             }
         }
         else
@@ -231,11 +232,47 @@ export class FuncCell implements IDrawable, IJsonSerializable
             borderFunc = borderFuncLookup[standardisedBorderColour];
             if (borderFunc === undefined)
             {
+                let borderRGBA = hexToRGBA(colourNameToHex(borderColour));
                 borderFunc = (ctxt: CanvasRenderingContext2D, pX: PX, pY: PX) => {
-                    ctxt.lineCap = "butt";
-                    ctxt.lineJoin = "miter";
-                    ctxt.strokeStyle = borderColour;
-                    ctxt.strokeRect(pX, pY, px_cellWidth - 1, px_cellHeight - 1);
+                    // So you might be thinking why not just do a strokeRect here and be done with it
+                    // because that's what I thought anyway but apparently
+                    // strokeRect is a pain to get proper pixel aligned grids because they
+                    // aren't exactly the width and height and the best looking ones involve overlapping
+                    // parts of one cells grid with anothers.
+                    // So I figured screw it and just wrote to the imageData instead and honestly it seems fast
+                    // enough for now and the pixels aren't annoying me anymore
+                    // so that's just how it is.
+                    let imageData = ctxt.getImageData(pX, pY, px_cellWidth, px_cellHeight);
+                    for (let x = 0; x < px_cellWidth; x++)
+                    {
+                        let topOffsetIndex = x * 4;
+                        imageData.data[topOffsetIndex] = borderRGBA[0];
+                        imageData.data[topOffsetIndex + 1] = borderRGBA[1];
+                        imageData.data[topOffsetIndex + 2] = borderRGBA[2];
+                        imageData.data[topOffsetIndex + 3] = borderRGBA[3];
+
+                        let botOffsetIndex = (px_cellHeight - 1) * (px_cellWidth * 4) + topOffsetIndex;
+                        imageData.data[botOffsetIndex] = borderRGBA[0];
+                        imageData.data[botOffsetIndex + 1] = borderRGBA[1];
+                        imageData.data[botOffsetIndex + 2] = borderRGBA[2];
+                        imageData.data[botOffsetIndex + 3] = borderRGBA[3];
+                    }
+                    for (let y = 1; y < px_cellHeight - 1; y++)
+                    {
+                        let leftOffsetIndex = (px_cellWidth * 4) * y;
+                        imageData.data[leftOffsetIndex] = borderRGBA[0];
+                        imageData.data[leftOffsetIndex + 1] = borderRGBA[1];
+                        imageData.data[leftOffsetIndex + 2] = borderRGBA[2];
+                        imageData.data[leftOffsetIndex + 3] = borderRGBA[3];
+
+                        let rightOffsetIndex = leftOffsetIndex + (px_cellWidth - 1) * 4;
+                        imageData.data[rightOffsetIndex] = borderRGBA[0];
+                        imageData.data[rightOffsetIndex + 1] = borderRGBA[1];
+                        imageData.data[rightOffsetIndex + 2] = borderRGBA[2];
+                        imageData.data[rightOffsetIndex + 3] = borderRGBA[3];
+
+                    }
+                    ctxt.putImageData(imageData, pX, pY);
                 }
                 borderFuncLookup[borderColour] = borderFunc;
             }
