@@ -3,7 +3,7 @@ import { CellRectBoundary } from "../CellRectBoundary";
 import { CellFlexElement } from "./CellFlexTypes";
 import { FuncCell } from "../cell/FuncCell";
 import { Subgrid } from "../grid/Subgrid";
-import { GridCoordinate, GU, MAIN_GRID_HEIGHT, MAIN_GRID_WIDTH } from "../constants";
+import { COLOR_GREY, GridCoordinate, GU, MAIN_GRID_HEIGHT, MAIN_GRID_WIDTH } from "../constants";
 import { LayoutBinding } from "./LayoutBinding";
 import { ILayoutMouseDownOwner } from "./ILayoutMouseDownOwner";
 import { Grid } from "../grid/Grid";
@@ -69,6 +69,21 @@ export class SubgridContainer extends CellLayout implements CellFlexElement, ILa
                 grid[gX][gY] = cell;
             }
         })
+        // Fill in any gaps left by the grid not being large enough to fill the main space
+        for (let x = this.subgrid.boundary.gu_cellsWide; x < this.visibleExtent.gu_cellsWide; x++)
+        {
+            for (let y = 0; y < this.visibleExtent.gu_cellsHigh; y++)
+            {
+                grid[gu_cellX + x][gu_cellY + y] = FuncCell.forImageCell(COLOR_GREY, "outOfBounds");
+            }
+        }
+        for (let y = this.subgrid.boundary.gu_cellsHigh; y < this.visibleExtent.gu_cellsHigh; y++)
+        {
+            for (let x = 0; x < this.visibleExtent.gu_cellsWide; x++)
+            {
+                grid[gu_cellX + x][gu_cellY + y] = FuncCell.forImageCell(COLOR_GREY, "outOfBounds");
+            }
+        }
         let layoutSubgrid = new CellRectBoundary(
             gu_cellX, gu_cellY,
             this.visibleExtent.gu_cellsWide,

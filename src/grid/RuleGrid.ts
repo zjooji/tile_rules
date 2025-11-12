@@ -1,79 +1,114 @@
-import { CellRectBoundary } from "../CellRectBoundary";
-import { MouseDownOwner } from "../MouseDownOwner";
 import { FuncCell } from "../cell/FuncCell";
-import { GridMouseEvent, InteractionOptions, createGrid } from "../common";
-import { GU, GridCoordinate } from "../constants";
-import { GridModifer } from "../engine/GridModifier";
-import { CellFlexContainer } from "../layout/CellFlexContainer";
-import { CellFlexDirection, CellFlexElement } from "../layout/CellFlexTypes";
-import { CellRuleCanvas } from "../layout/CellRuleCanvas";
-import { INamedLayout } from "../layout/INamedLayout";
-import { LayoutBinding } from "../layout/LayoutBinding";
-import { RuleElement } from "../layout/RuleElement";
-import { getLayout } from "../layout/layout_registry";
-import { newCellLayoutFromJson } from "../layout/serialization";
+import { COLOR_GREY, GridCoordinate, GU } from "../constants";
+import { MouseDownOwner } from "../MouseDownOwner";
 import { ArrayGrid } from "./ArrayGrid";
-import { Subgrid } from "./Subgrid";
-import { addGrid } from "./GridListGrid";
+import { RuleElement } from "../layout/RuleElement";
+import { CellRuleCanvas } from "../layout/CellRuleCanvas";
+import { colourNameToHex, createOrGetIconCanvas, hexToRGBA, IMAGE_SAVE_ATTRIBUTE } from "./utils";
+import { getSubgridById } from "./GridListGrid";
+import { LayoutBinding } from "../layout/LayoutBinding";
+import { CellFlexElement } from "../layout/CellFlexTypes";
+import { GridModifer } from "../engine/GridModifier";
+import { createGrid, InteractionOptions } from "../common";
 
-let _ruleContainer = new CellFlexContainer(CellFlexDirection.Column, 'rules');
-export function addRule()
+let lastGeneratedId = 0;
+export function generateRuleGridId(): string
 {
-    console.debug("addRule")
-    let newRuleLayout = new RuleElement();
-    newRuleLayout.addBeforeCanvas(new CellRuleCanvas());
-    newRuleLayout.addAfterCanvas(new CellRuleCanvas());
-    let ruleContainer = getLayout('rules') as CellFlexContainer
-    ruleContainer.addElement(newRuleLayout)
-}
-for (let i: number = 0; i < 4; i++)
-{
-    addRule()
+    let canvasElement: HTMLCanvasElement = createOrGetIconCanvas(16, 16);
+    let ctxt = canvasElement.getContext('2d');
+    let imageData = ctxt.getImageData(0, 0 , 16, 16);
+    let data = imageData.data
+    let colourOptions = ['black', 'red', 'blue', 'green', 'yellow', "pink"]
+    let colourCodes = Array<[r: number, g: number, b: number, a: number]>(colourOptions.length);
+    for (let i = 0; i < colourOptions.length; i++)
+    {
+        colourCodes[i] = hexToRGBA(colourNameToHex(colourOptions[i]))
+    }
+    lastGeneratedId += 1;
+    let imageId = "ruleGrid" + lastGeneratedId;
+    let existingSubgrid = getSubgridById(imageId)
+    while (existingSubgrid)
+    {
+        lastGeneratedId += 1;
+        imageId = "ruleGrid" + lastGeneratedId
+        existingSubgrid = getSubgridById(imageId);
+    }
+    if (lastGeneratedId > 1000)
+    {
+        throw "The dodgy id generation done by generateId has outgrown its usefulness, it will start repeating soon"
+    }
+    // Draw the little rule marker at the bottom of the icon
+    let template = [["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","black","black","black","black","black","white"],["white","white","white","white","white","white","white","white","white","white","black","white","white","white","black","white"],["white","white","white","white","white","white","white","white","white","white","black","white","white","white","black","white"],["white","white","white","white","white","white","white","white","white","white","black","white","white","white","black","white"],["white","white","white","white","white","white","white","white","white","white","black","black","black","black","black","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","black","black","black","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","black","white","white","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"],["white","white","white","white","white","white","white","white","white","white","black","black","black","black","black","white"],["white","white","white","white","white","white","white","white","white","white","black","white","white","white","black","white"],["white","white","white","white","white","white","white","white","white","white","black","white","white","white","black","white"],["white","white","white","white","white","white","white","white","white","white","black","white","white","white","black","white"],["white","white","white","white","white","white","white","white","white","white","black","black","black","black","black","white"],["white","white","white","white","white","white","white","white","white","white","white","white","white","white","white","white"]]
+    for (let x = 0; x < 16; x++) {
+        for (let y = 0; y < 16; y++)
+        {
+            let colourRGBA = hexToRGBA(colourNameToHex(template[x][y]))
+            let imageIndex = x * 4 + y * 16 * 4;
+            imageData.data[imageIndex] = colourRGBA[0];
+            imageData.data[imageIndex + 1] = colourRGBA[1];
+            imageData.data[imageIndex + 2] = colourRGBA[2];
+            imageData.data[imageIndex + 3] = colourRGBA[3];
+        }
+    }
+    let currentId = lastGeneratedId;
+    let xOffset = 1, yOffset = 1;
+    for (let i = 0; i < 6; i++)
+    {
+        let chosenColour = colourCodes[currentId % 6];
+        console.log("chosenColour: ", chosenColour)
+        currentId = Math.floor(currentId / 6)
+        let baseImageIndex = xOffset * 4 + yOffset * 16 * 4
+        for (let j = 0; j < 3; j++)
+        {
+            let imageXIndex = baseImageIndex + j * 4;
+            for (let k = 0; k < 3; k++)
+            {
+                let imageIndex = imageXIndex + k * 16 * 4;
+                data[imageIndex] = chosenColour[0];
+                data[imageIndex + 1] = chosenColour[1];
+                data[imageIndex + 2] = chosenColour[2];
+                data[imageIndex + 3] = chosenColour[3];
+            }
+        }
+        xOffset = (xOffset + 5) % 16
+        if (xOffset === 0)
+        {
+            xOffset = 1
+            yOffset = (yOffset + 4) % 16
+        }
+    }
+    ctxt.putImageData(imageData, 0, 0);
+    let image = new Image(16, 16)
+    image.setAttribute("src", canvasElement.toDataURL('image/png'))
+    image.setAttribute("id", imageId)
+    image.setAttribute(IMAGE_SAVE_ATTRIBUTE, 'true')
+    document.querySelector('#icons').append(image)
+    canvasElement.remove();
+    return imageId;
 }
 
 export class RuleGrid extends ArrayGrid implements MouseDownOwner
 {
-    public backupGrid: FuncCell[][];
+    private ruleLayout: RuleElement;
 
+    public backupGrid: FuncCell[][];
     backupGridLayouts: {[index: string]: LayoutBinding} = {};
     inactiveGridLayouts: {[index: string]: LayoutBinding} = {};
     activeGridLayouts: {[index: string]: LayoutBinding} = {};
 
     mouseDownCanvas: CellRuleCanvas|null = null;
 
-    constructor(public gu_width: GU,
-                public gu_height: GU)
+    constructor(public gu_width: GU, public gu_height: GU)
     {
-        super("rulesList", gu_width, gu_height, (gX, gY) => FuncCell.forFilledCell("white", "white"))
-        // Register the rule so it can be saved to disk
-        addGrid(this, new Subgrid(this, new CellRectBoundary(0 as GU, 0 as GU, gu_width, gu_height)))
-        let rulesContainer: CellFlexContainer = getLayout('rules') as CellFlexContainer
-        rulesContainer.updateGrid(this.inactiveGrid, {}, this.activeGrid, 0 as GU, 0 as GU, this.activeGridLayouts)
-        rulesContainer.updateGrid(this.activeGrid, this.activeGridLayouts, this.inactiveGrid, 0 as GU, 0 as GU, this.inactiveGridLayouts)
+        console.debug("RuleGrid created")
+        let id = generateRuleGridId()
+        super(id, gu_width, gu_height,
+              (gX, gY) => FuncCell.forFilledCell("white", "white"));
+        this.ruleLayout = new RuleElement()
+        this.ruleLayout.addBeforeCanvas(new CellRuleCanvas());
+        this.ruleLayout.addAfterCanvas(new CellRuleCanvas());
         this.backupGrid = createGrid(gu_width, gu_height, (gX, gY) => FuncCell.forFilledCell("white", "white"))
-    }
 
-    applyFlexUpdatesToInactive(): void {
-        let ruleContainer: CellFlexContainer = getLayout('rules') as CellFlexContainer
-        let ruleSubgrid = ruleContainer.updateGrid(
-            this.activeGrid, this.activeGridLayouts,
-            this.inactiveGrid, 0 as GU, 0 as GU, this.inactiveGridLayouts)
-        let bottomLeft = ruleSubgrid.bottomLeft();
-        let topRight = ruleSubgrid.topRight();
-        let gridDimensions = this.gridDimensions();
-        for (let gu_x: GU = 0 as GU; gu_x < gridDimensions.gu_cellsWide; gu_x++)
-        {
-            let gu_y = 0 as GU;
-            if (gu_x <= topRight.gX)
-            {
-                gu_y = bottomLeft.gY + 1 as GU;
-            }
-            while (gu_y < gridDimensions.gu_cellsHigh)
-            {
-                this.inactiveGrid[gu_x][gu_y] = FuncCell.forFilledCell("white", "white");
-                gu_y++;
-            }
-        }
     }
 
     applyRules(gridModifiers: GridModifer[]): void {
@@ -105,100 +140,10 @@ export class RuleGrid extends ArrayGrid implements MouseDownOwner
         super.step();
     }
 
-    public toJson(): {id: string, className: string, state: any}
-    {
-        let ruleJson = super.toJson();
-        if (ruleJson.state.activeGridLayouts || ruleJson.state.inactiveGridLayouts)
-        {
-            console.error("Unexpected parameter(s) found activeGridLayouts or inactiveGridLayouts in existing state", ruleJson);
-            throw "Unexpected parameter(s) found activeGridLayouts or inactiveGridLayouts in existing state";
-        }
-        ruleJson.className = "RuleGrid"
-        let activeGridLayoutsJson: {[name: string]: any} = {};
-        // TODO: if we just save the rule layout is that enough and we can then reload the active / inactive grid layouts
-        // from that as a base?
-        ruleJson.state.ruleContainer = (getLayout('rules') as CellFlexContainer).toJson();
-        for (let key in this.activeGridLayouts)
-        {
-            if (this.activeGridLayouts.hasOwnProperty(key) && this.activeGridLayouts[key] !== undefined)
-            {
-                let binding = this.activeGridLayouts[key]
-                activeGridLayoutsJson[key] = {
-                    name: binding.layout.name,
-                    bindingBoundary: binding.bindingBoundary.toJson()
-                }
-            }
-        }
-        ruleJson.state.activeGridLayouts = activeGridLayoutsJson;
-
-        let inactiveGridLayoutsJson: {[name: string]: any} = {};
-        for (let key in this.inactiveGridLayouts)
-        {
-            if (this.inactiveGridLayouts.hasOwnProperty(key) && this.inactiveGridLayouts[key] !== undefined)
-            {
-                let binding = this.inactiveGridLayouts[key]
-                inactiveGridLayoutsJson[key] = {
-                    layout: binding.layout.name,
-                    bindingBoundary: binding.bindingBoundary.toJson()
-                }
-            }
-        }
-        ruleJson.state.inactiveGridLayouts = inactiveGridLayoutsJson;
-
-        return ruleJson
-    }
-
-    loadStateFromJson(version: number, jsonData: any): void {
-        if (! jsonData.activeGridLayouts)
-        {
-            console.error("No activeGridLayouts found")
-        }
-        super.loadStateFromJson(version, jsonData)
-        for (let gX = 0; gX < this.activeGrid.length && gX < jsonData.length; gX++)
-        {
-            for (let gY = 0; gY < this.activeGrid[gX].length && gY < jsonData[gX].length; gY++)
-            {
-                this.activeGrid[gX][gY] = jsonData[gX][gY];
-                this.inactiveGrid[gX][gY] = jsonData[gX][gY];
-            }
-        }
-        //clearLayoutRegistry();
-        console.log("rules", newCellLayoutFromJson(version, jsonData.ruleContainer) as CellFlexContainer)
-        //logRegistry()
-        this.activeGridLayouts = {}
-        for (let key in jsonData.activeGridLayouts)
-        {
-            let layout: INamedLayout = getLayout(key);
-            if (! layout)
-            {
-                console.warn("Layout does not exist already from activeGridLayouts", key)
-                continue;
-                // layout = newCellLayoutFromJson(version, jsonData.activeGridLayouts[key])
-            }
-            this.activeGridLayouts[key] = new LayoutBinding(
-                layout, CellRectBoundary.createFromJson(version, jsonData.activeGridLayouts[key].bindingBoundary), this.activeGrid)
-        }
-        this.inactiveGridLayouts = {}
-        for (let key in jsonData.inactiveGridLayouts)
-        {
-            let layout: INamedLayout = getLayout(key);
-            if (! layout)
-            {
-                console.warn("Layout does not exist already from inactiveGridLayouts", key)
-                continue;
-                // layout = newCellLayoutFromJson(version, jsonData.inactiveGridLayouts[key])
-            }
-            this.inactiveGridLayouts[key] = new LayoutBinding(
-                layout, CellRectBoundary.createFromJson(version, jsonData.inactiveGridLayouts[key].bindingBoundary), this.inactiveGrid)
-        }
-    }
-
     getValidInteractions(gu_x: GU, gu_y: GU): InteractionOptions {
-        let rules = this.activeGridLayouts["rules"];
-        let rulesContainer = rules.layout as CellFlexContainer
         let validInteractions = InteractionOptions.None;
         let gridCoordinate = {gX: gu_x, gY: gu_y};
-        rulesContainer.forElementsDepthFirst((element: CellFlexElement) => {
+        this.ruleLayout.forElementsDepthFirst((element: CellFlexElement) => {
             let flexibleLayout = this.activeGridLayouts[element.name]
             if (flexibleLayout && flexibleLayout.bindingBoundary.contains(gridCoordinate))
             {
@@ -214,11 +159,31 @@ export class RuleGrid extends ArrayGrid implements MouseDownOwner
         return validInteractions;
     }
 
+    applyFlexUpdatesToInactive(): void {
+        let ruleSubgrid = this.ruleLayout.updateGrid(
+            this.activeGrid, this.activeGridLayouts,
+            this.inactiveGrid, 0 as GU, 0 as GU, this.inactiveGridLayouts)
+        let bottomLeft = ruleSubgrid.bottomLeft();
+        let topRight = ruleSubgrid.topRight();
+        let gridDimensions = this.gridDimensions();
+        for (let gu_x: GU = 0 as GU; gu_x < gridDimensions.gu_cellsWide; gu_x++)
+        {
+            let gu_y = 0 as GU;
+            if (gu_x <= topRight.gX)
+            {
+                gu_y = bottomLeft.gY as GU;
+            }
+            while (gu_y < gridDimensions.gu_cellsHigh)
+            {
+                this.inactiveGrid[gu_x][gu_y] = FuncCell.forImageCell(COLOR_GREY, "outOfBounds");
+                gu_y++;
+            }
+        }
+    }
+
     onMouseDown(gX: GU, gY: GU): MouseDownOwner|null {
-        let rules = this.activeGridLayouts["rules"];
-        let rulesContainer = rules.layout as CellFlexContainer
         let gridCoordinate = {gX: gX, gY: gY};
-        rulesContainer.forElementsDepthFirst((element: CellFlexElement) => {
+        this.ruleLayout.forElementsDepthFirst((element: CellFlexElement) => {
             let flexibleLayout = this.activeGridLayouts[element.name]
             console.debug("RuleGrid.onMouseDown checking " + element.name, flexibleLayout)
             if (flexibleLayout && flexibleLayout.bindingBoundary.contains(gridCoordinate))
@@ -274,4 +239,5 @@ export class RuleGrid extends ArrayGrid implements MouseDownOwner
         }
         this.mouseDownCanvas.onLayoutMouseUp(this, mouseDownBinding.bindingBoundary, coordinate);
     }
+
 }

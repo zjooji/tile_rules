@@ -21,7 +21,7 @@ import { LayoutBinding } from "../layout/LayoutBinding";
 import { clearLayoutRegistry, getLayout, logRegistry } from "../layout/layout_registry";
 import { INamedLayout } from "../layout/INamedLayout";
 import { ScrollableSubgridElement } from "../layout/ScrollableSubgridElement";
-import { RuleGrid } from "./RuleGrid";
+import { RulesViewGrid } from "./RulesViewGrid";
 import { addGrid, getSubgridById, GridListGrid } from "./GridListGrid"
 import { MouseDownOwner } from "../MouseDownOwner";
 import { Grid } from "./Grid";
@@ -138,12 +138,8 @@ export let paintGrid = new ArrayGrid(
 addGrid(GridListGrid.getInstance())
 let paintSubgrid = new Subgrid(paintGrid, new CellRectBoundary(0 as GU, 0 as GU, paintGrid.gu_width, paintGrid.gu_height));
 addGrid(paintGrid, paintSubgrid);
-// TODO: if we adjust this we had better have improved handling for running rules as
-//       I'm sure if we have 1000 rules we are probably already running very slow
-//       with the established setup
-export const MAX_RULES: GU = 1000 as GU;
 
-export let rulesArrayGrid = new RuleGrid(100 as GU, 200 as GU);
+export let rulesArrayGrid = new RulesViewGrid(100 as GU, 200 as GU);
 
 let rulesArraySubgrid = new Subgrid(rulesArrayGrid, new CellRectBoundary(0 as GU, 0 as GU, rulesArrayGrid.gu_width, rulesArrayGrid.gu_height))
 addGrid(rulesArrayGrid, rulesArraySubgrid);

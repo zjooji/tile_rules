@@ -8,7 +8,7 @@
 // Note: it's important we import from the editor grid early as currently there are lot of files referring back to data there
 //       which means you often end up with undefined imports if you don't do this first
 import { DebugOptions, paintGrid, EditorGrid, addGridTab, rulesArrayGrid } from './grid/EditorGrid';
-import { addRule } from './grid/RuleGrid';
+import { addRule } from './grid/RulesViewGrid';
 import { getSubgridById, addGrid, eachKnownSubgrid } from './grid/GridListGrid';
 import { COLOR_GREY, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, PX, GU, px_cellWidth, px_cellHeight} from './constants';
 import { GridMouseEvent, InteractionOptions, MouseAction } from './common';
@@ -478,6 +478,10 @@ function runApp() {
     {
         console.debug("onwheel event", e.deltaY)
         let gridCoordinate = getEditorGridCoordinate(e);
+        if (! gridCoordinate)
+        {
+            return;
+        }
         let gridDelta = e.deltaY > 0 ? 1 : -1;
         for (let layoutName of ScrollableSubgridElement.scrollableLayoutNames)
         {
