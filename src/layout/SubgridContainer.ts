@@ -23,17 +23,33 @@ export class SubgridContainer extends CellLayout implements CellFlexElement, ILa
         this.visibleExtent = visibleExtent;
     }
 
+    getPotentialLayoutArea(grid: Grid, layoutArea: CellRectBoundary): CellRectBoundary {
+        let gridDimensions = grid.gridDimensions();
+        let potentialLayoutArea = new CellRectBoundary(layoutArea.gu_x, layoutArea.gu_y, layoutArea.gu_cellsWide, layoutArea.gu_cellsHigh);
+        if (gridDimensions.gu_cellsWide - layoutArea.gu_x > layoutArea.gu_cellsWide)
+        {
+            potentialLayoutArea.gu_cellsWide = (gridDimensions.gu_cellsWide - layoutArea.gu_x) as GU;
+        }
+        if (gridDimensions.gu_cellsHigh - layoutArea.gu_y > layoutArea.gu_cellsHigh)
+        {
+            potentialLayoutArea.gu_cellsHigh = (gridDimensions.gu_cellsHigh - layoutArea.gu_y) as GU;
+        }
+        return potentialLayoutArea;
+    }
+
     onLayoutMouseMove(grid: Grid, layoutArea: CellRectBoundary, gridCoordinate: GridCoordinate): void {
         if (this.mouseDownOwner !== null)
         {
-            let internalCoordinate = layoutArea.toInternalCoordinate(gridCoordinate);
+            let potentialLayoutArea = this.getPotentialLayoutArea(grid, layoutArea);
+            let internalCoordinate = potentialLayoutArea.toInternalCoordinate(gridCoordinate);
             this.mouseDownOwner.onMouseMove(internalCoordinate)
         }
     }
     onLayoutMouseUp(grid: Grid, layoutArea: CellRectBoundary, gridCoordinate: GridCoordinate): void {
         if (this.mouseDownOwner !== null)
         {
-            let internalCoordinate = layoutArea.toInternalCoordinate(gridCoordinate);
+            let potentialLayoutArea = this.getPotentialLayoutArea(grid, layoutArea);
+            let internalCoordinate = potentialLayoutArea.toInternalCoordinate(gridCoordinate);
             this.mouseDownOwner.onMouseUp(internalCoordinate)
             this.mouseDownOwner = null;
         }
@@ -41,6 +57,8 @@ export class SubgridContainer extends CellLayout implements CellFlexElement, ILa
 
     onLayoutMouseDown(grid: Grid, bindingBoundary: CellRectBoundary, downCoordinate: GridCoordinate): ILayoutMouseDownOwner|null
     {
+        // No need to convert into potential coordinates here
+        // As mousedown can't happen in a potential space while drag and mouse up can
         let internalCoordinate = bindingBoundary.toInternalCoordinate(downCoordinate);
         this.mouseDownOwner = this.subgrid.grid.onMouseDown(internalCoordinate.gX, internalCoordinate.gY);
         if (this.mouseDownOwner === null)

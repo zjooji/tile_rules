@@ -5,14 +5,32 @@ import { ArrayGrid } from "./ArrayGrid";
 import { RuleElement } from "../layout/RuleElement";
 import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 import { colourNameToHex, createOrGetIconCanvas, hexToRGBA, IMAGE_SAVE_ATTRIBUTE } from "./utils";
-import { getSubgridById } from "./GridListGrid";
+import { addGrid, getSubgridById } from "./GridListGrid";
 import { LayoutBinding } from "../layout/LayoutBinding";
 import { CellFlexElement } from "../layout/CellFlexTypes";
 import { GridModifer } from "../engine/GridModifier";
 import { createGrid, InteractionOptions } from "../common";
+import { addRuleGrid } from "./RuleListGrid";
+import { CellRectBoundary } from "../CellRectBoundary";
+import { editorGrid } from "../tile_rules";
+
+export function addRule()
+{
+    console.debug("addRule")
+    // TODO: this hard coded 25 should be more flexible if the user
+    //       tries to expand the size we should automatically
+    //       update the size of the underlying ArrayGrid
+    let shownGridId = editorGrid.selectedSubgrid().grid.id
+    let ruleGrid = new RuleGrid(25 as GU, 25 as GU, shownGridId, shownGridId);
+    addGrid(ruleGrid);
+    addRuleGrid(ruleGrid);
+}
+
+//addRule();
+//addRule();
 
 let lastGeneratedId = 0;
-export function generateRuleGridId(): string
+function generateRuleGridId(): string
 {
     let canvasElement: HTMLCanvasElement = createOrGetIconCanvas(16, 16);
     let ctxt = canvasElement.getContext('2d');
@@ -98,17 +116,16 @@ export class RuleGrid extends ArrayGrid implements MouseDownOwner
 
     mouseDownCanvas: CellRuleCanvas|null = null;
 
-    constructor(public gu_width: GU, public gu_height: GU)
+    constructor(public gu_width: GU, public gu_height: GU, readGridId: string, writeGridId: string)
     {
         console.debug("RuleGrid created")
         let id = generateRuleGridId()
         super(id, gu_width, gu_height,
               (gX, gY) => FuncCell.forFilledCell("white", "white"));
         this.ruleLayout = new RuleElement()
-        this.ruleLayout.addBeforeCanvas(new CellRuleCanvas());
-        this.ruleLayout.addAfterCanvas(new CellRuleCanvas());
-        this.backupGrid = createGrid(gu_width, gu_height, (gX, gY) => FuncCell.forFilledCell("white", "white"))
-
+        this.ruleLayout.addBeforeCanvas(new CellRuleCanvas(5 as GU, 5 as GU, FuncCell.forImageCell(COLOR_GREY, readGridId)));
+        this.ruleLayout.addAfterCanvas(new CellRuleCanvas(5 as GU, 5 as GU, FuncCell.forImageCell(COLOR_GREY, writeGridId)));
+        this.backupGrid = createGrid(gu_width, gu_height, (gX, gY) => FuncCell.forFilledCell("white", "white"));
     }
 
     applyRules(gridModifiers: GridModifer[]): void {
@@ -138,6 +155,59 @@ export class RuleGrid extends ArrayGrid implements MouseDownOwner
         this.inactiveGridLayouts = this.activeGridLayouts;
         this.activeGridLayouts = temp;
         super.step();
+    }
+
+    getRuleElement(): RuleElement {
+        return this.ruleLayout;
+    }
+
+    readsFrom(gridId: string): boolean
+    {
+        let readsFromGrid = false;
+        this.ruleLayout.forEachBeforeCanvas((canvas: CellRuleCanvas) => {
+            if (canvas.gridId(this, this.activeGridLayouts[canvas.name]) === gridId)
+            {
+                readsFromGrid = true;
+                return false;
+            }
+        })
+        return readsFromGrid;
+    }
+
+    writesTo(gridId: string): boolean
+    {
+        let writesToGrid = false;
+        this.ruleLayout.forEachAfterCanvas((canvas: CellRuleCanvas) => {
+            if (canvas.gridId(this, this.activeGridLayouts[canvas.name]) === gridId)
+            {
+                writesToGrid = true;
+                return false;
+            }
+        })
+        return writesToGrid;
+    }
+
+    gridDataDimensions(): CellRectBoundary
+    {
+        let usedWidth = 0;
+        for (let x = 0; x < this.gu_width; x++)
+        {
+            usedWidth = x;
+            if (this.cellAt(x as GU, 0 as GU).getImageId() === 'outOfBounds')
+            {
+                break
+            }
+        }
+        let usedHeight = 0;
+        for (let y = 0; y < this.gu_height; y++)
+        {
+            usedHeight = y;
+            if (this.cellAt(0 as GU, y as GU).getImageId() === 'outOfBounds')
+            {
+                break
+            }
+        }
+        return new CellRectBoundary(0 as GU, 0 as GU, usedWidth as GU, usedHeight as GU);
     }
 
     getValidInteractions(gu_x: GU, gu_y: GU): InteractionOptions {

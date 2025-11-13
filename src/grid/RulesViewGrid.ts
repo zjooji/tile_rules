@@ -1,7 +1,7 @@
 import { CellRectBoundary } from "../CellRectBoundary";
 import { MouseDownOwner } from "../MouseDownOwner";
 import { FuncCell } from "../cell/FuncCell";
-import { GridMouseEvent, InteractionOptions, createGrid } from "../common";
+import { InteractionOptions, createGrid } from "../common";
 import { GU, GridCoordinate } from "../constants";
 import { GridModifer } from "../engine/GridModifier";
 import { CellFlexContainer } from "../layout/CellFlexContainer";
@@ -9,32 +9,18 @@ import { CellFlexDirection, CellFlexElement } from "../layout/CellFlexTypes";
 import { CellRuleCanvas } from "../layout/CellRuleCanvas";
 import { INamedLayout } from "../layout/INamedLayout";
 import { LayoutBinding } from "../layout/LayoutBinding";
-import { RuleElement } from "../layout/RuleElement";
 import { getLayout } from "../layout/layout_registry";
 import { newCellLayoutFromJson } from "../layout/serialization";
 import { ArrayGrid } from "./ArrayGrid";
 import { Subgrid } from "./Subgrid";
-import { addGrid } from "./GridListGrid";
+import { addGrid, getSubgridById, GridListGrid } from "./GridListGrid";
+import { RuleListGrid } from "./RuleListGrid";
 import { RuleGrid } from "./RuleGrid";
-import { addRuleGrid } from "./RuleListGrid";
+import { SubgridContainer } from "../layout/SubgridContainer";
+import { editorGrid } from "../tile_rules";
+import { SingleCell } from "../layout/SingleCell";
 
 let _ruleContainer = new CellFlexContainer(CellFlexDirection.Column, 'rules');
-export function addRule()
-{
-    console.debug("addRule")
-    let newRuleLayout = new RuleElement();
-    newRuleLayout.addBeforeCanvas(new CellRuleCanvas());
-    newRuleLayout.addAfterCanvas(new CellRuleCanvas());
-    let ruleContainer = getLayout('rules') as CellFlexContainer
-    ruleContainer.addElement(newRuleLayout)
-    let ruleGrid = new RuleGrid(25 as GU, 25 as GU);
-    addGrid(ruleGrid);
-    addRuleGrid(ruleGrid);
-}
-for (let i: number = 0; i < 4; i++)
-{
-    addRule()
-}
 
 export class RulesViewGrid extends ArrayGrid implements MouseDownOwner
 {
@@ -44,7 +30,7 @@ export class RulesViewGrid extends ArrayGrid implements MouseDownOwner
     inactiveGridLayouts: {[index: string]: LayoutBinding} = {};
     activeGridLayouts: {[index: string]: LayoutBinding} = {};
 
-    mouseDownCanvas: CellRuleCanvas|null = null;
+    mouseDownContainer: SubgridContainer|null = null;
 
     constructor(public gu_width: GU,
                 public gu_height: GU)
@@ -56,6 +42,59 @@ export class RulesViewGrid extends ArrayGrid implements MouseDownOwner
         rulesContainer.updateGrid(this.inactiveGrid, {}, this.activeGrid, 0 as GU, 0 as GU, this.activeGridLayouts)
         rulesContainer.updateGrid(this.activeGrid, this.activeGridLayouts, this.inactiveGrid, 0 as GU, 0 as GU, this.inactiveGridLayouts)
         this.backupGrid = createGrid(gu_width, gu_height, (gX, gY) => FuncCell.forFilledCell("white", "white"))
+    }
+
+    getFilterState(): [showRead: boolean, showWrite: boolean] {
+        let showRead = false;
+        let showWrite = false;
+        let ruleFilterOptions = editorGrid.activeGridLayouts['ruleFilterOptions']
+        ruleFilterOptions.bindingBoundary.forEachGU((gX, gY) => {
+            let filterCell = editorGrid.cellAt(gX, gY);
+            if (filterCell.borderColourMatches("green"))
+            {
+                if (filterCell.getImageId() === "read")
+                {
+                    showRead = true;
+                }
+                else if (filterCell.getImageId() === "write")
+                {
+                    showWrite = true;
+                }
+            }
+        })
+        return [showRead, showWrite];
+    }
+
+
+    buildRuleView(): void {
+        let selectedSubgrid = editorGrid.selectedSubgrid();
+        let [showRead, showWrite] = this.getFilterState();
+        let ruleListGrid = RuleListGrid.getInstance();
+        let listIterator = ruleListGrid.cellIterator(ruleListGrid.gridDimensions())
+        let iter = listIterator.next()
+        _ruleContainer.removeAll();
+        while (! iter.done)
+        {
+            let gridCell = iter.value
+            if (gridCell.cell.getImageId() === "outOfBounds") {
+                break;
+            }
+            let subgrid = getSubgridById(iter.value.cell.getImageId())
+            if (!subgrid || ! (subgrid.grid instanceof RuleGrid)) {
+                console.debug("RulesViewGrid.buildRuleView encountered unexpected subgrid", subgrid)
+                iter = listIterator.next()
+                continue;
+            }
+            let ruleGrid: RuleGrid = subgrid.grid;
+            if (showRead && ruleGrid.readsFrom(selectedSubgrid.grid.id) ||
+                showWrite && ruleGrid.writesTo(selectedSubgrid.grid.id))
+            {
+                let subgridContainer = new SubgridContainer(`subgridContainerFor${ruleGrid.id}`, subgrid, subgrid.grid.gridDataDimensions())
+                _ruleContainer.addElement(subgridContainer);
+                _ruleContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
+            }
+            iter = listIterator.next()
+        }
     }
 
     applyFlexUpdatesToInactive(): void {
@@ -91,6 +130,7 @@ export class RulesViewGrid extends ArrayGrid implements MouseDownOwner
         }
         this.backupGridLayouts = this.inactiveGridLayouts
         this.inactiveGridLayouts = {}
+        this.buildRuleView();
         this.applyFlexUpdatesToInactive();
     }
 
@@ -198,6 +238,29 @@ export class RulesViewGrid extends ArrayGrid implements MouseDownOwner
         }
     }
 
+    update(gX: GU, gY: GU, cell: FuncCell)
+    {
+        this.throwIfOutOfBounds(gX, gY);
+        let rules = this.activeGridLayouts["rules"];
+        let rulesContainer = rules.layout as CellFlexContainer
+        let gridCoordinate = {gX: gX, gY: gY};
+        rulesContainer.forElementsDepthFirst((element: CellFlexElement) => {
+            let flexibleLayout = this.activeGridLayouts[element.name]
+            if (flexibleLayout && flexibleLayout.bindingBoundary.contains(gridCoordinate))
+            {
+                if (element.name.startsWith("subgridContainerFor"))
+                {
+                    let layoutBinding = this.activeGridLayouts[element.name];
+                    let internalCoordinate = layoutBinding.bindingBoundary.toInternalCoordinate(gridCoordinate)
+                    let subgridContainer = (layoutBinding.layout as SubgridContainer)
+                    subgridContainer.subgrid.grid.update(internalCoordinate.gX, internalCoordinate.gY, cell);
+                    return false;
+                }
+            }
+            return true;
+        });
+    }
+
     getValidInteractions(gu_x: GU, gu_y: GU): InteractionOptions {
         let rules = this.activeGridLayouts["rules"];
         let rulesContainer = rules.layout as CellFlexContainer
@@ -207,10 +270,11 @@ export class RulesViewGrid extends ArrayGrid implements MouseDownOwner
             let flexibleLayout = this.activeGridLayouts[element.name]
             if (flexibleLayout && flexibleLayout.bindingBoundary.contains(gridCoordinate))
             {
-                if (element.name.startsWith("ruleCanvas"))
+                if (element.name.startsWith("subgridContainerFor"))
                 {
                     let layoutBinding = this.activeGridLayouts[element.name];
-                    validInteractions = (layoutBinding.layout as CellRuleCanvas).getValidLayoutInteractions(this, layoutBinding.bindingBoundary, gridCoordinate);
+                    let internalCoordinate = layoutBinding.bindingBoundary.toInternalCoordinate(gridCoordinate)
+                    validInteractions = (layoutBinding.layout as SubgridContainer).subgrid.grid.getValidInteractions(internalCoordinate.gX, internalCoordinate.gY)
                     return false;
                 }
             }
@@ -229,18 +293,18 @@ export class RulesViewGrid extends ArrayGrid implements MouseDownOwner
             if (flexibleLayout && flexibleLayout.bindingBoundary.contains(gridCoordinate))
             {
                 console.debug("RuleGrid.onMouseDown contains " + element.name)
-                if (element.name.startsWith("ruleCanvas"))
+                if (element.name.startsWith("subgridContainerFor"))
                 {
                     console.debug('RuleGrid.onMouseDown found ' +  element.name)
                     let layoutBinding = this.activeGridLayouts[element.name];
-                    let ruleCanvas = layoutBinding.layout as CellRuleCanvas;
-                    this.mouseDownCanvas = ruleCanvas.onLayoutMouseDown(this, layoutBinding.bindingBoundary, gridCoordinate)
+                    let subgridContainer = layoutBinding.layout as SubgridContainer;
+                    this.mouseDownContainer = subgridContainer.onLayoutMouseDown(this, layoutBinding.bindingBoundary, gridCoordinate) as SubgridContainer
                     return false;
                 }
             }
             return true;
         });
-        if (this.mouseDownCanvas !== null)
+        if (this.mouseDownContainer !== null)
         {
             console.debug("RuleGrid.onMouseDown Returning this as owner")
             return this;
@@ -249,34 +313,34 @@ export class RulesViewGrid extends ArrayGrid implements MouseDownOwner
     }
 
     onMouseMove(coordinate: GridCoordinate): void {
-        if (this.mouseDownCanvas === null)
+        if (this.mouseDownContainer === null)
         {
             console.error("RuleGrid.onMouseMove called but mouseDownCanvas not set");
             return;
         }
-        let mouseDownBinding = this.activeGridLayouts[this.mouseDownCanvas.name];
+        let mouseDownBinding = this.activeGridLayouts[this.mouseDownContainer.name];
         if (mouseDownBinding === undefined)
         {
-            console.error("RuleGrid.onMouseMove called but no activeGridLayout found for mouseDownCanvas", this.mouseDownCanvas)
+            console.error("RuleGrid.onMouseMove called but no activeGridLayout found for mouseDownCanvas", this.mouseDownContainer)
             return;
         }
-        let cellRuleCoordinate = mouseDownBinding.bindingBoundary.toInternalCoordinate(coordinate)
-        this.mouseDownCanvas.onLayoutMouseMove(this, mouseDownBinding.bindingBoundary, coordinate);
+        //let cellRuleCoordinate = mouseDownBinding.bindingBoundary.toInternalCoordinate(coordinate)
+        this.mouseDownContainer.onLayoutMouseMove(this, mouseDownBinding.bindingBoundary, coordinate);
     }
 
     onMouseUp(coordinate: GridCoordinate): void {
         console.debug("RuleGrid.onMouseUp()", coordinate);
-        if (this.mouseDownCanvas === null)
+        if (this.mouseDownContainer === null)
         {
             console.error("RuleGrid.onMouseUp called but mouseDownCanvas not set");
             return;
         }
-        let mouseDownBinding = this.activeGridLayouts[this.mouseDownCanvas.name];
+        let mouseDownBinding = this.activeGridLayouts[this.mouseDownContainer.name];
         if (mouseDownBinding === undefined)
         {
-            console.error("RuleGrid.onMouseUp called but no activeGridLayout found for mouseDownCanvas", this.mouseDownCanvas)
+            console.error("RuleGrid.onMouseUp called but no activeGridLayout found for mouseDownCanvas", this.mouseDownContainer)
             return;
         }
-        this.mouseDownCanvas.onLayoutMouseUp(this, mouseDownBinding.bindingBoundary, coordinate);
+        this.mouseDownContainer.onLayoutMouseUp(this, mouseDownBinding.bindingBoundary, coordinate);
     }
 }

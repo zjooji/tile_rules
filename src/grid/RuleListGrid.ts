@@ -14,7 +14,7 @@ import { getLayout } from "../layout/layout_registry";
 import { newCellLayoutFromJson } from "../layout/serialization";
 import { ArrayGrid } from "./ArrayGrid";
 import { Subgrid } from "./Subgrid";
-import { addGrid } from "./GridListGrid";
+import { addGrid, getSubgridById } from "./GridListGrid";
 import { RuleGrid } from "./RuleGrid";
 import { listAppend } from "./list_utils";
 import { editorGrid } from "../tile_rules";
@@ -56,6 +56,25 @@ export class RuleListGrid extends ArrayGrid
             RuleListGrid.instance = new RuleListGrid(1 as GU, MAX_RULES);
         }
         return RuleListGrid.instance;
+    }
+
+    getRuleGrids(): Array<RuleGrid>
+    {
+        let ruleGrids: Array<RuleGrid> = [];
+        this.forEachInBox(this.gridDimensions(), (gX: GU, gY: GU) => {
+            let cell: FuncCell = this.cellAt(gX, gY);
+            if (cell.getImageId() === "outOfBounds")
+            {
+                // exit the loop
+                return false;
+            }
+            let cellGrid: Subgrid = getSubgridById(cell.getImageId());
+            if (cellGrid && cellGrid.grid instanceof RuleGrid)
+            {
+                ruleGrids.push(cellGrid.grid);
+            }
+        });
+        return ruleGrids;
     }
 
     onMouseMove(coordinate: GridCoordinate): void {

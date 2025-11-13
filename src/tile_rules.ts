@@ -7,8 +7,8 @@
 
 // Note: it's important we import from the editor grid early as currently there are lot of files referring back to data there
 //       which means you often end up with undefined imports if you don't do this first
-import { DebugOptions, paintGrid, EditorGrid, addGridTab, rulesArrayGrid } from './grid/EditorGrid';
-import { addRule } from './grid/RulesViewGrid';
+import { DebugOptions, paintGrid, EditorGrid, addGridTab } from './grid/EditorGrid';
+import { addRule } from './grid/RuleGrid';
 import { getSubgridById, addGrid, eachKnownSubgrid } from './grid/GridListGrid';
 import { COLOR_GREY, GridCoordinate, GRID_WIDTH, GRID_HEIGHT, PX, GU, px_cellWidth, px_cellHeight} from './constants';
 import { GridMouseEvent, InteractionOptions, MouseAction } from './common';
@@ -32,6 +32,7 @@ import { loadStateFromStorage, saveStateToStorage } from './serialization';
 import { ScrollableSubgridElement } from './layout/ScrollableSubgridElement';
 import { MouseMoveInterpolater } from './MouseMoveInterpolater';
 import { MouseDownOwner } from './MouseDownOwner';
+import { RuleListGrid } from './grid/RuleListGrid';
 
 export { icons } from './icons';
 export { getLayout, logRegistry } from "./layout/layout_registry"
@@ -41,6 +42,7 @@ export let domCanvas: HTMLCanvasElement = document.querySelector('#glCanvas');
 
 const dummyCell = FuncCell.forFilledCell("white", "white");
 export let editorGrid = new EditorGrid(GRID_WIDTH, GRID_HEIGHT);
+addRule();
 
 export let framesPerRuleApplication = 1;
 
@@ -73,24 +75,6 @@ export function getEditorGridCoordinate(e: MouseEvent)
     return editorBoundary.absoluteGridCoordinate(canvasCoordinate);
 }
 
-
-// TODO: PERF: cache the rules so they don't have to be loaded completely on each frame
-//let ruleCache: {[ruleName: string]: Rule} = {};
-function getRuleElements(beforeGrid: Grid, beforeLayoutLookup: {[name: string]: LayoutBinding}): Array<RuleElement>
-{
-    let ruleContainer = beforeLayoutLookup["rules"].layout as CellFlexContainer;
-    let ruleElementRegex = RegExp(`^${RULE_ELEMENT_PREFIX}\#([0-9])+$`)
-    let ruleElements: Array<RuleElement> = [];
-    ruleContainer.forElementsDepthFirst((element: CellFlexElement) => {
-        let ruleElement = element.name.match(ruleElementRegex);
-        if (ruleElement && ruleElement[1] && element instanceof RuleElement)
-        {
-            ruleElements.push(element);
-        }
-        return true;
-    });
-    return ruleElements;
-}
 
 function andMatchResults(matchset1: MatchResult[], matchset2: MatchIterator): MatchResult[]
 {
@@ -553,11 +537,12 @@ function runApp() {
             // and ensuring the timeout is not 0 (E.g. 15ms) but it was still nicer without it for now so it's commented out
             //setTimeout(() => {
                 let frameStart = t0;
-                let ruleElements = getRuleElements(rulesArrayGrid, rulesArrayGrid.activeGridLayouts);
+                let ruleGrids = RuleListGrid.getInstance().getRuleGrids();
                 gridModifiers = {};
-                for (let i = 0; i < ruleElements.length; i++)
+                for (let i = 0; i < ruleGrids.length; i++)
                 {
-                    let ruleElement = ruleElements[i]
+                    let ruleGrid = ruleGrids[i]
+                    let ruleElement = ruleGrid.getRuleElement();
                     let matchIterators: {[memoryNumber: number]: MatchIterator[]} = {};
                     let afterCanvases: {[index: number]: CellRuleCanvas[]} = {};
                     let potentialGridModifiers: [string, GridModifer][] = [];
@@ -574,11 +559,11 @@ function runApp() {
 
                     let firstCanvasChecked = false;
                     ruleElement.forEachBeforeCanvas((canvas: CellRuleCanvas) => {
-                        let canvasLayout = rulesArrayGrid.activeGridLayouts[canvas.name]
+                        let canvasLayout = ruleGrid.activeGridLayouts[canvas.name]
                         if (canvasLayout !== undefined)
                         {
                             let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary)
-                            let matchingSubgrid = new Subgrid(rulesArrayGrid, dataBoundary)
+                            let matchingSubgrid = new Subgrid(ruleGrid, dataBoundary)
                             // TODO: replaceme
                             // This currently disables a rule if the first before canvas is all white
                             // It's hacky but has been working well enough so far, it should be replaced at some point
@@ -601,7 +586,7 @@ function runApp() {
                             // Get iterators for the matches in the grids we are searching, store those
                             // results per memory state to make it easier to follow through to positionally "and" the
                             // results for any memory states that have more than one related match definition
-                            let searchSubgrid = getSubgridById(canvas.gridId(rulesArrayGrid, canvasLayout));
+                            let searchSubgrid = getSubgridById(canvas.gridId(ruleGrid, canvasLayout));
                             let isMatchingInverse = canvas.isMatchingInverse(matchingSubgrid.grid, canvasLayout.bindingBoundary);
                             let matchDefinition: MatchDefinition = MatchDefinition.createMatchDefinition(matchingSubgrid, isMatchingInverse);
                             let matchIteratorSource = searchSubgrid.grid.matches([matchDefinition]);
@@ -677,13 +662,13 @@ function runApp() {
                             {
                                 for (let canvas of afterCanvases[memoryNumber])
                                 {
-                                    let canvasLayout = rulesArrayGrid.activeGridLayouts[canvas.name];
+                                    let canvasLayout = ruleGrid.activeGridLayouts[canvas.name];
                                     let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary);
                                     let gridModifier = {
                                         applyPosition: ruleMatches,
-                                        toApply: new Subgrid(rulesArrayGrid, dataBoundary)
+                                        toApply: new Subgrid(ruleGrid, dataBoundary)
                                     }
-                                    let canvasGridId = canvas.gridId(rulesArrayGrid, canvasLayout);
+                                    let canvasGridId = canvas.gridId(ruleGrid, canvasLayout);
                                     potentialGridModifiers.push([canvasGridId, gridModifier])
                                 }
                             }

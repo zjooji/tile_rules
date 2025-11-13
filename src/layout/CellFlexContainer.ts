@@ -80,6 +80,12 @@ export class CellFlexContainer extends CellLayout implements IUpdateGrid, IFlexE
         return true;
     }
 
+    public removeAll()
+    {
+        this.elements.length = 0;
+    }
+
+
     public forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => undefined|boolean ): undefined|boolean
     {
         let continueLoop = true;
