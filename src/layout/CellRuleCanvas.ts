@@ -273,7 +273,7 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
     {
         if (! layoutBinding)
         {
-            return this.defaultIdCell.getImageId();
+            return null;
         }
         let cell = beforeGrid.cellAt(
             layoutBinding.bindingBoundary.gu_x + this.topBorder as GU,
