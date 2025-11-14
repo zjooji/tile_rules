@@ -262,6 +262,10 @@ export function generateId(): string
     }
     let currentId = lastGeneratedId;
     let xOffset = 0, yOffset = 0;
+    for (let i = 0; i < imageData.data.length; i++)
+    {
+        imageData.data[i] = 255;
+    }
     for (let i = 0; i < 4; i++)
     {
         let chosenColour = colourCodes[currentId % 6];
