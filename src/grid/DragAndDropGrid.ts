@@ -51,10 +51,9 @@ export class DragAndDropGrid implements Grid
         }
     }
 
-    startDrag(fromCoordinate: GridCoordinate)
+    startDrag(draggedCell: FuncCell)
     {
-        let draggedCell = editorGrid.cellAt(fromCoordinate.gX, fromCoordinate.gY)
-        if (draggedCell.isImage() && draggedCell.getImageId() !== 'expandArrows')
+        if (draggedCell && draggedCell.isImage() && draggedCell.getImageId() !== 'expandArrows')
         {
             this.heldCell = draggedCell;
             return true;

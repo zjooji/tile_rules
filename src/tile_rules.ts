@@ -432,7 +432,8 @@ function runApp() {
             else if (!mouseMappings.cellFrom(editorGrid, 0 as GU, 0 as GU).contentEquals(FuncCell.forImageCell(COLOR_GREY, "dropper")) &&
                      !mouseMappings.cellFrom(editorGrid, 1 as GU, 0 as GU).contentEquals(editorGrid.cellAt(downCoordinate.gX, downCoordinate.gY)))
             {
-                let isDragging = DragAndDropGrid.getInstance().startDrag(downCoordinate);
+                let isDragging = DragAndDropGrid.getInstance().startDrag(
+                    editorGrid.cellAt(downCoordinate.gX, downCoordinate.gY));
                 console.debug("Dragging -> ", isDragging)
             }
         }

@@ -80,8 +80,11 @@ export class RuleListGrid extends ArrayGrid
     onMouseMove(coordinate: GridCoordinate): void {
         if (this.downCoordinate !== null && !(coordinate.gX === this.downCoordinate.gX && coordinate.gY === this.downCoordinate.gY))
         {
-            let mainLayout = editorGrid.activeGridLayouts['main']
-            DragAndDropGrid.getInstance().startDrag(mainLayout.bindingBoundary.toExternalCoordinate(this.downCoordinate))
+            if (! DragAndDropGrid.getInstance().is_dragging())
+            {
+                let downCell = this.cellAt(this.downCoordinate.gX, this.downCoordinate.gY);
+                DragAndDropGrid.getInstance().startDrag(downCell);
+            }
             this.downCoordinate = null;
         }
     }
@@ -119,5 +122,60 @@ export class RuleListGrid extends ArrayGrid
         }
         console.debug("GridListGrid.getValidInteractions None")
         return InteractionOptions.None
+    }
+
+    reorderRuleList(oldRuleId: string, newRuleId: string)
+    {
+        console.debug("reorderRuleList called")
+        let oldRulePosition = -1;
+        let newRulePosition = -1;
+        if (oldRuleId === newRuleId)
+        {
+            console.debug("Exiting early as newRuleId === oldRuleId")
+            return true;
+        }
+        console.debug("Continuing with non matching rules", oldRuleId, newRuleId);
+        for (let i = 0; i < this.gu_height; i++)
+        {
+            let activeImageId = this.activeGrid[0][i].getImageId();
+            if (activeImageId === "outOfBounds")
+            {
+                return false;
+            }
+            else if (activeImageId == oldRuleId)
+            {
+                oldRulePosition = i;
+            }
+            else if (activeImageId == newRuleId)
+            {
+                newRulePosition = i;
+            }
+            if (oldRulePosition >= 0 && newRulePosition >= 0)
+            {
+                break;
+            }
+        }
+        console.debug("Reordering positions", oldRulePosition, newRulePosition)
+        if (newRulePosition > oldRulePosition && oldRulePosition >= 0)
+        {
+            let oldRuleCell = this.activeGrid[0][oldRulePosition];
+            for (let i = newRulePosition - 1; i >= oldRulePosition; i--)
+            {
+                this.activeGrid[0][i] = this.activeGrid[0][i + 1];
+            }
+            this.activeGrid[0][newRulePosition] = oldRuleCell;
+            return true;
+        }
+        if (oldRulePosition > newRulePosition && newRulePosition >= 0)
+        {
+            let oldRuleCell = this.activeGrid[0][oldRulePosition];
+            for (let i = newRulePosition + 1; i <= oldRulePosition; i++)
+            {
+                this.activeGrid[0][i] = this.activeGrid[0][i - 1];
+            }
+            this.activeGrid[0][newRulePosition] = oldRuleCell;
+            return true;
+        }
+        return false;
     }
 }

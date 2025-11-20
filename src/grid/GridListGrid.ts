@@ -68,8 +68,8 @@ export class GridListGrid implements Grid, MouseDownOwner
     onMouseMove(coordinate: GridCoordinate): void {
         if (this.downCoordinate !== null && !(coordinate.gX === this.downCoordinate.gX && coordinate.gY === this.downCoordinate.gY))
         {
-            let mainLayout = editorGrid.activeGridLayouts['main']
-            DragAndDropGrid.getInstance().startDrag(mainLayout.bindingBoundary.toExternalCoordinate(this.downCoordinate))
+            let downCell = this.cellAt(this.downCoordinate.gX, this.downCoordinate.gY);
+            DragAndDropGrid.getInstance().startDrag(downCell);
             this.downCoordinate = null;
         }
     }
