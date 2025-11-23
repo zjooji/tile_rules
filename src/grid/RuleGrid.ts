@@ -138,7 +138,21 @@ export class RuleGrid extends ArrayGrid implements MouseDownOwner
         }
         this.backupGridLayouts = this.inactiveGridLayouts
         this.inactiveGridLayouts = {}
+        // HACK
+        // Support for applyRules to work on grid rules.
+        // By applying the rules to the activeGrid before
+        // the flex updates, the flex layout pick up these
+        // changes when it's relaying out any grid size
+        // changes or whatever
+        let tempGrid = this.inactiveGrid;
+        this.inactiveGrid = this.activeGrid;
+        super.applyRules(gridModifiers);
+        this.inactiveGrid = tempGrid;
         this.applyFlexUpdatesToInactive();
+    }
+
+    public copyActiveToInactive(): void {
+        // We override this to do nothing
     }
 
     public cancelStep(): void {
