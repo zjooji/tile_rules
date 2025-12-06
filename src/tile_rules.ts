@@ -598,8 +598,9 @@ function runApp() {
                                 matchEvaluators[canvas.memoryState] = []
                             }
                             matchEvaluators[canvas.memoryState].push({
-                                matchIterator: matchIteratorSource[0](),
-                                resultType: ruleResultType
+                                "matchIterator": matchIteratorSource[0](),
+                                "resultType": ruleResultType,
+                                "searchSubgrid": searchSubgrid
                             });
                         }
                     });
@@ -660,6 +661,26 @@ function runApp() {
                             break
                         }
 
+                        if (ruleMatches.length === 0)
+                        {
+                            matchEvaluators[memoryNumber][0].searchSubgrid.grid.forEachInBox(null, (gu_x: GU, gu_y: GU, cell: FuncCell) => {
+                                ruleMatches.push({index: 0, gX: gu_x, gY: gu_y});
+                            })
+                            ruleMatches.sort((a: MatchResult, b: MatchResult) => {
+                                if (a.gY === b.gY)
+                                {
+                                    return b.gX - a.gX;
+                                }
+                                return b.gY - a.gY;
+                            });
+                        }
+
+                        if (matchEvaluators[memoryNumber][0].resultType === ResultType.Random)
+                        {
+                            let randomChoice = Math.floor(Math.random() * ruleMatches.length);
+                            ruleMatches = [ruleMatches[randomChoice]];
+                        }
+
                         for (let i = 1; i < matchEvaluators[memoryNumber].length && ruleMatches.length > 0; i++)
                         {
                             if (matchEvaluators[memoryNumber][i].matchIterator.matchesAllCells)
@@ -672,6 +693,36 @@ function runApp() {
                                     continue;
                                 }
                                 else
+                                {
+                                    potentialMatches = false;
+                                    ruleMatches = [];
+                                    break
+                                }
+                            }
+                            if (matchEvaluators[memoryNumber][i].resultType === ResultType.Random)
+                            {
+                                let resultsForRandom = [];
+                                let matchIterator = matchEvaluators[memoryNumber][i].matchIterator;
+                                let next = matchIterator.next();
+                                while (! next.done)
+                                {
+                                    resultsForRandom.push(next.value);
+                                    next = matchIterator.next();
+                                }
+                                if (resultsForRandom.length > 0)
+                                {
+                                    let randomMatch = resultsForRandom[Math.floor(Math.random() * resultsForRandom.length)];
+                                    let randomMatchFound = false;
+                                    for (let i = 0; i < ruleMatches.length; i++)
+                                    {
+                                        if (ruleMatches[i].gX === randomMatch.gX && ruleMatches[i].gY === randomMatch.gY)
+                                        {
+                                            ruleMatches = [ruleMatches[i]];
+                                            break;
+                                        }
+                                    }
+                                }
+
                                 {
                                     potentialMatches = false;
                                     ruleMatches = [];
