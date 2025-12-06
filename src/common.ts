@@ -6,6 +6,7 @@ import { Grid } from './grid/Grid';
 import { MatchResult } from './engine/MatchResult';
 import { MatchIterator, priorTo } from './grid/utils';
 import { MatchDefinition } from './engine/MatchDefinition';
+import { ResultType } from './layout/CellRuleCanvas';
 
 export const DEFAULT_GRID_DIMENSIONS = new CellRectBoundary(0 as GU, 0 as GU, GRID_WIDTH as GU, GRID_HEIGHT as GU);
 
@@ -166,7 +167,8 @@ export function findMatches(grid: Grid, matchDefinitions: MatchDefinition[], app
                 },
                 expectedMatches() {
                     return applyBoundary.gu_cellsHigh * applyBoundary.gu_cellsWide;
-                }
+                },
+                matchesAllCells: (matchDefinition.resultType === ResultType.Exists || matchDefinition.resultType === ResultType.NotExists)
             }
             return matchIterator;
         }

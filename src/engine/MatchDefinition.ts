@@ -2,6 +2,7 @@ import { GU } from "../constants"
 import { FuncCell } from "../cell/FuncCell";
 import { WILDCARD_CELL } from "../common";
 import { Subgrid } from "../grid/Subgrid";
+import { ResultType } from "../layout/CellRuleCanvas";
 
 export type MatchComparer = (cellValue: FuncCell) => boolean
 
@@ -9,7 +10,11 @@ export class MatchDefinition
 {
     definitionArray: MatchComparer[][];
 
-    private constructor(public gu_cellsWide: GU, public gu_cellsHigh: GU, defaultEntry: (gX: GU, gY: GU) => MatchComparer, public inverseMatch: boolean)
+    private constructor(public gu_cellsWide: GU,
+                        public gu_cellsHigh: GU,
+                        defaultEntry: (gX: GU, gY: GU) => MatchComparer,
+                        public inverseMatch: boolean,
+                        public resultType: ResultType)
     {
         this.definitionArray = MatchDefinition.createDefinitionArray(gu_cellsWide, gu_cellsHigh, defaultEntry)
     }
@@ -38,7 +43,7 @@ export class MatchDefinition
         }
     }
 
-    public static createMatchDefinition(definitionSubgrid: Subgrid, inverseMatch: boolean): MatchDefinition
+    public static createMatchDefinition(definitionSubgrid: Subgrid, inverseMatch: boolean, resultType: ResultType): MatchDefinition
     {
         return new MatchDefinition(
             definitionSubgrid.boundary.gu_cellsWide, definitionSubgrid.boundary.gu_cellsHigh,
@@ -53,7 +58,7 @@ export class MatchDefinition
                 {
                     return equals(subgridCell)
                 }
-            }, inverseMatch);
+            }, inverseMatch, resultType);
     }
 }
 

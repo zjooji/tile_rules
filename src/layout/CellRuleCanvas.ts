@@ -14,11 +14,21 @@ import { LayoutBinding } from "./LayoutBinding";
 import { register } from "./layout_registry";
 import { MouseDownOwner } from "../MouseDownOwner";
 import { ILayoutMouseDownOwner } from "./ILayoutMouseDownOwner";
+import { RuleElement } from "./RuleElement";
 
 let mousemoveHandler:  ((event: MouseEvent) => void) | undefined = undefined;
 let mouseupHandler: ((event: MouseEvent) => void) | undefined = undefined;
 
-type MouseDownStatus = 'painting' | 'resizing' | 'addButtonDown' | 'closeButtonDown' | 'memoryButtonDown' | 'matchButtonDown' | 'na';
+type MouseDownStatus = 'painting' | 'resizing' | 'addButtonDown' | 'closeButtonDown' | 'memoryButtonDown' | 'matchButtonDown' | 'resultTypeButtonDown' | 'na';
+
+const NUM_RESULT_TYPES = 4;
+export enum ResultType
+{
+    Location = 0,
+    Exists,
+    NotExists,
+    Random
+}
 
 export const DEFAULT_CANVAS_WIDTH = 6 as GU;
 export const DEFAULT_CANVAS_HEIGHT = 6 as GU;
@@ -30,9 +40,10 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
     mouseDownStatus: MouseDownStatus = 'na';
     paintInterpolater:  PaintInterpolater;
     // TODO: convert memoryState to something that can load itself from the current grid (for save / load)
-    memoryState: number = 2;
+    memoryState: number = 0;
     toggleMatchButton: boolean = false;
-    public static readonly TOGGLED_MEMORY_STATES: number = 5
+    resultType: ResultType = ResultType.Location;
+    public static readonly TOGGLED_MEMORY_STATES: number = 4
     public onAddEvent = new TileEvent<CellRuleCanvas>()
     public onCloseEvent = new TileEvent<CellRuleCanvas>()
     private static nextCanvasId = 0;
@@ -79,15 +90,17 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
     private static readonly CELL_RULE_GRID_POSITION: FuncCell = FuncCell.forImageCell("white", "gridPosition");
     public static readonly MEMORY_STATE_NOT_EXISTS: number = 0;
     public static readonly MEMORY_NONE: number = 1;
-    private static readonly CELL_RULE_NOT_EXISTS: FuncCell = FuncCell.forImageCell("white", "notExistsMatch", "yellow");
-    private static readonly CELL_RULE_MEMORY_1: FuncCell = FuncCell.forImageCell("white", "existsMatch", "yellow");
-    private static readonly CELL_RULE_MEMORY_2: FuncCell = FuncCell.forImageCell("white", "memory1", "yellow");
-    private static readonly CELL_RULE_MEMORY_3: FuncCell = FuncCell.forImageCell("white", "memory2", "yellow");
-    private static readonly CELL_RULE_MEMORY_4: FuncCell = FuncCell.forImageCell("white", "memory3", "yellow");
-    private static readonly CELL_RULE_MEMORY_5: FuncCell = FuncCell.forImageCell("white", "memory4", "yellow");
-    private static readonly CELL_RULE_MEMORY_6: FuncCell = FuncCell.forImageCell("white", "memory5", "yellow");
-    private static readonly MATCH_ICON = FuncCell.forImageCell(COLOR_GREY, "match")
-    private static readonly NO_MATCH_ICON = FuncCell.forImageCell(COLOR_GREY, "noMatch")
+    private static readonly CELL_RULE_MEMORY_0: FuncCell = FuncCell.forImageCell("white", "memory1", "yellow");
+    private static readonly CELL_RULE_MEMORY_1: FuncCell = FuncCell.forImageCell("white", "memory2", "yellow");
+    private static readonly CELL_RULE_MEMORY_2: FuncCell = FuncCell.forImageCell("white", "memory3", "yellow");
+    private static readonly CELL_RULE_MEMORY_3: FuncCell = FuncCell.forImageCell("white", "memory4", "yellow");
+    private static readonly CELL_RULE_MEMORY_4: FuncCell = FuncCell.forImageCell("white", "memory5", "yellow");
+    private static readonly MATCH_ICON = FuncCell.forImageCell(COLOR_GREY, "matchBlack")
+    private static readonly NO_MATCH_ICON = FuncCell.forImageCell(COLOR_GREY, "matchWhite")
+    private static readonly RESULT_LOCATION: FuncCell = FuncCell.forImageCell(COLOR_GREY, "resultsLocations", "yellow");
+    private static readonly RESULT_NOT_EXISTS: FuncCell = FuncCell.forImageCell("white", "notExistsMatch", "yellow");
+    private static readonly RESULT_EXISTS: FuncCell = FuncCell.forImageCell("white", "existsMatch", "yellow");
+    private static readonly RESULT_RANDOM: FuncCell = FuncCell.forImageCell("white", "dice", "yellow");
 
 
     // TODO: PERF, I'm using object creation here to assign values rather than reusing objects as an experiment
@@ -148,10 +161,9 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
                 }
                 else if (gu_y === this.topDots && gu_x === this.nearBorder)
                 {
-
                     if (this.memoryState === 0)
                     {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_NOT_EXISTS;
+                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_0;
                     }
                     else if (this.memoryState === 1)
                     {
@@ -164,14 +176,6 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
                     else if (this.memoryState === 3)
                     {
                         grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_3;
-                    }
-                    else if (this.memoryState === 4)
-                    {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_4
-                    }
-                    else if (this.memoryState === 5)
-                    {
-                        grid[gridX][gridY] = CellRuleCanvas.CELL_RULE_MEMORY_5;
                     }
                     else
                     {
@@ -204,6 +208,23 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
                         }
                         grid[gridX][gridY] = matchState;
                     }
+                }
+                else if (gu_y === (this.topData + 1) && gu_x === this.nearBorder)
+                {
+                    let resultCell: FuncCell = CellRuleCanvas.RESULT_LOCATION;
+                    if (this.resultType === ResultType.Exists)
+                    {
+                        resultCell = CellRuleCanvas.RESULT_EXISTS;
+                    }
+                    else if (this.resultType === ResultType.NotExists)
+                    {
+                        resultCell = CellRuleCanvas.RESULT_NOT_EXISTS;
+                    }
+                    else if (this.resultType === ResultType.Random)
+                    {
+                        resultCell = CellRuleCanvas.RESULT_RANDOM;
+                    }
+                    grid[gridX][gridY] = resultCell;
                 }
                 else if (gu_y === this.bottomBorder && gu_x === this.nearBorder)
                 {
@@ -303,6 +324,35 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
         return false;
     }
 
+    getResultType(grid: Grid, layoutBoundary: CellRectBoundary): ResultType
+    {
+        if (! layoutBoundary)
+        {
+            return ResultType.Location;
+        }
+        let cell = grid.cellAt(
+            layoutBoundary.gu_x + this.nearBorder as GU,
+            layoutBoundary.gu_y + this.topData + 1 as GU
+        )
+        if (cell.contentEquals(CellRuleCanvas.RESULT_EXISTS))
+        {
+            return ResultType.Exists;
+        }
+        else if (cell.contentEquals(CellRuleCanvas.RESULT_NOT_EXISTS))
+        {
+            return ResultType.NotExists
+        }
+        else if (cell.contentEquals(CellRuleCanvas.RESULT_RANDOM))
+        {
+            return ResultType.Random;
+        }
+        else if (! cell.contentEquals(CellRuleCanvas.RESULT_LOCATION))
+        {
+            console.warn("Encountered unexpected ResultType cell", cell, grid, layoutBoundary)
+        }
+        return ResultType.Location;
+    }
+
     forElementsDepthFirst(iteratorCallback: (element: CellFlexElement) => undefined|boolean): undefined|boolean {
         return iteratorCallback(this)
     }
@@ -377,6 +427,12 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
             this.mouseDownStatus = 'matchButtonDown';
             return this;
         }
+        if (internalCoordinate.gY === (this.topData + 1) && internalCoordinate.gX === this.nearBorder)
+        {
+            console.log("result type down");
+            this.mouseDownStatus = 'resultTypeButtonDown';
+            return this;
+        }
         if (internalCoordinate.gX >= this.nearData && internalCoordinate.gX <= this.farData &&
             internalCoordinate.gY >= this.topData && internalCoordinate.gY <= this.bottomData)
         {
@@ -443,6 +499,14 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
         {
             console.log("matchButton clicked")
             this.toggleMatchButton = ! this.toggleMatchButton;
+        }
+        else if (this.mouseDownStatus === 'resultTypeButtonDown' &&
+                 !DragAndDropGrid.getInstance().is_dragging() &&
+                 internalCoordinate.gY === (this.topData + 1) &&
+                 internalCoordinate.gX === this.nearBorder)
+        {
+            console.log("resultTypeButton clicked");
+            this.resultType = (this.resultType.valueOf() + 1) % NUM_RESULT_TYPES;
         }
         this.mouseDownStatus = null;
     }
