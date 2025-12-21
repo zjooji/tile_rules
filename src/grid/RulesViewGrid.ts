@@ -143,6 +143,7 @@ export class RulesViewGrid extends ArrayGrid implements MouseDownOwner
         }
         this.backupGridLayouts = this.inactiveGridLayouts
         this.inactiveGridLayouts = {}
+        this.buildRuleView();
         this.applyFlexUpdatesToInactive();
     }
 
@@ -159,7 +160,6 @@ export class RulesViewGrid extends ArrayGrid implements MouseDownOwner
         let temp = this.inactiveGridLayouts;
         this.inactiveGridLayouts = this.activeGridLayouts;
         this.activeGridLayouts = temp;
-        this.buildRuleView();
         super.step();
     }
 
