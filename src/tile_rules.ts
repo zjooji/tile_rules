@@ -737,8 +737,14 @@ function runApp() {
                             {
                                 let canvasLayout = ruleGrid.activeGridLayouts[canvas.name];
                                 let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary);
+                                let chosenMatches = ruleMatches;
+                                if (canvas.resultType === ResultType.Random && ruleMatches.length > 0)
+                                {
+                                    let randomResultIndex = Math.floor(Math.random() * ruleMatches.length);
+                                    chosenMatches = [ruleMatches[randomResultIndex]];
+                                }
                                 let gridModifier = {
-                                    applyPosition: ruleMatches,
+                                    applyPosition: chosenMatches,
                                     toApply: new Subgrid(ruleGrid, dataBoundary)
                                 }
                                 let canvasGridId = canvas.gridId(ruleGrid, canvasLayout);
