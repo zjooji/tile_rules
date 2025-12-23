@@ -736,19 +736,22 @@ function runApp() {
                             for (let canvas of afterCanvases[memoryNumber])
                             {
                                 let canvasLayout = ruleGrid.activeGridLayouts[canvas.name];
-                                let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary);
-                                let chosenMatches = ruleMatches;
-                                if (canvas.resultType === ResultType.Random && ruleMatches.length > 0)
+                                if (canvasLayout)
                                 {
-                                    let randomResultIndex = Math.floor(Math.random() * ruleMatches.length);
-                                    chosenMatches = [ruleMatches[randomResultIndex]];
+                                    let dataBoundary = canvas.dataBoundaryFor(canvasLayout.bindingBoundary);
+                                    let chosenMatches = ruleMatches;
+                                    if (canvas.resultType === ResultType.Random && ruleMatches.length > 0)
+                                    {
+                                        let randomResultIndex = Math.floor(Math.random() * ruleMatches.length);
+                                        chosenMatches = [ruleMatches[randomResultIndex]];
+                                    }
+                                    let gridModifier = {
+                                        applyPosition: chosenMatches,
+                                        toApply: new Subgrid(ruleGrid, dataBoundary)
+                                    }
+                                    let canvasGridId = canvas.gridId(ruleGrid, canvasLayout);
+                                    potentialGridModifiers.push([canvasGridId, gridModifier])
                                 }
-                                let gridModifier = {
-                                    applyPosition: chosenMatches,
-                                    toApply: new Subgrid(ruleGrid, dataBoundary)
-                                }
-                                let canvasGridId = canvas.gridId(ruleGrid, canvasLayout);
-                                potentialGridModifiers.push([canvasGridId, gridModifier])
                             }
                         }
                     }
