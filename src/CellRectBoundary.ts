@@ -121,7 +121,8 @@ export class CellRectBoundary {
 
     public toInternalCoordinate(gridCoordinate: GridCoordinate): GridCoordinate|null
     {
-        if (gridCoordinate.gX < this.gu_x || gridCoordinate.gX >= this.gu_x + this.gu_cellsWide ||
+        if (gridCoordinate === null ||
+            gridCoordinate.gX < this.gu_x || gridCoordinate.gX >= this.gu_x + this.gu_cellsWide ||
             gridCoordinate.gY < this.gu_y || gridCoordinate.gY >= this.gu_y + this.gu_cellsHigh)
         {
             return null;

@@ -446,7 +446,7 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
     onLayoutMouseMove(grid: Grid, layoutArea: CellRectBoundary, gridCoordinate: GridCoordinate)
     {
         console.debug("CellRuleCanvas.onLayoutMouseMove()", gridCoordinate);
-        if (this.mouseDownStatus == "resizing")
+        if (this.mouseDownStatus == "resizing" && gridCoordinate !== null)
         {
             let gXOffset: GU = gridCoordinate.gX - layoutArea.gu_x as GU;
             let gYOffset: GU = gridCoordinate.gY - layoutArea.gu_y as GU;
@@ -468,7 +468,11 @@ export class CellRuleCanvas implements IUpdateGrid, ILayoutMouseDownOwner
     {
         let internalCoordinate = layoutArea.toInternalCoordinate(gridCoordinate)
         console.debug("CellRuleCanvas.onLayoutMouseUp()", gridCoordinate);
-        if (this.mouseDownStatus === 'addButtonDown' &&
+        if (internalCoordinate === null)
+        {
+            console.log("Skipping because null internalCoordinate");
+        }
+        else if (this.mouseDownStatus === 'addButtonDown' &&
             !DragAndDropGrid.getInstance().is_dragging() &&
             internalCoordinate.gY === this.bottomBorder &&
             internalCoordinate.gX === this.nearBorder)

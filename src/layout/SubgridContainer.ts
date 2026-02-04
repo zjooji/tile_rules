@@ -38,13 +38,14 @@ export class SubgridContainer extends CellLayout implements CellFlexElement, ILa
     }
 
     onLayoutMouseMove(grid: Grid, layoutArea: CellRectBoundary, gridCoordinate: GridCoordinate): void {
-        if (this.mouseDownOwner !== null)
+        if (this.mouseDownOwner !== null && gridCoordinate !== null)
         {
             let potentialLayoutArea = this.getPotentialLayoutArea(grid, layoutArea);
             let internalCoordinate = potentialLayoutArea.toInternalCoordinate(gridCoordinate);
             this.mouseDownOwner.onMouseMove(internalCoordinate)
         }
     }
+
     onLayoutMouseUp(grid: Grid, layoutArea: CellRectBoundary, gridCoordinate: GridCoordinate): void {
         if (this.mouseDownOwner !== null)
         {
@@ -60,6 +61,10 @@ export class SubgridContainer extends CellLayout implements CellFlexElement, ILa
         // No need to convert into potential coordinates here
         // As mousedown can't happen in a potential space while drag and mouse up can
         let internalCoordinate = bindingBoundary.toInternalCoordinate(downCoordinate);
+        if (internalCoordinate === null)
+        {
+            return null;
+        }
         this.mouseDownOwner = this.subgrid.grid.onMouseDown(internalCoordinate.gX, internalCoordinate.gY);
         if (this.mouseDownOwner === null)
         {

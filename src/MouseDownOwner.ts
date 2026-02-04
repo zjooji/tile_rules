@@ -1,6 +1,6 @@
 import { GridCoordinate } from "./constants";
 
 export interface MouseDownOwner {
-    onMouseMove(coordinate: GridCoordinate): void;
-    onMouseUp(coordinate: GridCoordinate): void;
+    onMouseMove(coordinate: GridCoordinate|null): void;
+    onMouseUp(coordinate: GridCoordinate|null): void;
 };

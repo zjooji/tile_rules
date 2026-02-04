@@ -74,9 +74,10 @@ export class GridListGrid implements Grid, MouseDownOwner
         }
     }
 
-    onMouseUp(coordinate: GridCoordinate): void {
+    onMouseUp(coordinate: GridCoordinate|null): void {
         console.debug("GridListGrid.onMouseUp", coordinate)
         if ( this.downCoordinate !== null &&
+             coordinate !== null &&
              coordinate.gX === this.downCoordinate.gX &&
              coordinate.gY === this.downCoordinate.gY &&
              coordinate.gY >= 0 && coordinate.gY < subgridList.length)

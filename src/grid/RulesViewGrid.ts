@@ -376,7 +376,7 @@ export class RulesViewGrid extends ArrayGrid implements MouseDownOwner
         this.mouseDownContainer.onLayoutMouseMove(this, mouseDownBinding.bindingBoundary, coordinate);
     }
 
-    onMouseUp(coordinate: GridCoordinate): void {
+    onMouseUp(coordinate: GridCoordinate|null): void {
         console.debug("RuleGrid.onMouseUp()", coordinate);
         if (this.mouseDownContainer === null)
         {

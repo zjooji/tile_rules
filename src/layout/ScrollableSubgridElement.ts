@@ -274,6 +274,11 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
 
     onLayoutMouseDown(grid: Grid, bindingBoundary: CellRectBoundary, downCoordinate: GridCoordinate): ScrollableSubgridElement|null
     {
+        if (downCoordinate === null)
+        {
+            this.mouseDownStatus = "None"
+            return null;
+        }
         // let internalDownCoordinate = bindingBoundary.toInternalCoordinate(absoluteDownCoordinate);
         // If they are potentially clicking on the vertical scrollbar
         let bottomRight = bindingBoundary.bottomRight();
@@ -545,10 +550,17 @@ export class ScrollableSubgridElement implements INamedLayout, CellFlexElement, 
         if (this.childMouseDownOwner !== null)
         {
             let internalCoordinate = layoutArea.toInternalCoordinate(coordinate)
-            this.childMouseDownOwner.onMouseUp({
-                "gX": internalCoordinate.gX + this.topLeftCoordinate.gX as GU,
-                "gY": internalCoordinate.gY + this.topLeftCoordinate.gY as GU
-            });
+            if (internalCoordinate === null)
+            {
+                this.childMouseDownOwner.onMouseUp(internalCoordinate);
+            }
+            else
+            {
+                this.childMouseDownOwner.onMouseUp({
+                    "gX": internalCoordinate.gX + this.topLeftCoordinate.gX as GU,
+                    "gY": internalCoordinate.gY + this.topLeftCoordinate.gY as GU
+                });
+            }
         }
         this.mouseDownStatus = "None";
         this.childMouseDownOwner = null;
