@@ -158,24 +158,80 @@ export class RuleListGrid extends ArrayGrid
         console.debug("Reordering positions", oldRulePosition, newRulePosition)
         if (newRulePosition > oldRulePosition && oldRulePosition >= 0)
         {
+            let dupsBefore = this.getDuplicateImagesInList()
+            if (dupsBefore.size > 0)
+            {
+                console.error("Found dupsBefore in the activeGrid", oldRulePosition, newRulePosition, dupsBefore, this.activeGrid[0]);
+            }
             let oldRuleCell = this.activeGrid[0][oldRulePosition];
-            for (let i = newRulePosition - 1; i >= oldRulePosition; i--)
+            for (let i = oldRulePosition; i < newRulePosition; i++)
             {
                 this.activeGrid[0][i] = this.activeGrid[0][i + 1];
             }
             this.activeGrid[0][newRulePosition] = oldRuleCell;
+            let dups = this.getDuplicateImagesInList()
+            if (dups.size > 0)
+            {
+                console.error("Found dups in the activeGrid", oldRulePosition, newRulePosition, dups, this.activeGrid[0]);
+            }
             return true;
         }
         if (oldRulePosition > newRulePosition && newRulePosition >= 0)
         {
+            let dupsBefore = this.getDuplicateImagesInList()
+            if (dupsBefore.size > 0)
+            {
+                console.error("Found dupsBefore in the activeGrid", oldRulePosition, newRulePosition, dupsBefore, this.activeGrid[0]);
+            }
             let oldRuleCell = this.activeGrid[0][oldRulePosition];
-            for (let i = newRulePosition + 1; i <= oldRulePosition; i++)
+            for (let i = oldRulePosition; i > newRulePosition; i--)
             {
                 this.activeGrid[0][i] = this.activeGrid[0][i - 1];
             }
             this.activeGrid[0][newRulePosition] = oldRuleCell;
+            let dups = this.getDuplicateImagesInList()
+            if (dups.size > 0)
+            {
+                console.error("Found dups in the activeGrid", oldRulePosition, newRulePosition, dups, this.activeGrid[0]);
+            }
             return true;
         }
         return false;
+    }
+
+    getDuplicateImagesInList(): Map<string, Array<number>>
+    {
+        let imageIndexes: Map<string, Array<number>> = new Map();
+        let hasDups = false;
+        for (let i = 0; i < this.activeGrid[0].length; i++)
+        {
+            let cell = this.activeGrid[0][i];
+            if (cell.getImageId() === 'outOfBounds')
+            {
+                break;
+            }
+            if (imageIndexes.has(cell.getImageId()))
+            {
+                let indexes = imageIndexes.get(cell.getImageId());
+                indexes.push(i);
+                hasDups = true;
+                break;
+            }
+            else
+            {
+                imageIndexes.set(cell.getImageId(), [i]);
+            }
+        }
+        let dupMap: Map<string, Array<number>> = new Map()
+        if (hasDups)
+        {
+            imageIndexes.forEach((value: number[], key: string, map: Map<string, number[]>) => {
+                if (value.length > 1)
+                {
+                    dupMap.set(key, value);
+                }
+            })
+        }
+        return dupMap;
     }
 }
