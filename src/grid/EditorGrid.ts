@@ -48,6 +48,7 @@ _topRowContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "whit
 let _toolOptionContainer = new CellFlexContainer(CellFlexDirection.Row, "toolOptions")
 _toolOptionContainer.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "pencilTool")))
                    .addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "borderTool")))
+                   .addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "textTool")))
                    .addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "dropper")))
 _topRowContainer.addElement(_toolOptionContainer);
 _topRowContainer.addElement(new SingleCell(FuncCell.forFilledCell("white", "white"))) // Padding
@@ -200,6 +201,10 @@ let ruleFilterOptions = new CellFlexContainer(CellFlexDirection.Row, "ruleFilter
 ruleFilterOptions.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "read", "white")))
 ruleFilterOptions.addElement(new SingleCell(FuncCell.forImageCell("green", "write", "white")))
 ruleToolsRow.addElement(ruleFilterOptions)
+ruleToolsRow.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
+
+ruleToolsRow.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "refOneToOne", "cyan")));
+ruleToolsRow.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "refOneToMany", "cyan")));
 ruleToolsRow.addElement(new SingleCell(FuncCell.forFilledCell("white", "white")));
 
 ruleToolsRow.addElement(new SingleCell(FuncCell.forImageCell(COLOR_GREY, "plusBox", "cyan"), "addRuleButton"));
