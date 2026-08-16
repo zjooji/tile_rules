@@ -688,7 +688,7 @@ function runApp() {
                                 let matchEvaluator = matchEvaluators[memoryNumber][i];
                                 let nextMatch = matchEvaluator.matchIterator.next()
                                 if (nextMatch.done && matchEvaluator.resultType === ResultType.NotExists ||
-                                    ! nextMatch.done && matchEvaluator.resultType === ResultType.Exists)
+                                    ! nextMatch.done && matchEvaluator.resultType !== ResultType.NotExists)
                                 {
                                     continue;
                                 }
