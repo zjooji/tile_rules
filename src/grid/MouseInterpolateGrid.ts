@@ -26,6 +26,9 @@ export class MouseInterpolateGrid extends ArrayGrid
 
     px_lastStepPosition: CanvasCoordinate = undefined;
 
+    nextActiveCoordinates: Array<GridCoordinate> = new Array(20);
+    nextActiveIndex: number = 0;
+
     private constructor()
     {
         super("mouseInterpolate", GRID_WIDTH, GRID_HEIGHT, (gu_x: GU, gu_y: GU) => DEFAULT_CELL)
@@ -47,12 +50,56 @@ export class MouseInterpolateGrid extends ArrayGrid
                     let interpolatedPosition = interpolations[i];
                     if (interpolatedPosition)
                     {
+                        if (self.nextActiveIndex < self.nextActiveCoordinates.length)
+                        {
+                            self.nextActiveCoordinates[self.nextActiveIndex] = interpolatedPosition;
+                        }
+                        else
+                        {
+                            self.nextActiveCoordinates.push(interpolatedPosition);
+                        }
+                        self.nextActiveIndex += 1;
                         self.inactiveGrid[interpolatedPosition.gX][interpolatedPosition.gY] = ACTIVE_CELL;
                     }
                 }
             }
         }
         document.addEventListener("mousemove", this.mouseMoveHandler);
+    }
+
+    public nextActiveCellIterator(): () => MatchIterator
+    {
+        return () => {
+            let self = this;
+            return {
+                returnIndex: 0,
+                next: function(): {value: MatchResult, done: false} | {value: undefined, done: true} {
+                    if (this.returnIndex < self.nextActiveIndex)
+                    {
+                        let coord = self.nextActiveCoordinates[this.returnIndex];
+                        this.returnIndex += 1;
+                        return {
+                            value: {
+                                index: this.returnIndex,
+                                gX: coord.gX,
+                                gY: coord.gY
+                            },
+                            done: false,
+                        };
+                    }
+                    else
+                    {
+                        return {
+                            value: undefined,
+                            done: true
+                        }
+                    }
+                },
+                expectedMatches: function() {
+                    return self.nextActiveIndex;
+                }
+            }
+        };
     }
 
     public static getInstance(): MouseInterpolateGrid
@@ -74,12 +121,23 @@ export class MouseInterpolateGrid extends ArrayGrid
                 this.inactiveGrid[gX][gY] = DEFAULT_CELL;
             }
         }
+        for (let i = 0; i < this.nextActiveCoordinates.length; i++)
+        {
+            if (this.nextActiveCoordinates[i] === undefined)
+            {
+                break;
+            }
+            this.nextActiveCoordinates[i] = undefined;
+        }
+        this.nextActiveIndex = 0;
         if (this.px_currentPosition)
         {
             // And just set the current mouse position to active
             let gx_currentPosition = convCanvasToEditorGrid(this.px_currentPosition);
             if (gx_currentPosition)
             {
+                this.nextActiveCoordinates[this.nextActiveIndex] = gx_currentPosition;
+                this.nextActiveIndex = 1
                 this.inactiveGrid[gx_currentPosition.gX][gx_currentPosition.gY] = ACTIVE_CELL
             }
         }
@@ -88,6 +146,15 @@ export class MouseInterpolateGrid extends ArrayGrid
     ///*
     matches(matchDefinitions: MatchDefinition[]): (() => MatchIterator)[] {
         let matches = findMatches(this, matchDefinitions, undefined, this.gridDimensions());
+        // Overwrite any simple active rule matches with a simple iterator should be faster
+        for (let i = 0; i < matchDefinitions.length; i++)
+        {
+            let matchDef = matchDefinitions[i];
+            if (matchDef.gu_cellsHigh == 1 && matchDef.gu_cellsHigh == 1 && matchDef.definitionArray[0][0](ACTIVE_CELL))
+            {
+                matches[i] = this.nextActiveCellIterator();
+            }
+        }
         for (let i = 0; i < matches.length; i++)
         {
             // HACK: make the output of matches align
