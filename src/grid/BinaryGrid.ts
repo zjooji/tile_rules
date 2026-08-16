@@ -198,7 +198,7 @@ export abstract class BinaryGrid implements Grid
         return DEFAULT_GRID_DIMENSIONS;
     }
 
-    abstract toJson(): { id: string, className: string, state: any };
+    abstract toJson(): { id: string, className: string, state: any } | null;
 
     abstract loadStateFromJson(version: number, jsonData: any): void;
 
