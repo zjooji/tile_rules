@@ -304,7 +304,6 @@ export class RuleGrid extends ArrayGrid implements MouseDownOwner
             console.error("RuleGrid.onMouseMove called but no activeGridLayout found for mouseDownCanvas", this.mouseDownCanvas)
             return;
         }
-        let cellRuleCoordinate = mouseDownBinding.bindingBoundary.toInternalCoordinate(coordinate)
         this.mouseDownCanvas.onLayoutMouseMove(this, mouseDownBinding.bindingBoundary, coordinate);
     }
 
