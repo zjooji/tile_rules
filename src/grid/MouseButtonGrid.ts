@@ -3,6 +3,7 @@ import { GridModifer } from "../engine/GridModifier";
 import { BinaryGrid, BINARY_OFF_CELL, BINARY_ON_CELL } from "./BinaryGrid";
 
 document.addEventListener("mousedown", (ev: MouseEvent) => {
+    console.debug("MouseButtonGrid.mousedown", ev);
     for (let buttonIndex in MouseButtonGrid.mouseButtonGrids)
     {
         let buttonGrid = MouseButtonGrid.mouseButtonGrids[buttonIndex];
@@ -30,10 +31,15 @@ document.addEventListener("mouseup", (ev: MouseEvent) => {
 export class MouseButtonGrid extends BinaryGrid
 {
     static mouseButtonGrids: {[buttonNumber: number]: MouseButtonGrid} = {};
+    // We cap out the number of swaps remembered in case the frames really get
+    // behind the actual events at some point it's probably just best to forget the user
+    // interactions so the UI can catch up
+    static readonly MAX_SWAP_COUNT = 4;
 
     lastStepState: undefined | FuncCell = undefined;
+    stateSwappedCount = 0;
+    currentButtonState: undefined | FuncCell = BINARY_OFF_CELL;
     gridValue: FuncCell = BINARY_OFF_CELL;
-    id: string;
 
     private constructor(public buttonNumber: number)
     {
@@ -56,12 +62,32 @@ export class MouseButtonGrid extends BinaryGrid
 
     setButtonDown()
     {
-        this.gridValue = BINARY_ON_CELL;
+        console.debug("setButtonDown", this.id, this);
+        if (this.currentButtonState !== BINARY_ON_CELL)
+        {
+            this.currentButtonState = BINARY_ON_CELL;
+            this.stateSwappedCount += 1;
+            if (this.stateSwappedCount > MouseButtonGrid.MAX_SWAP_COUNT)
+            {
+                console.debug("dropping setButtonDown change", this.stateSwappedCount)
+                this.stateSwappedCount = MouseButtonGrid.MAX_SWAP_COUNT - 1;
+            }
+        }
     }
 
     setButtonUp()
     {
-        this.gridValue = BINARY_OFF_CELL;
+        console.debug("setButtonUp", this.id, this);
+        if (this.currentButtonState !== BINARY_OFF_CELL)
+        {
+            this.currentButtonState = BINARY_OFF_CELL;
+            this.stateSwappedCount += 1;
+            if (this.stateSwappedCount > MouseButtonGrid.MAX_SWAP_COUNT)
+            {
+                console.debug("dropping setButtonUp change", this.stateSwappedCount)
+                this.stateSwappedCount = MouseButtonGrid.MAX_SWAP_COUNT - 1;
+            }
+        }
     }
 
     applyRules(gridModifiers: GridModifer[]): void {
@@ -81,6 +107,28 @@ export class MouseButtonGrid extends BinaryGrid
 
     step(): void {
         this.lastStepState = this.gridValue;
+        if (this.stateSwappedCount > 0)
+        {
+            this.stateSwappedCount -= 1;
+            if (this.gridValue === BINARY_OFF_CELL)
+            {
+                this.gridValue = BINARY_ON_CELL;
+            }
+            else
+            {
+                this.gridValue = BINARY_OFF_CELL;
+            }
+        }
+        else
+        {
+            // Shouldn't happen but it makes typescript happy
+            if  (this.currentButtonState === undefined)
+            {
+                console.error("currentButtonState is undefined", this.currentButtonState);
+                this.currentButtonState = BINARY_OFF_CELL;
+            }
+            this.gridValue = this.currentButtonState;
+        }
     }
 
     serialized(): string|null {
