@@ -1,9 +1,10 @@
 # Tile rules
-This is an experimental project exploring how drawings in a pixel grid can be used to create computer programs.
+This is an experimental project exploring how drawing with pixels can be used to create computer programs. Currently it's just a fidget toy I play with and add features to when I feel like it.
 
-For now there is only some basic functionality, you can't even save and reload your creations but here are some examples.
+For now there is only some basic functionality, you can't even save and reload your creations but here are some examples mostly just to show my friends.
 
 ## Pixel animations
+![image](examples/heart_breaking.gif)
 ![image](examples/tree_animation.gif)
 
 ## Randomly redraw an existing picture
